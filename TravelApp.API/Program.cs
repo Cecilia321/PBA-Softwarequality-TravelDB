@@ -1,21 +1,29 @@
+using TravelApp.API.DependencyInjection;
+using TravelApp.API.ExceptionFilters;
+using TravelApp.BusinessLogic.DependencyInjection;
+using TravelApp.DataAccess.DependencyInjection;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers(options => options.Filters.Add<TravelExceptionFilter>());
 builder.Services.AddOpenApi();
+
+builder.AddTravelAppAuthentication();
+builder.Services.AddBusinessLogic();
+builder.Services.AddTravelDataAccess(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
 app.Run();

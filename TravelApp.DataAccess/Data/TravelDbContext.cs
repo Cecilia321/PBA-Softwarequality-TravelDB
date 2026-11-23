@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using TravelApp.DataAccess.Models;
+using TravelApp.DataAccess.Models.Views;
 
 namespace TravelApp.DataAccess.Data;
 
