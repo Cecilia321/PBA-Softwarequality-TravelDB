@@ -12,13 +12,13 @@ namespace TravelApp.DataAccess.UnitOfWork
         private readonly TravelDbContext _context;
 
         public ILocationsRepository Locations { get; }
-        //public ITripRepository Trips { get; }
+        public ITripRepository Trips { get; }
         //public IUserRepository Users { get; }
         public IReviewRepository Reviews { get; }
 
         public SqlUnitOfWork(TravelDbContext context,
             ILocationsRepository locations,
-            //ITripRepository trips,
+            ITripRepository trips,
             //IUserRepository users,
             IReviewRepository reviews
             )
@@ -26,7 +26,7 @@ namespace TravelApp.DataAccess.UnitOfWork
             _context = context;
 
             Locations = locations;
-            //Trips = trips;
+            Trips = trips;
             //Users = users;
             Reviews = reviews;
         }

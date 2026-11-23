@@ -23,14 +23,5 @@ namespace TravelApp.BusinessLogic.DTOs.Trips
         /// <summary>Gets or sets the cities on the trip.</summary>
         public List<TripCitySummaryDTO> Cities { get; set; } = [];
 
-        /// <summary>Gets or sets the number of activities.</summary>
-        public int ActivityCount { get; set; }
-        /// <summary>Gets or sets the number of participants.</summary>
-        public int ParticipantCount { get; set; }
-
-        /// <summary>Gets or sets the average star rating.</summary>
-        public double AverageStars { get; set; }
-        /// <summary>Number of reviews associated with the trip.</summary>
-        public int ReviewCount { get; set; }
     }
 }
