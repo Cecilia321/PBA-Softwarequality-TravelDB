@@ -7,7 +7,9 @@ namespace TravelApp.BusinessLogic.Interfaces.Repository_Interfaces
     {
         #region Create
         /// <summary>Creates a review for a trip and user.</summary>
-        Task CreateReviewForUserAsync(Review review, int tripId, int userId);
+        Task CreateReviewForUserAsync(CreateReviewDTO review, int tripId, int userId);
+
+        Task<int?> GetTripOwnerIdAsync(int tripId);
         #endregion
 
         #region Read All

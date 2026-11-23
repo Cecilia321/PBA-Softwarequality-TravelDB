@@ -22,35 +22,28 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
         /// <summary>Creates a review for a trip.</summary>
         public async Task<CreateReviewResponse> CreateReviewAsync(int tripId, CreateReviewRequest request)
         {
-            TripAccessInfoDTO? access = await _unitOfWork.Trips.GetAccessInfoAsync(tripId, _currentUser.UserId);
-            if (access is null)
+            int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            if (ownerId is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException(
+                    $"Trip {tripId} was not found.");
             }
 
-            if (!access.IsParticipant)
+            if (ownerId != _currentUser.UserId)
             {
-                throw new TravelAppForbiddenException("You must be a trip participant to write a review.");
+                throw new TravelAppForbiddenException(
+                    "You must own the trip to write a review.");
             }
 
-            Review review = new Review
+            CreateReviewDTO review = new CreateReviewDTO
             {
                 Content = request.Content.Trim(),
                 Stars = request.Stars
             };
 
-            await unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
+            await _unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
 
-            await unitOfWork.CommitAsync();
-
-            return new CreateReviewResponse
-            {
-                Id = review.Id,
-                Content = review.Content,
-                Stars = review.Stars,
-                TripId = tripId,
-                UserId = _currentUser.UserId
-            };
+            await _unitOfWork.CommitAsync();
         }
     }
 }

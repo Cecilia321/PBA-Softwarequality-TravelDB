@@ -2,34 +2,44 @@
 using TravelApp.BusinessLogic.DTOs.Reviews;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
+using TravelApp.DataAccess.Data;
+using TravelApp.DataAccess.Models;
 
 namespace TravelApp.DataAccess.SQLRepositories
 {
     /// <summary>SQL Server implementation of the review repository.</summary>
     public class SqlReviewRepository : IReviewRepository
     {
-        private readonly TravelAppContext _context;
+        private readonly TravelDbContext _context;
 
         /// <summary>Initializes a new instance of the <see cref="SqlReviewRepository"/> class.</summary>
-        public SqlReviewRepository(TravelAppContext context)
+        public SqlReviewRepository(TravelDbContext context)
         {
             _context = context;
         }
 
         #region Create
         /// <summary>Creates a review for a trip and user.</summary>
-        public async Task CreateReviewForUserAsync(Review review, int tripId, int userId)
+        public async Task CreateReviewForUserAsync(CreateReviewDTO review, int tripId, int userId)
         {
-            Trip trip = await _context.TripEntities.FindAsync(tripId)
-                ?? throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+            Review entity = new Review
+            {
+                Content = review.Content,
+                Stars = review.Stars,
+                TripId = tripId,
+                UserId = userId
+            };
 
-            TravelUser user = await _context.TravelUserEntities.FindAsync(userId)
-                ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
+            await _context.Reviews.AddAsync(entity);
+        }
 
-            review.Trip = trip;
-            review.User = user;
-
-            await _context.ReviewEntities.AddAsync(review);
+        public async Task<int?> GetTripOwnerIdAsync(int tripId)
+        {
+            return await _context.Trips
+                .AsNoTracking()
+                .Where(trip => trip.Id == tripId)
+                .Select(trip => (int?)trip.UserId)
+                .FirstOrDefaultAsync();
         }
 
         #endregion
@@ -38,7 +48,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Retrieves all reviews for a trip, optionally filtered by star rating.</summary>
         public async Task<List<ReviewSummaryDTO>> GetAllReviewsAsync(int tripId, byte? stars)
         {
-            IQueryable<Review> reviews = _context.ReviewEntities.AsNoTracking()
+            IQueryable<Review> reviews = _context.Reviews.AsNoTracking()
                 .Where(review => review.Trip!.Id == tripId && review.Trip.IsCompleted);
             if (stars.HasValue)
             {
@@ -52,8 +62,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                     Id = review.Id,
                     Content = review.Content,
                     Stars = review.Stars,
-
-                    UserId = review.User!.Id,
+                    UserId = review.UserId,
                     FirstName = review.User.FirstName,
                     LastName = review.User.LastName
                 })
@@ -67,16 +76,15 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Retrieves a review by its unique identifier.</summary>
         public async Task<ReviewDetailsDTO?> GetReviewByIdAsync(int reviewId)
         {
-            ReviewDetailsDTO? review = await _context.ReviewEntities
+            ReviewDetailsDTO? review = await _context.Reviews
                 .AsNoTracking().Where(review => review.Id == reviewId && review.Trip!.IsCompleted)
                 .Select(review => new ReviewDetailsDTO
                 {
                     Id = review.Id,
                     Content = review.Content,
                     Stars = review.Stars,
-                    TripId = review.Trip!.Id,
-
-                    UserId = review.User!.Id,
+                    TripId = review.TripId,
+                    UserId = review.UserId,
                     FirstName = review.User.FirstName,
                     LastName = review.User.LastName
                 })
@@ -90,7 +98,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Updates the content and rating of a review.</summary>
         public async Task UpdateAsync(int reviewId, UpdateReviewDTO update)
         {
-            Review? review = await _context.ReviewEntities.FirstOrDefaultAsync(review => review.Id == reviewId);
+            Review? review = await _context.Reviews.FirstOrDefaultAsync(review => review.Id == reviewId);
 
             if (review is null)
             {
@@ -109,7 +117,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Retrieves the author ID of a review.</summary>
         public async Task<int?> GetReviewAuthorIdAsync(int reviewId)
         {
-            return await _context.ReviewEntities
+            return await _context.Reviews
                 .AsNoTracking().Where(review => review.Id == reviewId).Select(review => (int?)review.User!.Id)
                 .FirstOrDefaultAsync();
         }
@@ -119,14 +127,14 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Deletes a review by its identifier.</summary>
         public async Task DeleteAsync(int reviewId)
         {
-            Review? review = await _context.ReviewEntities.FirstOrDefaultAsync(review => review.Id == reviewId);
+            Review? review = await _context.Reviews.FirstOrDefaultAsync(review => review.Id == reviewId);
 
             if (review is null)
             {
                 throw new TravelAppNotFoundException($"Review {reviewId} was not found.");
             }
 
-            _context.ReviewEntities.Remove(review);
+            _context.Reviews.Remove(review);
         }
         #endregion
     }
