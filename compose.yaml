@@ -1,0 +1,22 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: travelAppDB-mssql
+    restart: unless-stopped
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "TravelDB!2026Local"
+      MSSQL_AGENT_ENABLED: "true"
+
+    ports:
+      - "1444:1433"
+
+    volumes:
+      - travel-mssql-data:/var/opt/mssql
+
+  ##Få en connectionstring ud fra denne fil - opret databasen i docker automatisk når programmet c# kører.
+
+volumes:
+  travel-mssql-data:

@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="TravelApp.API/TravelApp.API.csproj" />
+  <Project Path="TravelApp.BusinessLogic/TravelApp.BusinessLogic.csproj" />
   <Project Path="TravelApp.DataAccess/TravelApp.DataAccess.csproj" />
+  <Project Path="TravelDB.Setup/TravelDB.Setup.csproj" />
 </Solution>
