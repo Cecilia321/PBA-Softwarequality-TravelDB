@@ -1,5 +1,6 @@
 ﻿CREATE TABLE dbo.Trip (
     Id INT IDENTITY(1,1),
+    User_Id INT,
     StartDate DATETIME2,
     EndDate DATETIME2,
     IsCompleted BIT,

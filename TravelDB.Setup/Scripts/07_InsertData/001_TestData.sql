@@ -243,6 +243,7 @@ BEGIN TRY
 
         INSERT INTO dbo.Trip
             (
+                User_Id,
                 StartDate,
                 EndDate,
                 IsCompleted,
@@ -251,6 +252,7 @@ BEGIN TRY
             )
         VALUES
             (
+                (SELECT UserId FROM @Users WHERE Nr = @Nr),
                 @StartDate,
                 @EndDate,
                 CASE WHEN @Nr <= 60 THEN 1 ELSE 0 END,

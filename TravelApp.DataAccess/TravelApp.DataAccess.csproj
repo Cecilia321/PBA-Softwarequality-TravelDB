@@ -67,4 +67,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TravelApp.BusinessLogic\TravelApp.BusinessLogic.csproj" />
+  </ItemGroup>
+
 </Project>
