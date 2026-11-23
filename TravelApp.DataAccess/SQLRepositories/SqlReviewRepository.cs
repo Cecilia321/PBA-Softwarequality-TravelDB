@@ -2,10 +2,6 @@
 using TravelApp.BusinessLogic.DTOs.Reviews;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
-using TravelApp.BusinessLogic.Models.Reviews;
-using TravelApp.BusinessLogic.Models.Trips;
-using TravelApp.BusinessLogic.Models.Users;
-using TravelApp.DataAccess.SQLRepositories.EntityFramework;
 
 namespace TravelApp.DataAccess.SQLRepositories
 {
@@ -46,7 +42,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 .Where(review => review.Trip!.Id == tripId && review.Trip.IsCompleted);
             if (stars.HasValue)
             {
-                reviews = reviews.Where(review =>review.Stars == stars.Value);
+                reviews = reviews.Where(review => review.Stars == stars.Value);
             }
 
             List<ReviewSummaryDTO> result = await reviews

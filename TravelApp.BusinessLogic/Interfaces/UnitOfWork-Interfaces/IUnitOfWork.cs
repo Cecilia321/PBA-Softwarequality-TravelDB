@@ -1,4 +1,3 @@
-
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 
 namespace TravelApp.BusinessLogic.Interfaces
@@ -13,10 +12,10 @@ namespace TravelApp.BusinessLogic.Interfaces
         ILocationsRepository Locations { get; }
 
         /// <summary>Provides access to the trips repository.</summary>
-        ITripRepository Trips { get; }
+        //ITripRepository Trips { get; }
 
-        /// <summary>Provides access to the users repository.</summary>
-        IUserRepository Users { get; }
+        ///// <summary>Provides access to the users repository.</summary>
+        //IUserRepository Users { get; }
 
         /// <summary>Provides access to the reviews repository.</summary>
         IReviewRepository Reviews { get; }

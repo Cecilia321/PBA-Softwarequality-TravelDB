@@ -3,30 +3,26 @@ using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Models.Reviews;
-using TravelApp.BusinessLogic.Models.Users;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
 {
     /// <summary>Handler for creating a review.</summary>
     public class CreateReviewHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="CreateReviewHandler"/> class.</summary>
-        public CreateReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public CreateReviewHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
 
         /// <summary>Creates a review for a trip.</summary>
         public async Task<CreateReviewResponse> CreateReviewAsync(int tripId, CreateReviewRequest request)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            TripAccessInfoDTO? access = await unitOfWork.Trips.GetAccessInfoAsync(tripId, _currentUser.UserId);
+            TripAccessInfoDTO? access = await _unitOfWork.Trips.GetAccessInfoAsync(tripId, _currentUser.UserId);
             if (access is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");

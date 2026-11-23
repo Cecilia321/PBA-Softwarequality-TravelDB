@@ -12,21 +12,22 @@ namespace TravelApp.DataAccess.UnitOfWork
         private readonly TravelDbContext _context;
 
         public ILocationsRepository Locations { get; }
-        public ITripRepository Trips { get; }
-        public IUserRepository Users { get; }
+        //public ITripRepository Trips { get; }
+        //public IUserRepository Users { get; }
         public IReviewRepository Reviews { get; }
 
         public SqlUnitOfWork(TravelDbContext context,
             ILocationsRepository locations,
-            ITripRepository trips,
-            IUserRepository users,
-            IReviewRepository reviews)
+            //ITripRepository trips,
+            //IUserRepository users,
+            IReviewRepository reviews
+            )
         {
             _context = context;
 
             Locations = locations;
-            Trips = trips;
-            Users = users;
+            //Trips = trips;
+            //Users = users;
             Reviews = reviews;
         }
 

@@ -1,5 +1,4 @@
 ﻿using TravelApp.BusinessLogic.DTOs.Reviews;
-using TravelApp.BusinessLogic.Models.Reviews;
 
 namespace TravelApp.BusinessLogic.Interfaces.Repository_Interfaces
 {
