@@ -6,8 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\TravelApp.DataAccess\TravelApp.DataAccess.csproj" />
-  </ItemGroup>
-
 </Project>

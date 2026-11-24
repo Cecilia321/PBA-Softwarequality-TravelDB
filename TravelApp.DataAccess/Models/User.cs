@@ -21,5 +21,7 @@ public partial class User
 
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
+    public virtual ICollection<Trip> Trips { get; set; } = new List<Trip>();
+
     public virtual ICollection<UserAccount> UserAccounts { get; set; } = new List<UserAccount>();
 }

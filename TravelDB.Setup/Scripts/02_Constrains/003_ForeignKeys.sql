@@ -31,3 +31,7 @@ FOREIGN KEY (User_Id) REFERENCES dbo.[User](Id);
 ALTER TABLE dbo.UserAccount
 ADD CONSTRAINT FK_UserAccount_User_TravelUserId
 FOREIGN KEY (TravelUser_Id) REFERENCES dbo.[User](Id);
+
+ALTER TABLE dbo.Trip
+ADD CONSTRAINT FK_Trip_User_UserId
+FOREIGN KEY (User_Id) REFERENCES dbo.[User](Id);
