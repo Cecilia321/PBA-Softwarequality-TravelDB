@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace TravelApp.DataAccess.Models;
+namespace TravelApp.DataAccess.DataModels;
 
 public partial class VwUserProfile
 {

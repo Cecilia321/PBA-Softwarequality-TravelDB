@@ -1,4 +1,4 @@
-﻿namespace TravelApp.BusinessLogic.DTOs.Reviews
+﻿namespace TravelApp.BusinessLogic.DTOs.Review
 {
     public class CreateReviewDTO
     {

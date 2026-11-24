@@ -1,6 +1,7 @@
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
+using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.DataAccess.UnitOfWork
 {
@@ -25,10 +26,10 @@ namespace TravelApp.DataAccess.UnitOfWork
         {
             _context = context;
 
-            Locations = locations;
-            Trips = trips;
-            Users = users;
-            Reviews = reviews;
+            Locations = new SqlLocationsRepository(context);
+            Trips = new SqlTripRepository(context);
+            Users = new SqlUserRepository(context);
+            Reviews = new SqlReviewRepository(context);
         }
 
         /// <summary>

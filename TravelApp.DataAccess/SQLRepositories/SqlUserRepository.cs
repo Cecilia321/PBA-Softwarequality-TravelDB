@@ -3,8 +3,8 @@ using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
-using TravelApp.DataAccess.Models;
 
 namespace TravelApp.DataAccess.SQLRepositories
 {
