@@ -1,12 +1,9 @@
-﻿namespace TravelApp.BusinessLogic.Exceptions.BaseCustomException
+﻿namespace TravelApp.BusinessLogic.Exceptions.BaseCustomException;
+
+public abstract class TravelAppException : Exception
 {
-    /// <summary>Base type for application-specific exceptions.</summary>
-    public abstract class TravelAppException : Exception
+    /// <summary>Initializes a new instance of the TravelAppException class. </summary>
+    protected TravelAppException(string message, Exception? innerException = null): base(message, innerException)
     {
-        /// <summary>Initializes a new instance with the specified message.</summary>
-        /// <param name="message">The error message.</param>
-        protected TravelAppException(string message) : base(message)
-        {
-        }
     }
 }

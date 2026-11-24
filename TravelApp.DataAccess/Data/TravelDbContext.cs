@@ -146,9 +146,10 @@ public partial class TravelDbContext : DbContext
             entity.Property(e => e.TravelUserId).HasColumnName("TravelUser_Id");
             entity.Property(e => e.UserName).HasMaxLength(128);
 
-            entity.HasOne(d => d.TravelUser).WithMany(p => p.UserAccounts)
+            entity.HasOne(d => d.TravelUser)
+                .WithMany(p => p.UserAccounts)
                 .HasForeignKey(d => d.TravelUserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_UserAccount_User_TravelUserId");
         });
 

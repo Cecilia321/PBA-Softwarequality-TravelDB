@@ -1,42 +1,27 @@
 using System.Security.Claims;
 using TravelApp.BusinessLogic.Auth;
 
-namespace TravelApp.API.Auth
+namespace TravelApp.API.Auth;
+
+/// <summary>Provides information about the currently authenticated user.</summary>
+public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
-    /// <summary>Exposes the authenticated user to Core without passing HTTP types into handlers.</summary>
-    public class CurrentUser : ICurrentUser
+    /// <summary>Gets the identifier of the authenticated user.</summary>
+    public int UserId
     {
-        private readonly IHttpContextAccessor _httpContextAccessor;
-
-        /// <summary>Initializes a new CurrentUser instance.</summary>
-        /// <param name="httpContextAccessor">The accessor for the current HTTP context.</param>
-        public CurrentUser(IHttpContextAccessor httpContextAccessor)
+        get
         {
-            _httpContextAccessor = httpContextAccessor;
-        }
+            string? userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        /// <summary>Gets or sets the user id.</summary>
-        /// <exception cref="UnauthorizedAccessException">Thrown when no authenticated user identifier is present.</exception>
-        public int UserId
-        {
-            get
+            if (!int.TryParse(userId, out int id) || id <= 0)
             {
-                string? userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (int.TryParse(userId, out int parsedUserId) is false)
-                {
-                    throw new UnauthorizedAccessException("Authentication is required.");
-                }
-                return parsedUserId;
+                throw new UnauthorizedAccessException("Brugeren er ikke logget ind.");
             }
-        }
 
-        /// <summary>Gets or sets whether is admin.</summary>
-        public bool IsAdmin
-        {
-            get
-            {
-                return _httpContextAccessor.HttpContext?.User.IsInRole("Admin") ?? false;
-            }
+            return id;
         }
     }
+
+    /// <summary>Gets whether the authenticated user is an administrator.</summary>
+    public bool IsAdmin => httpContextAccessor.HttpContext?.User.IsInRole("Admin") == true;
 }
