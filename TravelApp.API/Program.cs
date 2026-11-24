@@ -23,8 +23,6 @@ builder.Services.AddOpenApi();
 
 // Register application services.
 builder.AddTravelAppAuthentication();
-builder.Services.AddBusinessLogic();
-builder.Services.AddTravelDataAccess(builder.Configuration);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();

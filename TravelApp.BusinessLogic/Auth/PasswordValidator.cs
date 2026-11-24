@@ -3,7 +3,7 @@
     public static class PasswordValidator
     {
     public const int MinLength = 6;
-    public const int MaxLength = 12;
+    public const int MaxLength = 30;
 
         public static bool IsValid(string? password)
         {
