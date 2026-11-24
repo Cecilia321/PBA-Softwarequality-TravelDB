@@ -26,14 +26,12 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
             int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
-                throw new TravelAppNotFoundException(
-                    $"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
 
             if (ownerId != _currentUser.UserId)
             {
-                throw new TravelAppForbiddenException(
-                    "You must own the trip to write a review.");
+                throw new TravelAppForbiddenException("You must own the trip to write a review.");
             }
 
             CreateReviewDTO review = new CreateReviewDTO
