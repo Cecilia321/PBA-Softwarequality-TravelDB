@@ -1,7 +1,8 @@
 ﻿
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.Trips;
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
@@ -11,16 +12,17 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly ExternalCityResolver _externalCityResolver;
 
-        /// <summary>Initializes a new instance of the <see cref="TripCityHandler"/> class.</summary>
-        public TripCityHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+        public TripCityHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser, ExternalCityResolver externalCityResolver)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _externalCityResolver = externalCityResolver;
         }
 
-        /// <summary>Adds a city to a trip.</summary>
-        public async Task AddCityAsync(int tripId, int cityId)
+        /// <summary>Adds a selected external city to a trip.</summary>
+        public async Task AddCityAsync(int tripId, int externalCityId)
         {
             int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
@@ -33,17 +35,13 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
                 throw new TravelAppForbiddenException("You cannot modify another user's trip.");
             }
 
-            bool cityExists = await _unitOfWork.Locations.CityExistsAsync(cityId);
-            if (!cityExists)
-            {
-                throw new TravelAppNotFoundException($"City {cityId} was not found.");
-            }
+            ImportedCityDTO destination = await _externalCityResolver.ResolveAsync(externalCityId);
 
-            await _unitOfWork.Trips.AddCityToTripAsync(tripId, cityId);
+            await _unitOfWork.Trips.AddExternalCityToTripAsync(tripId, destination);
             await _unitOfWork.CommitAsync();
         }
 
-        /// <summary>Removes a city from a trip.</summary>
+        /// <summary>Removes a local city from a trip.</summary>
         public async Task RemoveCityAsync(int tripId, int cityId)
         {
             int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
@@ -51,7 +49,6 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
-
             if (ownerId != _currentUser.UserId)
             {
                 throw new TravelAppForbiddenException("You cannot modify another user's trip.");

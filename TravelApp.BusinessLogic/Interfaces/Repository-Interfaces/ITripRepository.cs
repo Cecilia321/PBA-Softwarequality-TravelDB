@@ -1,4 +1,5 @@
-﻿using TravelApp.BusinessLogic.DTOs.Pagination;
+﻿using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 
 namespace TravelApp.BusinessLogic.Interfaces
@@ -33,7 +34,8 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         #region Stops in trip
         /// <summary>Adds city to a trip.</summary>
-        Task AddCityToTripAsync(int tripId, int cityId);
+        //Task AddCityToTripAsync(int tripId, int cityId);
+        Task AddExternalCityToTripAsync(int tripId, ImportedCityDTO destination);
 
         /// <summary>Removes City from trip</summary>
         Task RemoveCityFromTripAsync(int tripId, int cityId);

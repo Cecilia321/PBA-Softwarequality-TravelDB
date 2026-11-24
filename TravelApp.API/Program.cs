@@ -1,8 +1,15 @@
 using Scalar.AspNetCore;
+using TravelApp.BusinessLogic.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddHttpClient<IExternalLocationsClient, CountriesDevClient>(
+    client =>
+    {
+        client.BaseAddress = new Uri("https://countries.dev/");
+        client.Timeout = TimeSpan.FromSeconds(10);
+    });
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

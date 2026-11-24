@@ -5,6 +5,7 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
+using TravelApp.BusinessLogic.Handlers.Users.SetHomeCity;
 using TravelApp.BusinessLogic.Handlers.Users.UpdateUser;
 
 namespace TravelApp.API.Controllers
@@ -113,5 +114,19 @@ namespace TravelApp.API.Controllers
         }
 
         #endregion
+
+        /// <summary>Sets a user's home city from countries.dev.</summary>
+        [HttpPut("{userId:int}/home-city")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> SetHomeCity([FromRoute] int userId,
+            [FromBody] SetHomeCityRequest request, [FromServices] SetHomeCityHandler handler)
+        {
+            await handler.SetHomeCityAsync(userId, request.ExternalCityId);
+            return NoContent();
+        }
     }
 }

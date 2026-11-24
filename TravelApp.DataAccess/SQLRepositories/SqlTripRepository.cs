@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
@@ -12,11 +13,14 @@ namespace TravelApp.DataAccess.SQLRepositories
     public class SqlTripRepository : ITripRepository
     {
         private readonly TravelDbContext _context;
+        private readonly LocationImportService _locationImportService;
+
 
         /// <summary>Initializes a new instance of the <see cref="SqlTripRepository"/> class.</summary>
-        public SqlTripRepository(TravelDbContext context)
+        public SqlTripRepository(TravelDbContext context, LocationImportService locationImportService)
         {
             _context = context;
+            _locationImportService = locationImportService;
         }
 
         #region Create
@@ -171,6 +175,29 @@ namespace TravelApp.DataAccess.SQLRepositories
         #endregion
 
         #region Stops in trip
+        /// <summary>Adds an external city to a trip.</summary>
+        public async Task AddExternalCityToTripAsync(
+            int tripId, ImportedCityDTO destination)
+        {
+            Trip trip = await _context.Trips.Include(trip => trip.Cities)
+                .FirstOrDefaultAsync(trip => trip.Id == tripId)
+                ?? throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+
+            if (trip.Cities.Any(city => city.ExternalCityId == destination.ExternalCityId))
+            {
+                throw new TravelAppConflictException("City is already part of the trip.");
+            }
+
+            City city = await _locationImportService.FindOrCreateCityAsync(destination);
+
+            if (trip.Cities.Any(existing => existing.Id == city.Id))
+            {
+                throw new TravelAppConflictException("City is already part of the trip.");
+            }
+
+            trip.Cities.Add(city);
+        }
+
         /// <summary>Adds a city to a trip.</summary>
         public async Task AddCityToTripAsync(int tripId, int cityId)
         {

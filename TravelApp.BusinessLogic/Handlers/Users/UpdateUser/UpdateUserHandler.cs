@@ -41,20 +41,11 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
                 throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
             }
 
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
-
-            bool cityExists = await _unitOfWork.Locations.CityExistsAsync(request.CityId);
-            if (cityExists is false)
-            {
-                throw new TravelAppValidationException($"City with ID {request.CityId} does not exist.");
-            }
-
             UserBasicInfoDto userToUpdate = new UserBasicInfoDto
             {
                 Id = userId,
                 FirstName = request.FirstName?.Trim(),
                 LastName = request.LastName?.Trim(),
-                CityId = request.CityId
             };
 
             bool userWasUpdated = await _unitOfWork.Users.UpdateUserAsync(userToUpdate);
@@ -70,7 +61,6 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
                 Id = userToUpdate.Id,
                 FirstName = userToUpdate.FirstName,
                 LastName = userToUpdate.LastName,
-                CityId = userToUpdate.CityId
             };
 
             return response;

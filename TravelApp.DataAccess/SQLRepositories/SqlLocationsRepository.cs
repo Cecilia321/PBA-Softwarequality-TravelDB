@@ -18,21 +18,6 @@ namespace TravelApp.DataAccess.SQLRepositories
             _context = context;
         }
 
-        #region Create - Cities
-
-        /// <inheritdoc />
-        public async Task CreateCityAsync(CreateCityDTO city)
-        {
-            City entity = new City
-            {
-                Name = city.Name,
-                CountryId = city.CountryId
-            };
-
-            await _context.Cities.AddAsync(entity);
-        }
-
-        #endregion
 
         #region Read - All Cities, Countries & Continents
 

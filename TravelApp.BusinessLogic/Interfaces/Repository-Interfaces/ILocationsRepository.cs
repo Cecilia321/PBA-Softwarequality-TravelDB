@@ -5,13 +5,6 @@ namespace TravelApp.BusinessLogic.Interfaces
     /// <summary>Defines database operations for geographic locations.</summary>
     public interface ILocationsRepository
     {
-        #region Create - Cities
-        /// <summary>Stages a city for insertion in the given country.</summary>
-        /// <param name="city">Contains the city name and country ID.</param>
-        /// <returns>A task that completes when the city is staged.</returns>
-        Task CreateCityAsync(CreateCityDTO city);
-
-        #endregion
 
         #region Read - All Cities, Countries & Continents
 
