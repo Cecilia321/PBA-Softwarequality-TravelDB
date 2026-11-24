@@ -37,5 +37,10 @@ namespace TravelApp.DataAccess.UnitOfWork
         {
             await _context.SaveChangesAsync();
         }
+
+        public async ValueTask DisposeAsync()
+        {
+            await _context.DisposeAsync();
+        }
     }
 }
