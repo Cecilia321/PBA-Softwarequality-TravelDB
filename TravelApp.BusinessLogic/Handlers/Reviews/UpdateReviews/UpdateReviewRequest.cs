@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReview
+namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
 {
     /// <summary>Request to update a review.</summary>
     public class UpdateReviewRequest

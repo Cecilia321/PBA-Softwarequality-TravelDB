@@ -1,12 +1,11 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TravelApp.BusinessLogic.Handlers.Reviews;
 using TravelApp.BusinessLogic.Handlers.Reviews.CreateReview;
-using TravelApp.BusinessLogic.Handlers.Reviews.DeleteReview;
+using TravelApp.BusinessLogic.Handlers.Reviews.DeleteReviews;
 using TravelApp.BusinessLogic.Handlers.Reviews.GetReview;
 using TravelApp.BusinessLogic.Handlers.Reviews.GetReviews;
-using TravelApp.BusinessLogic.Handlers.Reviews.UpdateReview;
+using TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews;
 
 namespace TravelApp.API.Controllers
 {

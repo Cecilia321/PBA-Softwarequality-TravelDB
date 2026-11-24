@@ -1,6 +1,6 @@
 ﻿
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.Reviews;
+using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;

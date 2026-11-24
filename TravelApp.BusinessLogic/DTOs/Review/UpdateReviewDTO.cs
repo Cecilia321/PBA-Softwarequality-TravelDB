@@ -1,4 +1,4 @@
-﻿namespace TravelApp.BusinessLogic.DTOs.Reviews
+﻿namespace TravelApp.BusinessLogic.DTOs.Review
 {
     /// <summary>Data Transfer Object for updating review details.</summary>
     public class UpdateReviewDTO

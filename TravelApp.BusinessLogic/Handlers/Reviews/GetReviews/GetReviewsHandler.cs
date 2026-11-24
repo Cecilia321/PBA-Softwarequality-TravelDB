@@ -1,12 +1,10 @@
-﻿
-using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.Reviews;
+﻿using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Handlers.Reviews.GetReviews;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.BusinessLogic.Handlers.Reviews
+namespace TravelApp.BusinessLogic.Handlers.Reviews.GetReviews
 {
     /// <summary>Handler for retrieving all reviews for a trip.</summary>
     public class GetReviewsHandler
