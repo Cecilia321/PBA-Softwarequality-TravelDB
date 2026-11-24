@@ -41,6 +41,7 @@ public partial class TravelDbContext : DbContext
 
             entity.Property(e => e.CountryId).HasColumnName("Country_Id");
             entity.Property(e => e.Name).HasMaxLength(64);
+            entity.Property(e => e.ExternalCityId);
 
             entity.HasOne(d => d.Country).WithMany(p => p.Cities)
                 .HasForeignKey(d => d.CountryId)
@@ -80,6 +81,7 @@ public partial class TravelDbContext : DbContext
 
             entity.Property(e => e.ContinentId).HasColumnName("Continent_Id");
             entity.Property(e => e.Name).HasMaxLength(64);
+            entity.Property(e => e.Alpha2Code).HasMaxLength(2).IsUnicode(false).IsFixedLength();
 
             entity.HasOne(d => d.Continent).WithMany(p => p.Countries)
                 .HasForeignKey(d => d.ContinentId)

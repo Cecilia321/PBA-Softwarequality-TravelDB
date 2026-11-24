@@ -49,10 +49,9 @@ namespace TravelApp.API.Controllers
         [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult> CreateTrip([FromBody] CreateTripRequest request, [FromServices] CreateTripHandler createTripHandler)
+        public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromBody] AddTripCityRequest request, [FromServices] TripCityHandler handler)
         {
-            await createTripHandler.CreateTripAsync(request);
-
+            await handler.AddCityAsync(tripId, request.ExternalCityId);
             return NoContent();
         }
 

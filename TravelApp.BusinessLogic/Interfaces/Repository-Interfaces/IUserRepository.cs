@@ -1,5 +1,7 @@
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Users;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Interfaces
 {
@@ -47,5 +49,7 @@ namespace TravelApp.BusinessLogic.Interfaces
         Task DeleteAsync(int userId);
 
         #endregion
+
+        Task SetHomeCityAsync(int userId, City city);
     }
 }

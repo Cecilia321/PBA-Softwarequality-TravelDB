@@ -16,4 +16,6 @@ public partial class City
     public virtual ICollection<User> Users { get; set; } = new List<User>();
 
     public virtual ICollection<Trip> Trips { get; set; } = new List<Trip>();
+
+    public int? ExternalCityId { get; set; }
 }

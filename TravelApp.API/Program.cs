@@ -6,8 +6,7 @@ using TravelApp.DataAccess.DependencyInjection;
 using Scalar.AspNetCore;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DependencyInjection;
-using TravelApp.DataAccess.DependencyInjection;
+using TravelApp.BusinessLogic.Interfaces;
 
 using Scalar.AspNetCore;
 
@@ -18,6 +17,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<TravelExceptionFilter>();
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
+// Add services to the container.
 
 builder.Services.AddOpenApi(options =>
 {

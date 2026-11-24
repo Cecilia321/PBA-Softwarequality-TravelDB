@@ -14,4 +14,5 @@ public partial class Country
     public virtual ICollection<City> Cities { get; set; } = new List<City>();
 
     public virtual Continent Continent { get; set; } = null!;
+    public string? Alpha2Code { get; set; }
 }

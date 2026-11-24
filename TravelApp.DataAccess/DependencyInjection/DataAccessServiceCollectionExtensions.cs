@@ -1,11 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 using TravelApp.DataAccess.Data;
-using TravelApp.DataAccess.SQLRepositories;
+using TravelApp.DataAccess.ExternalServices;
 using TravelApp.DataAccess.UnitOfWork;
 
 namespace TravelApp.DataAccess.DependencyInjection
@@ -23,6 +22,7 @@ namespace TravelApp.DataAccess.DependencyInjection
             // Register Services
             RegisterDatabaseSelection(services, configuration);
             RegisterUnitOfWorkFactory(services);
+            RegisterExternalApi(services);
             return services;
         }
         private static void RegisterDatabaseSelection(IServiceCollection services, IConfiguration configuration)
@@ -49,9 +49,21 @@ namespace TravelApp.DataAccess.DependencyInjection
             services.AddSingleton(sqlConnection);
         }
 
+
         private static void RegisterUnitOfWorkFactory(IServiceCollection services)
         {
             services.AddScoped<IUnitOfWorkFactory, UnitOfWorkFactory>();
+        }
+
+        /// <summary>Registers the external countries.dev API client.</summary>
+        private static void RegisterExternalApi(IServiceCollection services)
+        {
+            services.AddHttpClient<IExternalLocationsClient, CountriesDevClient>(
+                client =>
+                {
+                    client.BaseAddress = new Uri("https://countries.dev/");
+                    client.Timeout = TimeSpan.FromSeconds(10);
+                });
         }
     }
 }

@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Handlers.Locations.CreateCity;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCity;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCityStats;
@@ -17,30 +16,6 @@ namespace TravelApp.API.Controllers
     public class LocationsController : ControllerBase
     {
 
-        #region POST - Create City
-
-        /// <summary>Creates a city and returns the created city.</summary>
-        /// <param name="request">The city to create.</param>
-        /// <param name="createCityHandler">The handler that creates the city.</param>
-        /// <returns>A created response for the new city.</returns>
-        /// <exception cref="TravelAppNotFoundException">Thrown when the country does not exist.</exception>
-        // POST api/locations/cities
-        [HttpPost("cities")]
-        [Authorize(Roles = "Admin")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> CreateCity([FromBody] CreateCityRequest request, [FromServices] CreateCityHandler createCityHandler)
-        {
-            await createCityHandler.CreateCityAsync(request);
-
-            return NoContent();
-        }
-
-        #endregion
 
         #region GET - All Cities, Countries & Continents
 

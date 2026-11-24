@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
@@ -12,6 +13,7 @@ namespace TravelApp.DataAccess.SQLRepositories
     public class SqlUserRepository : IUserRepository
     {
         private readonly TravelDbContext _context;
+
 
         /// <summary>Initializes a new instance of the <see cref="SqlUserRepository"/> class.</summary>
         /// <param name="context">The Entity Framework Core context connected to SQL Server.</param>
@@ -92,8 +94,6 @@ namespace TravelApp.DataAccess.SQLRepositories
                 userInDb.LastName = userToUpdate.LastName;
             }
 
-            _context.Entry(userInDb).Property("CityId").CurrentValue = userToUpdate.CityId;
-
             return true;
         }
 
@@ -113,5 +113,15 @@ namespace TravelApp.DataAccess.SQLRepositories
             _context.Users.Remove(user);
         }
         #endregion
+
+        /// <summary>Sets a user's home city.</summary>
+        public async Task SetHomeCityAsync(int userId, City city)
+        {
+            User user = await _context.Users
+                .FirstOrDefaultAsync(user => user.Id == userId)
+                ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
+
+            user.City = city;
+        }
     }
 }
