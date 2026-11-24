@@ -1,10 +1,9 @@
-﻿
-using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.Reviews;
+﻿using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReview
+namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
 {
     /// <summary>Handler for updating a review.</summary>
     public class UpdateReviewHandler

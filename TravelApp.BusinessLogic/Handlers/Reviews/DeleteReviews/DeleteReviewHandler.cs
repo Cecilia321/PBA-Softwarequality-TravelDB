@@ -1,9 +1,8 @@
-﻿
-using TravelApp.BusinessLogic.Auth;
+﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.BusinessLogic.Handlers.Reviews.DeleteReview
+namespace TravelApp.BusinessLogic.Handlers.Reviews.DeleteReviews
 {
     /// <summary>Handler for deleting a review.</summary>
     public class DeleteReviewHandler

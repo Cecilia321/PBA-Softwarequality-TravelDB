@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 
+<<<<<<<< HEAD:TravelApp.DataAccess/Models/Views/VwTripOverview.cs
 namespace TravelApp.DataAccess.Models.Views;
+========
+namespace TravelApp.DataAccess.DataModels;
+>>>>>>>> master:TravelApp.DataAccess/DataModels/VwTripOverview.cs
 
 public partial class VwTripOverview
 {

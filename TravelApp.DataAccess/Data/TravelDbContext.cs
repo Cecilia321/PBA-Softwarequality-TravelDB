@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-using TravelApp.DataAccess.Models;
-using TravelApp.DataAccess.Models.Views;
+using TravelApp.BusinessLogic.Models;
+using TravelApp.DataAccess.DataModels;
 
 namespace TravelApp.DataAccess.Data;
 

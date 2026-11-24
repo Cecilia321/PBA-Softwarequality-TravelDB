@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using TravelApp.BusinessLogic.DTOs.Reviews;
+using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
+using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
-using TravelApp.DataAccess.Models;
 
 namespace TravelApp.DataAccess.SQLRepositories
 {
