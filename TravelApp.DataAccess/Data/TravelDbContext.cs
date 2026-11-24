@@ -150,7 +150,7 @@ public partial class TravelDbContext : DbContext
                 .WithMany(p => p.UserAccounts)
                 .HasForeignKey(d => d.TravelUserId)
                 .OnDelete(DeleteBehavior.Cascade)
-                S.HasConstraintName("FK_UserAccount_User_TravelUserId");
+                .HasConstraintName("FK_UserAccount_User_TravelUserId");
         });
 
         modelBuilder.Entity<VwDestinationStat>(entity =>
