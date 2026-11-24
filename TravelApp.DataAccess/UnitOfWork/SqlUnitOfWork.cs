@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
@@ -11,25 +12,22 @@ namespace TravelApp.DataAccess.UnitOfWork
     public class SqlUnitOfWork : IUnitOfWork
     {
         private readonly TravelDbContext _context;
+        private readonly IDbContextFactory<TravelDbContext> _contextFactory;
 
         public ILocationsRepository Locations { get; }
         public ITripRepository Trips { get; }
         public IUserRepository Users { get; }
         public IReviewRepository Reviews { get; }
 
-        public SqlUnitOfWork(TravelDbContext context,
-            ILocationsRepository locations,
-            ITripRepository trips,
-            IUserRepository users,
-            IReviewRepository reviews
-            )
+        public SqlUnitOfWork(IDbContextFactory<TravelDbContext> contextFactory)
         {
-            _context = context;
+            _contextFactory = contextFactory;
+            _context = _contextFactory.CreateDbContext();
 
-            Locations = new SqlLocationsRepository(context);
-            Trips = new SqlTripRepository(context);
-            Users = new SqlUserRepository(context);
-            Reviews = new SqlReviewRepository(context);
+            Locations = new SqlLocationsRepository(_context);
+            Trips = new SqlTripRepository(_context);
+            Users = new SqlUserRepository(_context);
+            Reviews = new SqlReviewRepository(_context);
         }
 
         /// <summary>

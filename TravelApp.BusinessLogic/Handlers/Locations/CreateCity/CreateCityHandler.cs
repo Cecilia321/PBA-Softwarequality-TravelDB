@@ -1,17 +1,18 @@
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.CreateCity
 {
     /// <summary>Handles the create city use case.</summary>
     public class CreateCityHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWork;
 
         /// <summary>Initializes a new CreateCityHandler instance.</summary>
         /// <param name="unitOfWork">The unit of work factory.</param>
-        public CreateCityHandler(IUnitOfWork unitOfWork)  
+        public CreateCityHandler(IUnitOfWorkFactory unitOfWork)  
         {
             _unitOfWork = unitOfWork;
         }
