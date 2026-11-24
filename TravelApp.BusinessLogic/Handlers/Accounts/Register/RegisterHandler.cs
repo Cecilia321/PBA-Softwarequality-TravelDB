@@ -2,19 +2,22 @@
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 
 /// <summary>Handles registration of new user profiles and accounts.</summary>
 public class RegisterHandler(
-    IUnitOfWork unitOfWork,
+    IUnitOfWorkFactory unitOfWorkFactory,
     IAccountPasswordHasher passwords,
     TimeProvider clock)
 {
     /// <summary>Registers a new user account. </summary>
     public async Task<int> RegisterAsync(RegisterRequest request)
     {
+        await using IUnitOfWork unitOfWork = unitOfWorkFactory.Create();
+
         DateTime now = clock.GetUtcNow().UtcDateTime;
 
         if (request.Birthday is not DateOnly birthday || birthday > DateOnly.FromDateTime(now))

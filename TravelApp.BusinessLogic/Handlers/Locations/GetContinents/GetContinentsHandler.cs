@@ -1,25 +1,28 @@
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.GetContinents
 {
     /// <summary>Handles the get continents use case.</summary>
     public class GetContinentsHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
         /// <summary>Initializes a new GetContinentsHandler instance.</summary>
-        /// <param name="unitOfWork">The unit of work.</param>
-        public GetContinentsHandler(IUnitOfWork unitOfWork)
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        public GetContinentsHandler(IUnitOfWorkFactory unitOfWorkFactory)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
         }
 
         /// <summary>Retrieves continents.</summary>
         /// <returns>The continents.</returns>
         public async Task<List<GetContinentsResponse>> GetContinentsAsync()
         {
-            List<ContinentDTO> continentsFromDb = await _unitOfWork.Locations.GetContinentsAsync();
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            List<ContinentDTO> continentsFromDb = await unitOfWork.Locations.GetContinentsAsync();
 
             List<GetContinentsResponse> continentsResponse = continentsFromDb.Select(continent => new GetContinentsResponse
             {

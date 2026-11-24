@@ -4,6 +4,12 @@ using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.DependencyInjection;
 using TravelApp.DataAccess.DependencyInjection;
 using Scalar.AspNetCore;
+using TravelApp.API.Auth;
+using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DependencyInjection;
+using TravelApp.DataAccess.DependencyInjection;
+
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,15 +23,29 @@ builder.Services.AddOpenApi();
 
 // Register application services.
 builder.AddTravelAppAuthentication();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+// -- Add Business Logic Services
 builder.Services.AddBusinessLogic();
-builder.Services.AddTravelDataAccess(builder.Configuration);
+
+// -- Add Data Access Services
+builder.Services.AddDataAccess(builder.Configuration);
 
 var app = builder.Build();
+
+
+app.UseHttpsRedirection();
+app.UseRouting();
 
 // OpenAPI and Scalar (Development only)
 
 if (app.Environment.IsDevelopment())
 {
+    // Serve Scalar's custom JavaScript configuration.
+    //app.UseStaticFiles();
+
     // Generate and expose OpenAPI documentation.
     app.MapOpenApi();
 

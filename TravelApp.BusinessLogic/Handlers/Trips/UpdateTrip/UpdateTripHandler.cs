@@ -2,21 +2,22 @@
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 {
     /// <summary>Updates the details of a trip.</summary>
     public class UpdateTripHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="UpdateTripHandler"/> class.</summary>
-        /// <param name="unitOfWork">The unit of work.</param>
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public UpdateTripHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+        public UpdateTripHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
             _currentUser = currentUser;
         }
 
@@ -52,7 +53,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
             }
 
 
-            int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
@@ -72,9 +75,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 ExperienceNotes = request.ExperienceNotes?.Trim()
             };
 
-            await _unitOfWork.Trips.UpdateAsync(tripId, update);
+            await unitOfWork.Trips.UpdateAsync(tripId, update);
 
-            await _unitOfWork.CommitAsync();
+            await unitOfWork.CommitAsync();
         }
     }
 }

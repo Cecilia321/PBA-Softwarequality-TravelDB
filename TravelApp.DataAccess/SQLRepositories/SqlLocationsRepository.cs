@@ -57,6 +57,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 ? cities.OrderByDescending(city => city.Name).ThenBy(city => city.Id)
                 : cities.OrderBy(city => city.Name).ThenBy(city => city.Id);
 
+            Console.WriteLine(_context.Database.GetConnectionString());
             List<CityDTO> result = await orderedCities.Select(city => new CityDTO
             {
                 Id = city.Id,
