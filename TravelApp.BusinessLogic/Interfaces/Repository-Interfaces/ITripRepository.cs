@@ -39,35 +39,7 @@ namespace TravelApp.BusinessLogic.Interfaces
         Task RemoveCityFromTripAsync(int tripId, int cityId);
         #endregion
 
-        #region Activities in trip
-        /// <summary>Retrieves the activities associated with a specific trip.</summary>
-        Task<List<TripActivityDTO>> GetActivitiesnTripAsync(int tripId);
-
-        /// <summary>Adds activity to a trip.</summary>
-        Task AddActivityToTripAsync(int tripId, int activityId);
-
-        /// <summary>Removes activity from a trip.</summary>
-        Task RemoveActivityFromTripAsync(int tripId, int activityId);
-        #endregion
-
-        #region Participants in trip
-        /// <summary>Retrieves participants for a trip.</summary>
-        Task<List<TripParticipantDTO>> GetParticipantsInTripAsync(int tripId);
-
-        /// <summary>adds user as a participant to a trip.</summary>
-        Task AddParticipantToTripAsync(int tripId, int userId);
-
-        /// <summary>Removes user as a participant from a trip.</summary>
-        Task RemoveParticipantFromTripAsync(int tripId, int userId);
-        #endregion
-
         #region Access and relations
-        /// <summary>Retrieves access information for a trip and user.</summary>
-        Task<TripAccessInfoDTO?> GetAccessInfoAsync(int tripId, int userId);
-
-        /// <summary>Retrieves trip relations for trip.</summary>
-        Task<TripRelationsDTO?> GetRelationsAsync(int tripId);
-
         Task<int?> GetTripOwnerIdAsync(int tripId);
         #endregion
     }
