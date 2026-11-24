@@ -3,11 +3,19 @@ using Microsoft.AspNetCore.Mvc;
 using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
+using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
+using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 
 namespace TravelApp.API.Controllers
 {
+    /// <summary>Exposes HTTP endpoints for trips.</summary>
+    [ApiController]
+    [Authorize]
+    [Route("api/trips")]
+    public class TripsController : ControllerBase
+    {
         /// <summary>Retrieves the current user's trips.</summary>
         [HttpGet("mine")]
         [ProducesResponseType(typeof(PagedResultDTO<GetTripsResponse>), StatusCodes.Status200OK)]
@@ -30,36 +38,6 @@ namespace TravelApp.API.Controllers
         public async Task<ActionResult<GetTripResponse>> GetTrip([FromRoute] int tripId, [FromServices] GetTripHandler getTripHandler)
         {
             GetTripResponse result = await getTripHandler.GetTripAsync(tripId);
-            return Ok(result);
-        }
-
-        /// <summary>Lists activities associated with a trip.</summary>
-        // GET api/trips/{tripId}/activities
-        [HttpGet("{tripId:int}/activities")]
-        [ProducesResponseType(typeof(List<GetActivityResponse>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<List<GetActivityResponse>>> GetTripActivities([FromRoute] int tripId, [FromServices] TripActivitiesHandler getTripActivitiesHandler)
-        {
-            List<GetActivityResponse> result = await getTripActivitiesHandler.GetTripActivitiesAsync(tripId);
-
-            return Ok(result);
-        }
-
-        /// <summary>Lists users participating in a trip.</summary>
-        // GET api/trips/{tripId}/participants
-        [HttpGet("{tripId:int}/participants")]
-        [ProducesResponseType(typeof(List<GetTripParticipantResponse>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<List<GetTripParticipantResponse>>> GetTripParticipants([FromRoute] int tripId, [FromServices] TripParticipantsHandler getTripParticipantsHandler)
-        {
-            List<GetTripParticipantResponse> result = await getTripParticipantsHandler.GetTripParticipantsAsync(tripId);
-
             return Ok(result);
         }
 
@@ -137,66 +115,6 @@ namespace TravelApp.API.Controllers
         public async Task<IActionResult> RemoveCity([FromRoute] int tripId, [FromRoute] int cityId, [FromServices] TripCityHandler handler)
         {
             await handler.RemoveCityAsync(tripId, cityId);
-            return NoContent();
-        }
-
-        /// <summary>Adds an existing activity to a trip.</summary>
-        // POST api/trips/{tripId}/activities/{activityId}
-        [HttpPost("{tripId:int}/activities/{activityId:int}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AddActivity([FromRoute] int tripId, [FromRoute] int activityId, [FromServices] TripActivitiesHandler handler)
-        {
-            await handler.AddActivityAsync(tripId, activityId);
-            return NoContent();
-        }
-
-        /// <summary>Removes an activity from a trip.</summary>
-        // DELETE api/trips/{tripId}/activities/{activityId}
-        [HttpDelete("{tripId:int}/activities/{activityId:int}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> RemoveActivity([FromRoute] int tripId, [FromRoute] int activityId, [FromServices] TripActivitiesHandler handler)
-        {
-            await handler.RemoveActivityAsync(tripId, activityId);
-            return NoContent();
-        }
-
-        /// <summary>Adds an existing user as a trip participant.</summary>
-        // POST api/trips/{tripId}/participants/{userId}
-        [HttpPost("{tripId:int}/participants/{userId:int}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AddParticipant([FromRoute] int tripId, [FromRoute] int userId, [FromServices] AddTripParticipantHandler addTripParticipantHandler)
-        {
-            await addTripParticipantHandler.AddTripParticipantAsync(tripId, userId);
-            return NoContent();
-        }
-
-        /// <summary>Removes a participant from a trip.</summary>
-        // DELETE api/trips/{tripId}/participants/{userId}
-        [HttpDelete("{tripId:int}/participants/{userId:int}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> RemoveParticipant([FromRoute] int tripId, [FromRoute] int userId, [FromServices] RemoveTripParticipantHandler removeTripParticipantHandler)
-        {
-            await removeTripParticipantHandler.RemoveTripParticipantAsync(tripId, userId);
             return NoContent();
         }
     }

@@ -1,166 +1,117 @@
-//using Microsoft.EntityFrameworkCore;
-//using TravelApp.BusinessLogic.DTOs.Locations;
-//using TravelApp.BusinessLogic.DTOs.Users;
-//using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-//using TravelApp.BusinessLogic.Interfaces;
-//using TravelApp.BusinessLogic.Models.Users;
-//using TravelApp.DataAccess.SQLRepositories.EntityFramework;
+using Microsoft.EntityFrameworkCore;
+using TravelApp.BusinessLogic.DTOs.Locations;
+using TravelApp.BusinessLogic.DTOs.Users;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.DataAccess.Data;
+using TravelApp.DataAccess.Models;
 
-//namespace TravelApp.DataAccess.SQLRepositories
-//{
-//    /// <summary>Implements database operations for Users using Entity Framework Core.</summary>
-//    public class SqlUserRepository : IUserRepository
-//    {
-//        private readonly TravelAppContext _context;
+namespace TravelApp.DataAccess.SQLRepositories
+{
+    /// <summary>Implements database operations for Users using Entity Framework Core.</summary>
+    public class SqlUserRepository : IUserRepository
+    {
+        private readonly TravelDbContext _context;
 
-//        /// <summary>Initializes a new instance of the <see cref="SqlUserRepository"/> class.</summary>
-//        /// <param name="context">The Entity Framework Core context connected to SQL Server.</param>
-//        public SqlUserRepository(TravelAppContext context)
-//        {
-//            _context = context;
-//        }
+        /// <summary>Initializes a new instance of the <see cref="SqlUserRepository"/> class.</summary>
+        /// <param name="context">The Entity Framework Core context connected to SQL Server.</param>
+        public SqlUserRepository(TravelDbContext context)
+        {
+            _context = context;
+        }
 
-//        #region Create - Users
+        #region Get Visited Countries 
+        /// <inheritdoc />
+        public async Task<List<VisitedCountryDTO>> GetVisitedCountriesAsync(int userId)
+        {
+            return await _context.Trips
+                .AsNoTracking()
+                .Where(trip => trip.UserId == userId && trip.IsCompleted)
+                .SelectMany(trip => trip.Cities)
+                .Select(city => new VisitedCountryDTO
+                {
+                    Id = city.Country.Id,
+                    ContinentId = city.Country.ContinentId,
+                    Name = city.Country.Name
+                })
+                .Distinct()
+                .OrderBy(country => country.Name)
+                .ToListAsync();
+        }
+        #endregion
 
-//        /// <inheritdoc />
-//        public async Task AddAsync(TravelUser user)
-//        {
-//            await _context.TravelUserEntities.AddAsync(user);
-//        }
+        #region Read - By ID
 
-//        #endregion
+        /// <inheritdoc />
+        public async Task<bool> UserExistsAsync(int userId)
+        {
+            bool userExists = await _context.Users.AsNoTracking().AnyAsync(user => user.Id == userId);
 
-//        #region Read - All Profiles & VisitedCountries
+            return userExists;
+        }
 
-//        /// <inheritdoc />
-//        public async Task<List<UserProfileView>> GetProfilesAsync(UserProfileSearchDTO profileSearch)
-//        {
-//            IQueryable<UserProfileView> profiles = _context.UserProfileViews.AsNoTracking();
+        /// <inheritdoc />
+        public async Task<UserProfileDTO?> GetProfileAsync(int userId)
+        {
+            return await _context.VwUserProfiles.AsNoTracking()
+                .Where(profile => profile.UserId == userId)
+                .Select(profile => new UserProfileDTO
+                {
+                    UserId = profile.UserId,
+                    FullName = profile.FullName,
+                    Age = profile.Age,
+                    HomeCity = profile.HomeCity,
+                    HomeCountry = profile.HomeCountry,
+                    MemberSince = profile.MemberSince,
+                    ReviewedTrips = profile.ReviewedTrips,
+                    ReviewCount = profile.ReviewCount
+                })
+                .FirstOrDefaultAsync();
+        }
+        #endregion
 
-//            if (profileSearch.IncludePrivateProfiles is false)
-//            {
-//                profiles = profiles.Where(profile => profile.IsPrivate == false || profile.UserId == profileSearch.CurrentUserId);
-//            }
+        #region Update - Users
 
-//            if (profileSearch.Search is not null)
-//            {
-//                string search = profileSearch.Search;
+        /// <inheritdoc />
+        public async Task<bool> UpdateUserAsync(UserBasicInfoDto userToUpdate)
+        {
+            User? userInDb = await _context.Users.FirstOrDefaultAsync(user => user.Id == userToUpdate.Id);
 
-//                profiles = profiles.Where(profile => profile.FullName.Contains(search));
-//            }
+            if (userInDb is null)
+            {
+                return false;
+            }
 
-//            if (profileSearch.Descending)
-//            {
-//                profiles = profiles.OrderByDescending(profile => profile.UserId);
-//            }
-//            else
-//            {
-//                profiles = profiles.OrderBy(profile => profile.UserId);
-//            }
+            if (string.IsNullOrEmpty(userToUpdate.FirstName) is false)
+            {
+                userInDb.FirstName = userToUpdate.FirstName;
+            }
 
-//            List<UserProfileView> result = await profiles.ToListAsync();
+            if (string.IsNullOrEmpty(userToUpdate.LastName) is false)
+            {
+                userInDb.LastName = userToUpdate.LastName;
+            }
 
-//            return result;
-//        }
+            _context.Entry(userInDb).Property("CityId").CurrentValue = userToUpdate.CityId;
 
-//        /// <inheritdoc />
-//        public async Task<List<VisitedCountryDTO>> GetVisitedCountriesAsync(int userId)
-//        {
-//            // The ! only reassures the compiler. These links are always stored, and a missing one is skipped instead of crashing.
-//            IQueryable<VisitedCountryDTO> visitedCountries = _context.TripParticipantEntities.AsNoTracking()
-//                .Where(participant => participant.User!.Id == userId && participant.Trip!.IsCompleted)
-//                .SelectMany(participant => participant.Trip!.TripStops)
-//                .Select(stop => new VisitedCountryDTO
-//                {
-//                    Id = stop.City!.Country!.Id,
-//                    ContinentId = stop.City.Country.Continent!.Id,
-//                    Name = stop.City.Country.Name
-//                });
+            return true;
+        }
 
-//            List<VisitedCountryDTO> result = await visitedCountries.Distinct().OrderBy(country => country.Name).ToListAsync();
+        #endregion
 
-//            return result;
-//        }
+        #region Delete - Users
+        /// <inheritdoc />
+        public async Task DeleteAsync(int userId)
+        {
+            User? user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId);
 
-//        #endregion
+            if (user is null)
+            {
+                throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+            }
 
-//        #region Read - By ID
-
-//        /// <inheritdoc />
-//        public async Task<bool> UserExistsAsync(int userId)
-//        {
-//            bool userExists = await _context.TravelUserEntities.AsNoTracking().AnyAsync(user => user.Id == userId);
-
-//            return userExists;
-//        }
-
-//        /// <inheritdoc />
-//        public async Task<TravelUser?> GetByIdAsync(int userId)
-//        {
-//            TravelUser? entity = await _context.TravelUserEntities.FirstOrDefaultAsync(user => user.Id == userId);
-
-//            return entity;
-//        }
-
-//        /// <inheritdoc />
-//        public async Task<UserProfileView?> GetProfileAsync(int userId)
-//        {
-//            UserProfileView? matchingProfile = await _context.UserProfileViews.AsNoTracking().FirstOrDefaultAsync(profile => profile.UserId == userId);
-
-//            return matchingProfile;
-//        }
-
-//        #endregion
-
-//        #region Update - Users
-
-//        /// <inheritdoc />
-//        public async Task<bool> UpdateUserAsync(UserBasicInfoDto userToUpdate)
-//        {
-//            TravelUser? userInDb = await _context.TravelUserEntities.FirstOrDefaultAsync(user => user.Id == userToUpdate.Id);
-
-//            if (userInDb is null)
-//            {
-//                return false;
-//            }
-
-//            if (string.IsNullOrEmpty(userToUpdate.FirstName) is false)
-//            {
-//                userInDb.FirstName = userToUpdate.FirstName;
-//            }
-
-//            if (string.IsNullOrEmpty(userToUpdate.LastName) is false)
-//            {
-//                userInDb.LastName = userToUpdate.LastName;
-//            }
-
-//            if (userToUpdate.IsPrivate is not null)
-//            {
-//                userInDb.IsPrivate = userToUpdate.IsPrivate.Value;
-//            }
-
-//            _context.Entry(userInDb).Property("CityId").CurrentValue = userToUpdate.CityId;
-
-//            return true;
-//        }
-
-//        #endregion
-
-//        #region Delete - Users
-
-//        /// <inheritdoc />
-//        public async Task DeleteAsync(int userId)
-//        {
-//            TravelUser? user = await _context.TravelUserEntities.FirstOrDefaultAsync(user => user.Id == userId);
-
-//            if (user is null)
-//            {
-//                throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
-//            }
-
-//            _context.TravelUserEntities.Remove(user);
-//        }
-
-//        #endregion
-//    }
-//}
+            _context.Users.Remove(user);
+        }
+        #endregion
+    }
+}

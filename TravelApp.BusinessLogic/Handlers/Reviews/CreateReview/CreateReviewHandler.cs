@@ -1,5 +1,6 @@
 ﻿
 using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.Reviews;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
@@ -20,7 +21,7 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
         }
 
         /// <summary>Creates a review for a trip.</summary>
-        public async Task<CreateReviewResponse> CreateReviewAsync(int tripId, CreateReviewRequest request)
+        public async Task CreateReviewAsync(int tripId, CreateReviewRequest request)
         {
             int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
@@ -42,7 +43,6 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
             };
 
             await _unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
-
             await _unitOfWork.CommitAsync();
         }
     }

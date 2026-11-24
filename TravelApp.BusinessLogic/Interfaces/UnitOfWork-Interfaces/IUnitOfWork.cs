@@ -14,8 +14,8 @@ namespace TravelApp.BusinessLogic.Interfaces
         /// <summary>Provides access to the trips repository.</summary>
         ITripRepository Trips { get; }
 
-        ///// <summary>Provides access to the users repository.</summary>
-        //IUserRepository Users { get; }
+        /// <summary>Provides access to the users repository.</summary>
+        IUserRepository Users { get; }
 
         /// <summary>Provides access to the reviews repository.</summary>
         IReviewRepository Reviews { get; }

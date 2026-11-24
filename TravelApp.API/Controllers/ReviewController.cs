@@ -19,16 +19,16 @@ namespace TravelApp.API.Controllers
         /// <summary>Creates a review for a trip.</summary>
         // POST api/trips/{tripId}/reviews
         [HttpPost("/api/trips/{tripId:int}/reviews")]
-        [ProducesResponseType(typeof(CreateReviewResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<CreateReviewResponse>> CreateReview([FromRoute] int tripId, [FromBody] CreateReviewRequest request, [FromServices] CreateReviewHandler handler)
+        public async Task<ActionResult> CreateReview([FromRoute] int tripId, [FromBody] CreateReviewRequest request, [FromServices] CreateReviewHandler handler)
         {
-            CreateReviewResponse result = await handler.CreateReviewAsync(tripId, request);
+            await handler.CreateReviewAsync(tripId, request);
 
-            return Created($"/api/reviews/{result.Id}", result);
+            return NoContent();
         }
 
         /// <summary>Retrieves reviews for a trip.</summary>

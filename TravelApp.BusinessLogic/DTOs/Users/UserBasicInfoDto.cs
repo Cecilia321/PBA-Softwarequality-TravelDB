@@ -14,8 +14,5 @@ namespace TravelApp.BusinessLogic.DTOs.Users
 
         /// <summary>Gets or sets the home city identifier.</summary>
         public int CityId { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the profile is private.</summary>
-        public bool? IsPrivate { get; set; }
     }
 }
