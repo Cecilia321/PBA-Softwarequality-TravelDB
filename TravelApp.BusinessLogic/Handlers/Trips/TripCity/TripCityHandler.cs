@@ -5,6 +5,7 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
 {
@@ -18,8 +19,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
         /// <summary>Initializes a new instance of the <see cref="TripCityHandler"/> class.</summary>
         /// <param name="unitOfWorkFactory">The unit of work factory.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public TripCityHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
-        public TripCityHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser, ExternalCityResolver externalCityResolver)
+        public TripCityHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser, ExternalCityResolver externalCityResolver)
         {
             _unitOfWorkFactory = unitOfWorkFactory;
             _currentUser = currentUser;
@@ -44,8 +44,11 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
 
             ImportedCityDTO destination = await _externalCityResolver.ResolveAsync(externalCityId);
 
-            await _unitOfWork.Trips.AddExternalCityToTripAsync(tripId, destination);
-            await _unitOfWork.CommitAsync();
+            City city = await unitOfWork.Locations.FindOrCreateCityAsync(destination);
+
+            await unitOfWork.Trips.AddCityToTripAsync(tripId, city);
+
+            await unitOfWork.CommitAsync();
         }
 
         /// <summary>Removes a local city from a trip.</summary>

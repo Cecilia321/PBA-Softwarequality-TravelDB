@@ -1,4 +1,6 @@
-﻿using TravelApp.BusinessLogic.DTOs.Locations;
+﻿using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Interfaces
 {
@@ -51,6 +53,10 @@ namespace TravelApp.BusinessLogic.Interfaces
         /// <returns>true when the country exists; otherwise, false.</returns>
         Task<bool> CountryExistsAsync(int countryId);
 
+        #endregion
+
+        #region Find or Create City
+        Task<City> FindOrCreateCityAsync(ImportedCityDTO destination);
         #endregion
     }
 }

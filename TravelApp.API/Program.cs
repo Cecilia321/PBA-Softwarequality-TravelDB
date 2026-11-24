@@ -6,8 +6,6 @@ using TravelApp.DataAccess.DependencyInjection;
 using Scalar.AspNetCore;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DependencyInjection;
-using TravelApp.DataAccess.DependencyInjection;
 using TravelApp.BusinessLogic.Interfaces;
 
 using Scalar.AspNetCore;
@@ -20,14 +18,11 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 // Add services to the container.
-builder.Services.AddHttpClient<IExternalLocationsClient, CountriesDevClient>(
-    client =>
-    {
-        client.BaseAddress = new Uri("https://countries.dev/");
-        client.Timeout = TimeSpan.FromSeconds(10);
-    });
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});
 
 // Register application services.
 builder.AddTravelAppAuthentication();

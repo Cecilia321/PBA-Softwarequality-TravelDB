@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
-using TravelApp.BusinessLogic.Handlers.Locations.CreateCity;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCity;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCityStats;
@@ -20,6 +20,7 @@ using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
+using TravelApp.BusinessLogic.Handlers.Users.SetHomeCity;
 using TravelApp.BusinessLogic.Handlers.Users.UpdateUser;
 
 namespace TravelApp.BusinessLogic.DependencyInjection;
@@ -38,6 +39,7 @@ public static class BusinessLogicServiceCollectionExtensions
         RegisterTrips(services);
         RegisterUsers(services);
 
+
         return services;
     }
 
@@ -51,13 +53,15 @@ public static class BusinessLogicServiceCollectionExtensions
     /// <summary>Registers the location handlers.</summary>
     private static void RegisterLocations(IServiceCollection services)
     {
-        services.AddScoped<CreateCityHandler>();
         services.AddScoped<GetCitiesHandler>();
         services.AddScoped<GetCityHandler>();
         services.AddScoped<GetCityStatsHandler>();
         services.AddScoped<GetContinentsHandler>();
         services.AddScoped<GetCountriesHandler>();
         services.AddScoped<GetVisitedCountriesHandler>();
+        // External API integration
+        services.AddScoped<ExternalCityResolver>();
+        services.AddScoped<SearchExternalCitiesHandler>();
     }
 
     /// <summary>Registers the review handlers.</summary>
@@ -87,5 +91,8 @@ public static class BusinessLogicServiceCollectionExtensions
         services.AddScoped<DeleteUserHandler>();
         services.AddScoped<GetUserProfileHandler>();
         services.AddScoped<UpdateUserHandler>();
+        services.AddScoped<SetHomeCityHandler>();
     }
+
+
 }

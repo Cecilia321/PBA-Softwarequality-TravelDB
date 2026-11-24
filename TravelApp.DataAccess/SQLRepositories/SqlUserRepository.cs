@@ -14,14 +14,12 @@ namespace TravelApp.DataAccess.SQLRepositories
     {
         private readonly TravelDbContext _context;
 
-        private readonly LocationImportService _locationImportService;
 
         /// <summary>Initializes a new instance of the <see cref="SqlUserRepository"/> class.</summary>
         /// <param name="context">The Entity Framework Core context connected to SQL Server.</param>
-        public SqlUserRepository(TravelDbContext context, LocationImportService locationImportService)
+        public SqlUserRepository(TravelDbContext context)
         {
             _context = context;
-            _locationImportService = locationImportService;
         }
 
         #region Get Visited Countries 
@@ -96,8 +94,6 @@ namespace TravelApp.DataAccess.SQLRepositories
                 userInDb.LastName = userToUpdate.LastName;
             }
 
-            _context.Entry(userInDb).Property("CityId").CurrentValue = userToUpdate.CityId;
-
             return true;
         }
 
@@ -118,13 +114,13 @@ namespace TravelApp.DataAccess.SQLRepositories
         }
         #endregion
 
-        /// <summary>Sets a user's home city using an external location.</summary>
-        public async Task SetHomeCityAsync(int userId, ImportedCityDTO destination)
+        /// <summary>Sets a user's home city.</summary>
+        public async Task SetHomeCityAsync(int userId, City city)
         {
-            User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId)
+            User user = await _context.Users
+                .FirstOrDefaultAsync(user => user.Id == userId)
                 ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
 
-            City city = await _locationImportService.FindOrCreateCityAsync(destination);
             user.City = city;
         }
     }
