@@ -3,6 +3,7 @@ using TravelApp.API.DependencyInjection;
 using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.DependencyInjection;
 using TravelApp.DataAccess.DependencyInjection;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,9 +22,18 @@ builder.Services.AddTravelDataAccess(builder.Configuration);
 
 var app = builder.Build();
 
+// OpenAPI and Scalar (Development only)
+
 if (app.Environment.IsDevelopment())
 {
+    // Generate and expose OpenAPI documentation.
     app.MapOpenApi();
+
+    // Configure Scalar with automatic JWT handling.
+    app.MapScalarApiReference(options =>
+    {
+        //options.WithJavaScriptConfiguration("/scalar/config.js");
+    });
 }
 
 // Configure the HTTP request pipeline.
