@@ -1,43 +1,88 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
-using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.DataAccess.UnitOfWork
+namespace TravelApp.DataAccess.UnitOfWork;
+
+/// <summary>Coordinates repositories using a shared EF Core DbContext.</summary>
+public class SqlUnitOfWork : IUnitOfWork
 {
-    /// <summary>
-    /// Coordinates repositories using a shared EF Core DbContext.
-    /// </summary>
-    public class SqlUnitOfWork : IUnitOfWork
+    private readonly TravelDbContext _context;
+
+    /// <inheritdoc />
+    public ILocationsRepository Locations { get; }
+
+    /// <inheritdoc />
+    public ITripRepository Trips { get; }
+
+    /// <inheritdoc />
+    public IUserRepository Users { get; }
+
+    /// <inheritdoc />
+    public IReviewRepository Reviews { get; }
+
+    /// <inheritdoc />
+    public IUserAccountRepository UserAccounts { get; }
+
+    /// <summary>Initializes a new instance of the SqlUnitOfWork class.</summary>
+    public SqlUnitOfWork(TravelDbContext context, ILocationsRepository locations, ITripRepository trips, IUserRepository users, IReviewRepository reviews, IUserAccountRepository userAccounts)
     {
-        private readonly TravelDbContext _context;
+        _context = context;
 
-        public ILocationsRepository Locations { get; }
-        public ITripRepository Trips { get; }
-        public IUserRepository Users { get; }
-        public IReviewRepository Reviews { get; }
+        Locations = locations;
+        Trips = trips;
+        Users = users;
+        Reviews = reviews;
+        UserAccounts = userAccounts;
+    }
 
-        public SqlUnitOfWork(TravelDbContext context,
-            ILocationsRepository locations,
-            ITripRepository trips,
-            IUserRepository users,
-            IReviewRepository reviews
-            )
-        {
-            _context = context;
-
-            Locations = new SqlLocationsRepository(context);
-            Trips = new SqlTripRepository(context);
-            Users = new SqlUserRepository(context);
-            Reviews = new SqlReviewRepository(context);
-        }
-
-        /// <summary>
-        /// Saves all pending changes in one database transaction.
-        /// </summary>
-        public async Task CommitAsync()
+    /// <summary>Saves all pending changes in one database transaction.</summary>
+    public async Task CommitAsync()
+    {
+        try
         {
             await _context.SaveChangesAsync();
         }
+        catch (DbUpdateException exception) when (IsDuplicateUserName(exception))
+        {
+            throw new TravelAppConflictException("Brugernavnet er allerede optaget.", exception);
+        }
+        catch (DbUpdateException exception) when (IsMissingCity(exception))
+        {
+            throw new TravelAppValidationException("Byen findes ikke.", exception);
+        }
+    }
+
+    /// <summary>Checks whether a database exception represents a duplicate user name.</summary>
+    private static bool IsDuplicateUserName(DbUpdateException exception)
+    {
+        if (exception.InnerException is not SqlException sqlException)
+        {
+            return false;
+        }
+
+        bool isDuplicateValue = sqlException.Number == 2601 || sqlException.Number == 2627;
+
+        bool concernsUserName = sqlException.Message.Contains("UQ_UserAccount_NormalizedUserName", StringComparison.Ordinal);
+
+        return isDuplicateValue && concernsUserName;
+    }
+
+    /// <summary>Checks whether a database exception represents a missing home city.</summary>
+    private static bool IsMissingCity(DbUpdateException exception)
+    {
+        if (exception.InnerException is not SqlException sqlException)
+        {
+            return false;
+        }
+
+        bool isConstraintViolation = sqlException.Number == 547;
+
+        bool concernsProfileCity = sqlException.Message.Contains("FK_User_City_CityId", StringComparison.Ordinal);
+
+        return isConstraintViolation && concernsProfileCity;
     }
 }

@@ -5,17 +5,25 @@ using TravelApp.BusinessLogic.Auth;
 
 namespace TravelApp.API.DependencyInjection;
 
+/// <summary>Configures authentication and authorization for TravelApp.</summary>
 public static class AuthenticationExtensions
 {
+    /// <summary>Registers authentication services, cookie sessions and CSRF protection.</summary>
     public static void AddTravelAppAuthentication(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
-        const string scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+
+        const string scheme =
+            CookieAuthenticationDefaults.AuthenticationScheme;
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         services.AddSingleton<IAccountPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<MemoryTicketStore>();
 
         services.AddAuthentication(scheme).AddCookie();
+
         services.AddOptions<CookieAuthenticationOptions>(scheme).Configure<MemoryTicketStore>(ConfigureSessionCookie);
 
         services.AddAuthorization();
@@ -34,15 +42,15 @@ public static class AuthenticationExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            options.AddPolicy("credentials", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 10,
-                    Window = TimeSpan.FromMinutes(1)
-                }));
+            options.AddPolicy("credentials", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(1)
+                    }));
         });
     }
 
+    /// <summary>Configures the authentication cookie and the server-side session store.</summary>
     private static void ConfigureSessionCookie(CookieAuthenticationOptions options, MemoryTicketStore sessions)
     {
         options.SessionStore = sessions;

@@ -2,11 +2,17 @@
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 
-public class RegisterHandler(IUserAccountRepository accounts, IAccountPasswordHasher passwords, TimeProvider clock)
+/// <summary>Handles registration of new user profiles and accounts.</summary>
+public class RegisterHandler(
+    IUnitOfWork unitOfWork,
+    IAccountPasswordHasher passwords,
+    TimeProvider clock)
 {
+    /// <summary>Registers a new user account. </summary>
     public async Task<int> RegisterAsync(RegisterRequest request)
     {
         DateTime now = clock.GetUtcNow().UtcDateTime;
@@ -21,6 +27,13 @@ public class RegisterHandler(IUserAccountRepository accounts, IAccountPasswordHa
             throw new TravelAppValidationException($"Adgangskoden skal være på {PasswordValidator.MinLength}–{PasswordValidator.MaxLength} tegn.");
         }
 
+        bool cityExists = await unitOfWork.Locations.CityExistsAsync(request.CityId);
+
+        if (!cityExists)
+        {
+            throw new TravelAppValidationException("Byen findes ikke.");
+        }
+
         string userName = request.UserName.Trim();
 
         var account = new NewAccount(
@@ -33,6 +46,10 @@ public class RegisterHandler(IUserAccountRepository accounts, IAccountPasswordHa
             userName.ToUpperInvariant(),
             passwords.Hash(request.Password));
 
-        return await accounts.CreateAsync(account);
+        User profile = unitOfWork.UserAccounts.Create(account);
+
+        await unitOfWork.CommitAsync();
+
+        return profile.Id;
     }
 }
