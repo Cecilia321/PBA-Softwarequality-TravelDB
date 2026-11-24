@@ -4,26 +4,31 @@ using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
 {
     /// <summary>Handler for creating a review.</summary>
     public class CreateReviewHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="CreateReviewHandler"/> class.</summary>
-        public CreateReviewHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="currentUser">The current logged-in user.</param>
+        public CreateReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
             _currentUser = currentUser;
         }
 
         /// <summary>Creates a review for a trip.</summary>
         public async Task CreateReviewAsync(int tripId, CreateReviewRequest request)
         {
-            int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
@@ -40,8 +45,8 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
                 Stars = request.Stars
             };
 
-            await _unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
-            await _unitOfWork.CommitAsync();
+            await unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
+            await unitOfWork.CommitAsync();
         }
     }
 }

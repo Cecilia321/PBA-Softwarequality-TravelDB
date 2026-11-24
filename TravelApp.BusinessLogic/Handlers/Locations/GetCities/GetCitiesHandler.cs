@@ -1,19 +1,20 @@
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.GetCities
 {
     /// <summary>Handles the get cities use case.</summary>
     public class GetCitiesHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
 
         /// <summary>Initializes a new GetCitiesHandler instance.</summary>
-        /// <param name="unitOfWork">The unit of work factory.</param>
-        public GetCitiesHandler(IUnitOfWork unitOfWork)
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        public GetCitiesHandler(IUnitOfWorkFactory unitOfWorkFactory)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
         }
 
         /// <summary>Retrieves cities.</summary>
@@ -34,7 +35,9 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCities
                 Descending = request.Descending
             };
 
-            List<CityDTO> citiesFromDb = await _unitOfWork.Locations.GetCitiesAsync(filter);
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            List<CityDTO> citiesFromDb = await unitOfWork.Locations.GetCitiesAsync(filter);
 
             List<GetCitiesResponse> cities = citiesFromDb.Select(city => new GetCitiesResponse
             {

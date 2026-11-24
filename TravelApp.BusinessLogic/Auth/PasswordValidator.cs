@@ -1,12 +1,12 @@
-﻿namespace TravelApp.BusinessLogic.Auth
-{
-    /// <summary>Validates passwords when accounts are created or updated.</summary>
+﻿namespace TravelApp.BusinessLogic.Auth;
+
     public static class PasswordValidator
     {
-        /// <summary>Checks whether the password meets the length requirement.</summary>
+    public const int MinLength = 6;
+    public const int MaxLength = 30;
+
         public static bool IsValid(string? password)
         {
-            return password is { Length: >= 15 and <= 64 };
-        }
+        return password is { Length: >= MinLength and <= MaxLength } && !string.IsNullOrWhiteSpace(password);
     }
 }

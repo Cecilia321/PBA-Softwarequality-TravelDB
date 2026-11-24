@@ -3,21 +3,22 @@ using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
 {
     /// <summary>Returns the details of a single trip.</summary>
     public class GetTripHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="GetTripHandler"/> class.</summary>
-        /// <param name="unitOfWork">The unit of work factory.</param>
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetTripHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+        public GetTripHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
             _currentUser = currentUser;
         }
 
@@ -28,7 +29,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
         /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot view the trip.</exception>
         public async Task<GetTripResponse> GetTripAsync(int tripId)
         {
-            int? ownerId = await _unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
@@ -39,7 +42,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
                 throw new TravelAppForbiddenException("You cannot view another user's trip.");
             }
 
-            TripDetailsDTO? trip = await _unitOfWork.Trips.GetDetailsAsync(tripId);
+            TripDetailsDTO? trip = await unitOfWork.Trips.GetDetailsAsync(tripId);
             if (trip is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");

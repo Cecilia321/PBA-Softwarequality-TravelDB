@@ -6,7 +6,7 @@ namespace TravelApp.BusinessLogic.Interfaces
     /// Provides repositories that share one persistence context
     /// and a common commit boundary.
     /// </summary>
-    public interface IUnitOfWork
+    public interface IUnitOfWork : IAsyncDisposable
     {
         /// <summary>Provides access to the locations repository.</summary>
         ILocationsRepository Locations { get; }
@@ -20,9 +20,10 @@ namespace TravelApp.BusinessLogic.Interfaces
         /// <summary>Provides access to the reviews repository.</summary>
         IReviewRepository Reviews { get; }
 
-        /// <summary>
-        /// Saves all pending changes.
-        /// </summary>
+        /// <summary>Provides access to the user accounts repository.</summary>
+        IUserAccountRepository UserAccounts { get; }
+
+        /// <summary>Saves all pending changes.</summary>
         Task CommitAsync();
     }
 }

@@ -2,26 +2,31 @@
 using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
 {
     /// <summary>Handler for updating a review.</summary>
     public class UpdateReviewHandler
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the UpdateReviewHandler class.</summary>
-        public UpdateReviewHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="currentUser">The current logged-in user.</param>
+        public UpdateReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWorkFactory = unitOfWorkFactory;
             _currentUser = currentUser;
         }
 
         /// <summary>Updates an existing review.</summary>
         public async Task UpdateReviewAsync(int reviewId, UpdateReviewRequest request)
         {
-            int? authorId = await _unitOfWork.Reviews.GetReviewAuthorIdAsync(reviewId);
+            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
+
+            int? authorId = await unitOfWork.Reviews.GetReviewAuthorIdAsync(reviewId);
 
             if (authorId is null)
             {
@@ -49,8 +54,8 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
                 Stars = request.Stars
             };
 
-            await _unitOfWork.Reviews.UpdateAsync(reviewId, update);
-            await _unitOfWork.CommitAsync();
+            await unitOfWork.Reviews.UpdateAsync(reviewId, update);
+            await unitOfWork.CommitAsync();
         }
     }
 }

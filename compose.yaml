@@ -11,7 +11,7 @@ services:
       MSSQL_AGENT_ENABLED: "true"
 
     ports:
-      - "1444:1433"
+      - "14330:1433"
 
     volumes:
       - travel-mssql-data:/var/opt/mssql

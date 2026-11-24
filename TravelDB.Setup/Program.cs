@@ -6,7 +6,7 @@ const string password = "TravelDB!2026Local";
 
 //sqlServer
 var masterConnectionString =
-    $"Server=localhost,1444;" +
+    $"Server=localhost,14330;" +
     $"Database=master;" +
     $"User Id=sa;" +
     $"Password={password};" +
@@ -14,7 +14,7 @@ var masterConnectionString =
     $"Encrypt=False;";
 
 var travelDbConnectionString =
-    $"Server=localhost,1444;" +
+    $"Server=localhost,14330;" +
     $"Database={databaseName};" +
     $"User Id=sa;" +
     $"Password={password};" +

@@ -103,7 +103,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
-	  <PackageReference Include="Scalar.AspNetCore" Version="3.2.0" />
+	  <PackageReference Include="Scalar.AspNetCore" Version="3.1.1" />
+
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -113,6 +114,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TravelApp.BusinessLogic\TravelApp.BusinessLogic.csproj" />
+    <ProjectReference Include="..\TravelApp.DataAccess\TravelApp.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

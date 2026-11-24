@@ -1,14 +1,11 @@
 ﻿using TravelApp.BusinessLogic.Exceptions.BaseCustomException;
 
-namespace TravelApp.BusinessLogic.Exceptions.SpecificCustomException
+namespace TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+
+public sealed class TravelAppConflictException : TravelAppException
 {
-    /// <summary>Thrown when an operation conflicts with the current state.</summary>
-    public sealed class TravelAppConflictException : TravelAppException
+    /// <summary>Initializes a new instance of the TravelAppConflictException class. </summary>
+    public TravelAppConflictException(string message, Exception? innerException = null) : base(message, innerException)
     {
-        /// <summary>Initializes a new instance with the specified message.</summary>
-        /// <param name="errorMessage">The error message.</param>
-        public TravelAppConflictException(string errorMessage) : base(errorMessage)
-        {
-        }
     }
 }
