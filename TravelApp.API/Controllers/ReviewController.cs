@@ -62,8 +62,7 @@ namespace TravelApp.API.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateReview(
-            [FromRoute] int reviewId, [FromBody] UpdateReviewRequest request,
-            [FromServices] UpdateReviewHandler handler)
+            [FromRoute] int reviewId, [FromBody] UpdateReviewRequest request, [FromServices] UpdateReviewHandler handler)
         {
             await handler.UpdateReviewAsync(reviewId, request);
             return NoContent();
