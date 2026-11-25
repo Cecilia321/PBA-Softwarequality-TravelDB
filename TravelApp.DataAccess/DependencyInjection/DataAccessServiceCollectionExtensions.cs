@@ -29,7 +29,6 @@ namespace TravelApp.DataAccess.DependencyInjection
         {
             // Get ConnectionString from configuration
             string sqlConnection = configuration["ConnectionStrings:TravelDb"] ?? throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
-            Console.WriteLine(sqlConnection);
 
             if (string.IsNullOrWhiteSpace(sqlConnection))
             {
