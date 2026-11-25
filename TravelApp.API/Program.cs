@@ -7,6 +7,7 @@ using Scalar.AspNetCore;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.API.Development;
 
 using Scalar.AspNetCore;
 
@@ -67,5 +68,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Auto generate Postman collections
+app.UsePostmanSynchronization();
 
 app.Run();
