@@ -3,6 +3,9 @@ using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.DependencyInjection;
 using TravelApp.DataAccess.DependencyInjection;
 using Scalar.AspNetCore;
+using TravelApp.API.Auth;
+using TravelApp.BusinessLogic.Auth;
+using TravelApp.API.Development;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +17,7 @@ builder.Services.AddOpenApi(options =>
     options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
 });
 
-// Register application services.
+// -- Add API Services (Authentication and Authorization)
 builder.AddTravelAppAuthentication();
 
 // -- Add Business Logic Services
@@ -25,21 +28,12 @@ builder.Services.AddDataAccess(builder.Configuration);
 
 var app = builder.Build();
 
-// OpenAPI and Scalar (Development only)
 
+// OpenAPI and Scalar (Development only)
 if (app.Environment.IsDevelopment())
 {
-    // Serve Scalar's custom JavaScript configuration.
-    //app.UseStaticFiles();
-
-    // Generate and expose OpenAPI documentation.
     app.MapOpenApi();
-
-    // Configure Scalar with automatic JWT handling.
-    app.MapScalarApiReference(options =>
-    {
-        //options.WithJavaScriptConfiguration("/scalar/config.js");
-    });
+    app.MapScalarApiReference();
 }
 
 // Configure the HTTP request pipeline.
@@ -49,5 +43,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Automatic Postman collection synchronization
+app.UsePostmanSynchronization();
 
 app.Run();
