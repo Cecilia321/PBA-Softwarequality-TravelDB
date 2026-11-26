@@ -30,6 +30,8 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
         /// <exception cref="TravelAppValidationException">Thrown when the home city does not exist, or when the first name, last name, and privacy are all null.</exception>
         public async Task<UpdateUserResponse> UpdateUserAsync(int userId, UpdateUserRequest request)
         {
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
+
             bool userUpdateIsEmpty = request.FirstName is null && request.LastName is null;
             if (userUpdateIsEmpty)
             {
