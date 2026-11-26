@@ -1,5 +1,6 @@
-Når du skriver en git commit-besked for dette projekt, skal den altid være på dansk og følge dette format præcist:
+Kun når du genererer en git commit-besked:
 
+Skriv altid på dansk, og følg dette format præcist.
 Først én kort titel.
 Derefter en tom linje.
 Derefter en punktopstilling.
