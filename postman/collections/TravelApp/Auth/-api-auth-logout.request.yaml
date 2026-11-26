@@ -1,8 +1,0 @@
-$kind: http-request
-name: /api/auth/logout
-description: ""
-url: "{{baseUrl}}/api/auth/logout"
-method: POST
-settings: {}
-examples: ./.resources/-api-auth-logout.resources/examples
-order: 5000
