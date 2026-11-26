@@ -19,15 +19,6 @@ ALTER TABLE dbo.TripStop
 ADD CONSTRAINT FK_TripStop_Trip_TripId
 FOREIGN KEY (Trip_Id) REFERENCES dbo.Trip(Id) ON DELETE CASCADE;
 
--- Sletter anmeldelser af rejsen, når rejsen slettes.
-ALTER TABLE dbo.Review
-ADD CONSTRAINT FK_Review_Trip_TripId
-FOREIGN KEY (Trip_Id) REFERENCES dbo.Trip(Id) ON DELETE CASCADE;
-
-ALTER TABLE dbo.Review
-ADD CONSTRAINT FK_Review_User_UserId
-FOREIGN KEY (User_Id) REFERENCES dbo.[User](Id);
-
 ALTER TABLE dbo.UserAccount
 ADD CONSTRAINT FK_UserAccount_User_TravelUserId
 FOREIGN KEY (TravelUser_Id) REFERENCES dbo.[User](Id)

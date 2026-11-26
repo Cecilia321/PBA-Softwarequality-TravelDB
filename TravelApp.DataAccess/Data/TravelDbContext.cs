@@ -19,8 +19,6 @@ public partial class TravelDbContext : DbContext
 
     public virtual DbSet<Country> Countries { get; set; }
 
-    public virtual DbSet<Review> Reviews { get; set; }
-
     public virtual DbSet<Trip> Trips { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
@@ -87,26 +85,6 @@ public partial class TravelDbContext : DbContext
                 .HasForeignKey(d => d.ContinentId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Country_Continent_ContinentId");
-        });
-
-        modelBuilder.Entity<Review>(entity =>
-        {
-            entity.ToTable("Review");
-
-            entity.HasIndex(e => e.TripId, "IX_Review_TripId");
-
-            entity.Property(e => e.Content).HasMaxLength(1024);
-            entity.Property(e => e.TripId).HasColumnName("Trip_Id");
-            entity.Property(e => e.UserId).HasColumnName("User_Id");
-
-            entity.HasOne(d => d.Trip).WithMany(p => p.Reviews)
-                .HasForeignKey(d => d.TripId)
-                .HasConstraintName("FK_Review_Trip_TripId");
-
-            entity.HasOne(d => d.User).WithMany(p => p.Reviews)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Review_User_UserId");
         });
 
         modelBuilder.Entity<Trip>(entity =>

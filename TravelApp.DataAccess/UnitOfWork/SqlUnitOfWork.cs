@@ -2,7 +2,6 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
@@ -26,8 +25,6 @@ namespace TravelApp.DataAccess.UnitOfWork
         public IUserRepository Users { get; }
 
         /// <inheritdoc />
-        public IReviewRepository Reviews { get; }
-        /// <inheritdoc />
         public IUserAccountRepository UserAccounts { get; }
 
         public SqlUnitOfWork(IDbContextFactory<TravelDbContext> contextFactory)
@@ -38,7 +35,6 @@ namespace TravelApp.DataAccess.UnitOfWork
             Locations = new SqlLocationsRepository(_context);
             Trips = new SqlTripRepository(_context);
             Users = new SqlUserRepository(_context);
-            Reviews = new SqlReviewRepository(_context);
             UserAccounts = new SqlUserAccountRepository(_context);
         }
 
