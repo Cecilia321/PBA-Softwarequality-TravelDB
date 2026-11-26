@@ -8,17 +8,25 @@ using TravelApp.BusinessLogic.Models;
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 
 /// <summary>Handles registration of new user profiles and accounts.</summary>
-public class RegisterHandler(
-    IUnitOfWorkFactory unitOfWorkFactory,
-    IAccountPasswordHasher passwords,
-    TimeProvider clock)
+public class RegisterHandler
 {
+    private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+    private readonly IAccountPasswordHasher _passwords;
+    private readonly TimeProvider _clock;
+
+    public RegisterHandler(IUnitOfWorkFactory unitOfWorkFactory, IAccountPasswordHasher passwords, TimeProvider clock)
+    {
+        _unitOfWorkFactory = unitOfWorkFactory;
+        _passwords = passwords;
+        _clock = clock;
+    }
+
     /// <summary>Registers a new user account. </summary>
     public async Task<int> RegisterAsync(RegisterRequest request)
     {
-        await using IUnitOfWork unitOfWork = unitOfWorkFactory.Create();
+        await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
 
-        DateTime now = clock.GetUtcNow().UtcDateTime;
+        DateTime now = _clock.GetUtcNow().UtcDateTime;
 
         if (request.Birthday is not DateOnly birthday || birthday > DateOnly.FromDateTime(now))
         {
@@ -47,7 +55,7 @@ public class RegisterHandler(
             request.CityId,
             userName,
             userName.ToUpperInvariant(),
-            passwords.Hash(request.Password));
+            _passwords.Hash(request.Password));
 
         User profile = unitOfWork.UserAccounts.Create(account);
 

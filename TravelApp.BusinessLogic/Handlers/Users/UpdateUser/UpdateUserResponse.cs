@@ -10,7 +10,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
         public string? FirstName { get; set; }
 
         /// <summary>Gets or sets the last name.</summary>
-        public string LastName { get; set; }
+        public string? LastName { get; set; }
 
     }
 }

@@ -11,7 +11,6 @@ public class LoginHandler
     private readonly IAccountPasswordHasher _passwords;
 
     /// <summary>Initializes a new CreateCityHandler instance.</summary>
-    /// <param name="unitOfWorkFactory">The unit of work factory.</param>
     public LoginHandler(IUnitOfWorkFactory unitOfWorkFactory, IAccountPasswordHasher passwords)
     {
         _unitOfWorkFactory = unitOfWorkFactory;
