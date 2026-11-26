@@ -1,0 +1,12 @@
+$kind: http-request
+name: /api/locations/countries
+description: ""
+url: "{{baseUrl}}/api/locations/countries?continentId=5434"
+method: GET
+headers:
+  Accept: text/plain
+queryParams:
+  continentId: "5434"
+settings: {}
+examples: ./.resources/-api-locations-countries.resources/examples
+order: 2000

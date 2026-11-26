@@ -1,0 +1,25 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/locations/cities?CountryId=5434&Search=string&Descending=false"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    CountryId: "5434"
+    Search: string
+    Descending: "false"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 500
+  statusText: Internal Server Error
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "error": "string"
+      }
+order: 2000

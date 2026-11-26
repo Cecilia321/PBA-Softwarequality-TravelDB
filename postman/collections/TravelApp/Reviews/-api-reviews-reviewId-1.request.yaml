@@ -1,0 +1,23 @@
+$kind: http-request
+name: /api/reviews/:reviewId
+description: ""
+url: "{{baseUrl}}/api/reviews/:reviewId"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+pathVariables:
+  - key: reviewId
+    value: "5603893377"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "content": "string",
+      "stars": 8664
+    }
+settings: {}
+examples: ./.resources/-api-reviews-reviewId-1.resources/examples
+order: 4000

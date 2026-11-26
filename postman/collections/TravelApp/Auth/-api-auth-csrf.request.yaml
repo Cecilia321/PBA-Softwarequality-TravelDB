@@ -1,0 +1,8 @@
+$kind: http-request
+name: /api/auth/csrf
+description: ""
+url: "{{baseUrl}}/api/auth/csrf"
+method: GET
+settings: {}
+examples: ./.resources/-api-auth-csrf.resources/examples
+order: 1000

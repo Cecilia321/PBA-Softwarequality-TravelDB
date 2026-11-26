@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/locations/cities/:cityId"
+  method: GET
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: cityId
+      value: "5603893377"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id": 3618,
+        "countryId": 5403,
+        "name": "string"
+      }
+order: 1000

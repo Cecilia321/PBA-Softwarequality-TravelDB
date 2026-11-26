@@ -1,0 +1,14 @@
+$kind: http-request
+name: /api/trips/mine
+description: ""
+url: "{{baseUrl}}/api/trips/mine?countryId=5434&continentId=5434&pageNumber=5434"
+method: GET
+headers:
+  Accept: text/plain
+queryParams:
+  countryId: "5434"
+  continentId: "5434"
+  pageNumber: "5434"
+settings: {}
+examples: ./.resources/-api-trips-mine.resources/examples
+order: 1000

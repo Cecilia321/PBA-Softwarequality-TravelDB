@@ -1,0 +1,35 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId/visited-countries"
+  method: GET
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: userId
+      value: "5603893377"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 5844,
+          "continentId": 4462,
+          "name": "string"
+        },
+        {
+          "id": 4065,
+          "continentId": 6734,
+          "name": "string"
+        }
+      ]
+order: 1000

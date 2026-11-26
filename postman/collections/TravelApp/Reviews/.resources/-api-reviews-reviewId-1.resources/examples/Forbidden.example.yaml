@@ -1,0 +1,34 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/reviews/:reviewId"
+  method: PUT
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: reviewId
+      value: "5603893377"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "content": "string",
+        "stars": 8664
+      }
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "type": "string",
+        "title": "string",
+        "status": 4434,
+        "detail": "string",
+        "instance": "string"
+      }
+order: 4000

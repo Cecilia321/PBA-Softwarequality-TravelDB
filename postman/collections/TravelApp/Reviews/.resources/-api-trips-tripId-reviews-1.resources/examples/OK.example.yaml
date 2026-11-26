@@ -1,0 +1,43 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/trips/:tripId/reviews?stars=5434"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    stars: "5434"
+  pathVariables:
+    - key: tripId
+      value: "5603893377"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 2877,
+          "content": "string",
+          "stars": 5022,
+          "userId": 7121,
+          "firstName": "string",
+          "lastName": "string"
+        },
+        {
+          "id": 1394,
+          "content": "string",
+          "stars": 8117,
+          "userId": 1922,
+          "firstName": "string",
+          "lastName": "string"
+        }
+      ]
+order: 1000
