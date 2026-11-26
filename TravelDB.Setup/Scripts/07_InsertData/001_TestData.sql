@@ -19,9 +19,11 @@ BEGIN TRY
         Nr INT PRIMARY KEY,
         ContinentName NVARCHAR(64),
         CountryName NVARCHAR(64),
+        Alpha2Code CHAR(2),
         CityName NVARCHAR(64),
+        ExternalCityId INT,
         CityId INT NULL
-    );
+);
 
     DECLARE @Today DATE = CAST(GETDATE() AS DATE);
 
@@ -50,35 +52,35 @@ BEGIN TRY
     --------------------------------------------------
 
     INSERT INTO @Destinations
-        (Nr, ContinentName, CountryName, CityName)
+        (Nr, ContinentName, CountryName, Alpha2Code, CityName, ExternalCityId)
     VALUES
-        (1, N'Europe', N'Denmark', N'Copenhagen'),
-        (2, N'Europe', N'Denmark', N'Aarhus'),
-        (3, N'Europe', N'Sweden', N'Stockholm'),
-        (4, N'Europe', N'Norway', N'Oslo'),
-        (5, N'Europe', N'Germany', N'Berlin'),
-        (6, N'Europe', N'France', N'Paris'),
-        (7, N'Europe', N'Italy', N'Rome'),
-        (8, N'Europe', N'Spain', N'Barcelona'),
-        (9, N'Europe', N'Portugal', N'Lisbon'),
-        (10, N'Europe', N'Netherlands', N'Amsterdam'),
-        (11, N'Europe', N'United Kingdom', N'London'),
-        (12, N'Europe', N'Czechia', N'Prague'),
-        (13, N'Asia', N'Japan', N'Tokyo'),
-        (14, N'Asia', N'Thailand', N'Bangkok'),
-        (15, N'Asia', N'South Korea', N'Seoul'),
-        (16, N'North America', N'United States', N'New York'),
-        (17, N'North America', N'Canada', N'Vancouver'),
-        (18, N'South America', N'Argentina', N'Buenos Aires'),
-        (19, N'Africa', N'Morocco', N'Marrakesh'),
-        (20, N'Oceania', N'Australia', N'Sydney');
+        (1,  N'Europe',        N'Denmark',        'DK', N'Copenhagen',   2618425),
+        (2,  N'Europe',        N'Denmark',        'DK', N'Aarhus',       2624652),
+        (3,  N'Europe',        N'Sweden',         'SE', N'Stockholm',    2673730),
+        (4,  N'Europe',        N'Norway',         'NO', N'Oslo',         3143244),
+        (5,  N'Europe',        N'Germany',        'DE', N'Berlin',       2950159),
+        (6,  N'Europe',        N'France',         'FR', N'Paris',        2988507),
+        (7,  N'Europe',        N'Italy',          'IT', N'Rome',         3169070),
+        (8,  N'Europe',        N'Spain',          'ES', N'Barcelona',    3128760),
+        (9,  N'Europe',        N'Portugal',       'PT', N'Lisbon',       2267057),
+        (10, N'Europe',        N'Netherlands',    'NL', N'Amsterdam',    2759794),
+        (11, N'Europe',        N'United Kingdom', 'GB', N'London',       2643743),
+        (12, N'Europe',        N'Czechia',        'CZ', N'Prague',       3067696),
+        (13, N'Asia',          N'Japan',          'JP', N'Tokyo',        1850147),
+        (14, N'Asia',          N'Thailand',       'TH', N'Bangkok',      1609350),
+        (15, N'Asia',          N'South Korea',    'KR', N'Seoul',        1835848),
+        (16, N'North America', N'United States',  'US', N'New York',     5128581),
+        (17, N'North America', N'Canada',         'CA', N'Vancouver',    6173331),
+        (18, N'South America', N'Argentina',      'AR', N'Buenos Aires', 3435910),
+        (19, N'Africa',        N'Morocco',        'MA', N'Marrakesh',    2542997),
+        (20, N'Oceania',       N'Australia',      'AU', N'Sydney',       2147714);
 
     --------------------------------------------------
     -- 3. LANDE
     --------------------------------------------------
 
-    INSERT INTO dbo.Country (Continent_Id, Name)
-    SELECT DISTINCT c.Id, d.CountryName
+    INSERT INTO dbo.Country (Continent_Id, Name, Alpha2Code)
+    SELECT DISTINCT c.Id, d.CountryName, d.Alpha2Code
     FROM @Destinations d
     JOIN dbo.Continent c
         ON c.Name = d.ContinentName
@@ -86,26 +88,26 @@ BEGIN TRY
         SELECT 1
         FROM dbo.Country co
         WHERE co.Name = d.CountryName
-          AND co.Continent_Id = c.Id
+            AND co.Continent_Id = c.Id
     );
 
     --------------------------------------------------
     -- 4. BYER
     --------------------------------------------------
 
-    INSERT INTO dbo.City (Country_Id, Name)
-    SELECT DISTINCT co.Id, d.CityName
+    INSERT INTO dbo.City (Country_Id, Name, ExternalCityId)
+    SELECT DISTINCT co.Id, d.CityName, d.ExternalCityId
     FROM @Destinations d
     JOIN dbo.Continent c
         ON c.Name = d.ContinentName
     JOIN dbo.Country co
         ON co.Name = d.CountryName
-       AND co.Continent_Id = c.Id
+        AND co.Continent_Id = c.Id
     WHERE NOT EXISTS (
         SELECT 1
         FROM dbo.City ci
         WHERE ci.Name = d.CityName
-          AND ci.Country_Id = co.Id
+            AND ci.Country_Id = co.Id
     );
 
     -- Find de faktiske by-ID'er
