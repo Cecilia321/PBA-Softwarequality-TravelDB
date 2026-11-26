@@ -2,22 +2,21 @@ using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
 {
     /// <summary>Handles the update user use case.</summary>
     public class UpdateUserHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUserRepository _users;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new UpdateUserHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="users">The users repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public UpdateUserHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public UpdateUserHandler(IUserRepository users, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _users = users;
             _currentUser = currentUser;
         }
 
@@ -38,9 +37,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
                 throw new TravelAppValidationException("User update requires a first name, a last name, or a privacy value.");
             }
 
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            bool userWasFound = await unitOfWork.Users.UserExistsAsync(userId);
+            bool userWasFound = await _users.UserExistsAsync(userId);
             if (userWasFound is false)
             {
                 throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
@@ -53,13 +50,11 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
                 LastName = request.LastName?.Trim(),
             };
 
-            bool userWasUpdated = await unitOfWork.Users.UpdateUserAsync(userToUpdate);
+            bool userWasUpdated = await _users.UpdateUserAsync(userToUpdate);
             if (userWasUpdated is false)
             {
                 throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
             }
-
-            await unitOfWork.CommitAsync();
 
             UpdateUserResponse response = new UpdateUserResponse
             {

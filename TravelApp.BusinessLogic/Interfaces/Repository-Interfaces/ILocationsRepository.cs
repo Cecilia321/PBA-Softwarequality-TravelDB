@@ -56,6 +56,9 @@ namespace TravelApp.BusinessLogic.Interfaces
         #endregion
 
         #region Find or Create City
+        /// <summary>Finds or creates a city.</summary>
+        /// <param name="destination">The destination to find or create.</param>
+        /// <returns>The created or found city.</returns>
         Task<City> FindOrCreateCityAsync(ImportedCityDTO destination);
         #endregion
     }

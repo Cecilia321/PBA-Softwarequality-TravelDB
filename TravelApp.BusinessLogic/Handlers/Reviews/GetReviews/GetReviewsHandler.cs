@@ -3,22 +3,25 @@ using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.GetReviews
 {
     /// <summary>Handler for retrieving all reviews for a trip.</summary>
     public class GetReviewsHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly ITripRepository _trips;
+        private readonly IReviewRepository _reviews;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="GetReviewsHandler"/> class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="trips">The trips repository.</param>
+        /// <param name="reviews">The reviews repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetReviewsHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public GetReviewsHandler(ITripRepository trips, IReviewRepository reviews, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _trips = trips;
+            _reviews = reviews;
             _currentUser = currentUser;
         }
 
@@ -29,9 +32,8 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.GetReviews
             {
                 throw new TravelAppValidationException("Stars must be between 1 and 5.");
             }
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
 
-            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
@@ -41,7 +43,7 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.GetReviews
                 throw new TravelAppForbiddenException("You cannot view reviews for another user's trip.");
             }
 
-            List<ReviewSummaryDTO> reviews = await unitOfWork.Reviews.GetAllReviewsAsync(tripId, stars);
+            List<ReviewSummaryDTO> reviews = await _reviews.GetAllReviewsAsync(tripId, stars);
             return reviews.Select(review => new GetReviewsResponse
             {
                 Id = review.Id,

@@ -1,20 +1,19 @@
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.GetCityStats
 {
     /// <summary>Handles the get city stats use case.</summary>
     public class GetCityStatsHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly ILocationsRepository _locations;
 
         /// <summary>Initializes a new GetCityStatsHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
-        public GetCityStatsHandler(IUnitOfWorkFactory unitOfWorkFactory)
+        /// <param name="locations">The locations repository.</param>
+        public GetCityStatsHandler(ILocationsRepository locations)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _locations = locations;
         }
 
         /// <summary>Retrieves city stats.</summary>
@@ -23,9 +22,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCityStats
         /// <exception cref="TravelAppNotFoundException">Thrown when the city does not exist.</exception>
         public async Task<GetCityStatsResponse> GetCityStatsAsync(int cityId)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            DestinationStatsDTO? statistics = await unitOfWork.Locations.GetCityStatsAsync(cityId);
+            DestinationStatsDTO? statistics = await _locations.GetCityStatsAsync(cityId);
             if (statistics is null)
             {
                 throw new TravelAppNotFoundException($"City with ID {cityId} was not found.");

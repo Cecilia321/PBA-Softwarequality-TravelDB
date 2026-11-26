@@ -1,19 +1,18 @@
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.GetCountries
 {
     /// <summary>Handles the get countries use case.</summary>
     public class GetCountriesHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly ILocationsRepository _locations;
 
         /// <summary>Initializes a new GetCountriesHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
-        public GetCountriesHandler(IUnitOfWorkFactory unitOfWorkFactory)
+        /// <param name="locations">The locations repository.</param>
+        public GetCountriesHandler(ILocationsRepository locations)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _locations = locations;
         }
 
         /// <summary>Retrieves countries.</summary>
@@ -21,9 +20,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCountries
         /// <returns>The matching countries.</returns>
         public async Task<List<GetCountriesResponse>> GetCountriesAsync(int? continentId)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            List<CountryDTO> countriesFromDb = await unitOfWork.Locations.GetCountriesAsync(continentId);
+            List<CountryDTO> countriesFromDb = await _locations.GetCountriesAsync(continentId);
 
             List<GetCountriesResponse> countriesResponse = countriesFromDb.Select(country => new GetCountriesResponse
             {

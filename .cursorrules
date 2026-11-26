@@ -1,0 +1,10 @@
+Når du skriver en git commit-besked for dette projekt, skal den altid være på dansk og følge dette format præcist:
+
+Først én kort titel.
+Derefter en tom linje.
+Derefter en punktopstilling.
+
+Punkterne skal være korte og lette at forstå.
+Skriv hvad der er blevet gjort, så enhver kan følge med.
+Brug hverdagssprog.
+Udelsæt filnavne, klasser, metoder, databaser og andre tekniske detaljer.

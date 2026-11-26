@@ -34,6 +34,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 IsCompleted = trip.IsCompleted
             };
             await _context.Trips.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
         #endregion
 
@@ -155,6 +156,8 @@ namespace TravelApp.DataAccess.SQLRepositories
             {
                 trip.ExperienceNotes = update.ExperienceNotes;
             }
+
+            await _context.SaveChangesAsync();
         }
         #endregion
 
@@ -169,6 +172,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
             _context.Trips.Remove(trip);
+            await _context.SaveChangesAsync();
         }
         #endregion
 
@@ -187,6 +191,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 throw new TravelAppConflictException("City is already part of the trip.");
             }
             trip.Cities.Add(city);
+            await _context.SaveChangesAsync();
         }
 
         /// <summary>Removes a city from a trip.</summary>
@@ -203,6 +208,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             }
 
             trip.Cities.Remove(city);
+            await _context.SaveChangesAsync();
         }
         #endregion
 

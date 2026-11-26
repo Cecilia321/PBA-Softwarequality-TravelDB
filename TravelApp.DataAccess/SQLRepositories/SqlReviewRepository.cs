@@ -31,6 +31,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             };
 
             await _context.Reviews.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<int?> GetTripOwnerIdAsync(int tripId)
@@ -112,6 +113,8 @@ namespace TravelApp.DataAccess.SQLRepositories
             {
                 review.Stars = update.Stars.Value;
             }
+
+            await _context.SaveChangesAsync();
         }
 
         /// <summary>Retrieves the author ID of a review.</summary>
@@ -135,6 +138,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             }
 
             _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
         }
         #endregion
     }

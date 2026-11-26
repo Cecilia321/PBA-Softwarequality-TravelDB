@@ -1,32 +1,29 @@
 ﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
 {
     /// <summary>Handler for updating a review.</summary>
     public class UpdateReviewHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IReviewRepository _reviews;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the UpdateReviewHandler class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="reviews">The reviews repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public UpdateReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public UpdateReviewHandler(IReviewRepository reviews, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _reviews = reviews;
             _currentUser = currentUser;
         }
 
         /// <summary>Updates an existing review.</summary>
         public async Task UpdateReviewAsync(int reviewId, UpdateReviewRequest request)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            int? authorId = await unitOfWork.Reviews.GetReviewAuthorIdAsync(reviewId);
+            int? authorId = await _reviews.GetReviewAuthorIdAsync(reviewId);
 
             if (authorId is null)
             {
@@ -54,8 +51,7 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews
                 Stars = request.Stars
             };
 
-            await unitOfWork.Reviews.UpdateAsync(reviewId, update);
-            await unitOfWork.CommitAsync();
+            await _reviews.UpdateAsync(reviewId, update);
         }
     }
 }

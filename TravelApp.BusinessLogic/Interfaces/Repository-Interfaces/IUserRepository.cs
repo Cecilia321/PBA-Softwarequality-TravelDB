@@ -37,7 +37,7 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         /// <summary>Updates a user's basic info: first name, last name, home city, and privacy.</summary>
         /// <param name="userToUpdate">The basic user fields to persist.</param>
-        /// <returns>true when the user exists and is marked for update; otherwise, false.</returns>
+        /// <returns>true when the user exists and the update is saved; otherwise, false.</returns>
         Task<bool> UpdateUserAsync(UserBasicInfoDto userToUpdate);
 
         #endregion
@@ -45,7 +45,7 @@ namespace TravelApp.BusinessLogic.Interfaces
         #region Delete - Users
         /// <summary>Deletes a user.</summary>
         /// <param name="userId">The user identifier.</param>
-        /// <returns>A task that completes when the user is marked for deletion.</returns>
+        /// <returns>A task that completes when the user is deleted.</returns>
         Task DeleteAsync(int userId);
 
         #endregion
