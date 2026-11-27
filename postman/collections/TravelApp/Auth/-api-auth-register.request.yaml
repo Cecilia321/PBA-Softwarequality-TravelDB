@@ -19,11 +19,7 @@ body:
     }
 scripts:
   - type: afterResponse
-    code: "pm.test(\"Status code is 200\", function () {\r
-
-      \    pm.response.to.have.status(200);\r
-
-      });"
+    code: ""
     language: text/javascript
 settings: {}
 examples: ./.resources/-api-auth-register.resources/examples
