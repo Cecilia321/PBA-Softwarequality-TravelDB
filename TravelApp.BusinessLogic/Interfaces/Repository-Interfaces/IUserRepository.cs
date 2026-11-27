@@ -1,7 +1,6 @@
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Users;
-using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Interfaces
 {
@@ -50,6 +49,7 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         #endregion
 
-        Task SetHomeCityAsync(int userId, City city);
+        /// <summary>Saves a user's home city, including the city when it is not stored yet.</summary>
+        Task SetHomeCityAsync(int userId, ImportedCityDTO destination);
     }
 }

@@ -117,11 +117,12 @@ namespace TravelApp.DataAccess.SQLRepositories
         }
         #endregion
 
-        /// <summary>Sets a user's home city.</summary>
-        public async Task SetHomeCityAsync(int userId, City city)
+        /// <summary>Saves a user's home city, including the city when it is not stored yet.</summary>
+        public async Task SetHomeCityAsync(int userId, ImportedCityDTO destination)
         {
             User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId) ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
 
+            City city = await SqlQueryBuilder.FindOrCreateAsync(_context, destination);
             user.City = city;
 
             try

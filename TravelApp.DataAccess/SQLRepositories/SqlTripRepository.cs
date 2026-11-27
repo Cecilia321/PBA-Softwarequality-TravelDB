@@ -178,12 +178,14 @@ namespace TravelApp.DataAccess.SQLRepositories
 
         #region Stops in trip
 
-        /// <summary>Adds a city to a trip.</summary>
-        public async Task AddCityToTripAsync(int tripId, City city)
+        /// <summary>Saves a city on a trip, including the city when it is not stored yet.</summary>
+        public async Task AddCityToTripAsync(int tripId, ImportedCityDTO destination)
         {
             Trip trip = await _context.Trips
                 .Include(trip => trip.Cities)
                 .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Trip was not found.");
+
+            City city = await SqlQueryBuilder.FindOrCreateAsync(_context, destination);
 
             if (trip.Cities.Any(existing => existing == city ||
                 (existing.ExternalCityId.HasValue && existing.ExternalCityId == city.ExternalCityId)))
