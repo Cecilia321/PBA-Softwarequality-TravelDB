@@ -1,65 +1,118 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 
-namespace TravelApp.API.ExceptionFilters;
-
-/// <summary>
-/// Centralized exception filter that converts exceptions thrown during
-/// controller execution into structured HTTP error responses.
-/// </summary>
-public class TravelExceptionFilter(ILogger<TravelExceptionFilter> logger) : IExceptionFilter
+namespace TravelApp.API.ExceptionFilters
 {
-    /// <summary>Maps exceptions to their corresponding HTTP status codes.</summary>
-    public void OnException(ExceptionContext context)
+    /// <summary>
+    /// Centralized exception filter that converts exceptions thrown during
+    /// controller execution into structured HTTP error responses.
+    /// </summary>
+    public class TravelExceptionFilter : IExceptionFilter
     {
-        switch (context.Exception)
+        private readonly ILogger<TravelExceptionFilter> _logger;
+
+        /// <summary>Initializes a new instance of the <see cref="TravelExceptionFilter"/> class.</summary>
+        /// <param name="logger">The logger used for database and unexpected failures.</param>
+        public TravelExceptionFilter(ILogger<TravelExceptionFilter> logger)
         {
-            case TravelAppValidationException validation:
-                SetResponse(context, StatusCodes.Status400BadRequest, validation.Message);
-                break;
-
-            case TravelAppNotFoundException notFound:
-                SetResponse(context, StatusCodes.Status404NotFound, notFound.Message);
-                break;
-
-            case TravelAppConflictException conflict:
-                SetResponse(context, StatusCodes.Status409Conflict, conflict.Message);
-                break;
-
-            case TravelAppForbiddenException forbidden:
-                SetResponse(context, StatusCodes.Status403Forbidden, forbidden.Message);
-                break;
-
-            case UnauthorizedAccessException:
-                SetResponse(context, StatusCodes.Status401Unauthorized, "Authentication is required.");
-                break;
-
-            case DbUpdateConcurrencyException:
-                SetResponse(context, StatusCodes.Status409Conflict, "The data was modified or deleted by another operation.");
-                break;
-
-            default:
-                logger.LogError(context.Exception, "Unexpected error while processing a TravelApp request.");
-
-                SetResponse(context,
-                    StatusCodes.Status500InternalServerError, "An unexpected server error occurred.");
-                break;
+            _logger = logger;
         }
-    }
 
-    /// <summary>Creates a structured HTTP error response.</summary>
-    private static void SetResponse(ExceptionContext context, int statusCode, string message)
-    {
-        context.Result = new ObjectResult(new ErrorResponse
+        /// <summary>
+        /// Handles an exception by identifying its type and mapping it to an appropriate HTTP status code and error message.
+        /// Creates a structured JSON error response and marks the exception as handled. Logs database failures and unexpected exceptions
+        /// </summary>
+        /// <param name="context">The exception context provided by ASP.NET Core, containing the thrown exception and allowing the HTTP response to be configured.</param>
+        /// <remarks>
+        /// Does not return a value directly.
+        /// Instead, updates <see cref="ExceptionContext.Result"/> with an HTTP error response and sets <see cref="ExceptionContext.ExceptionHandled"/> to true.
+        /// </remarks>
+        public void OnException(ExceptionContext context)
         {
-            Error = message
-        })
-        {
-            StatusCode = statusCode
-        };
+            Exception exception = context.Exception;
+            int statusCode;
+            string errorMessage;
 
-        context.ExceptionHandled = true;
+            switch (exception)
+            {
+                case TravelAppValidationException validationException:
+                    statusCode = StatusCodes.Status400BadRequest;
+                    errorMessage = validationException.Message;
+                    break;
+
+                case TravelAppNotFoundException notFoundException:
+                    statusCode = StatusCodes.Status404NotFound;
+                    errorMessage = notFoundException.Message;
+                    break;
+
+                case TravelAppConflictException conflictException:
+                    statusCode = StatusCodes.Status409Conflict;
+                    errorMessage = conflictException.Message;
+                    break;
+
+                case TravelAppForbiddenException forbiddenException:
+                    statusCode = StatusCodes.Status403Forbidden;
+                    errorMessage = forbiddenException.Message;
+                    break;
+
+                case UnauthorizedAccessException:
+                    statusCode = StatusCodes.Status401Unauthorized;
+                    errorMessage = "Unauthorized";
+                    break;
+
+                case DbUpdateConcurrencyException concurrencyException:
+                    statusCode = StatusCodes.Status409Conflict;
+                    errorMessage = concurrencyException.Message;
+                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    break;
+
+                case DbUpdateException updateException:
+                    statusCode = StatusCodes.Status500InternalServerError;
+                    errorMessage = updateException.Message;
+                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    break;
+
+                case JsonException jsonException:
+                    statusCode = StatusCodes.Status500InternalServerError;
+                    errorMessage = jsonException.Message;
+                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    break;
+
+                default:
+                    statusCode = StatusCodes.Status500InternalServerError;
+                    if (exception.InnerException is not null)
+                    {
+                        errorMessage = exception.InnerException.Message;
+                    }
+                    else
+                    {
+                        errorMessage = exception.Message;
+                    }
+                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    break;
+            }
+
+            // ErrorResponse is our custom class to display error msgs, in json format.
+            // Could also send to ObjetResult the errorMessage string, but it's better to have a structured response.
+            ErrorResponse errorResponse = new ErrorResponse
+            {
+                Error = errorMessage
+            };
+
+            // ObjectResult is an ASP.NET Core result type that allows you to return an object as the HTTP response body.
+            ObjectResult result = new ObjectResult(errorResponse)
+            {
+                StatusCode = statusCode
+            };
+
+            // context.Result allows you to specify what HTTP response ASP.NET Core should return to the client.
+            context.Result = result;
+
+            // Tells ASP.NET Core that the exception has been handled, so the exception filter has finished processing it.
+            context.ExceptionHandled = true;
+        }
     }
 }

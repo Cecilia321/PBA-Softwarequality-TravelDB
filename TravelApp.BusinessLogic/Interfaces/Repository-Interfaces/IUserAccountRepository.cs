@@ -9,6 +9,6 @@ public interface IUserAccountRepository
     /// <summary>Retrieves the account associated with a normalized user name.</summary>
     Task<LoginAccount?> FindAsync(string normalizedUserName);
 
-    /// <summary>Marks a new user profile and account for insertion.</summary>
-    User Create(NewAccount account);
+    /// <summary>Creates a user profile and account.</summary>
+    Task<User> CreateAsync(NewAccount account);
 }

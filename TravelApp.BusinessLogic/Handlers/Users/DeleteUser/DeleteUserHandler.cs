@@ -1,6 +1,5 @@
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 using TravelApp.BusinessLogic.Auth;
 
 namespace TravelApp.BusinessLogic.Handlers.Users.DeleteUser
@@ -8,15 +7,15 @@ namespace TravelApp.BusinessLogic.Handlers.Users.DeleteUser
     /// <summary>Handles the delete user use case.</summary>
     public class DeleteUserHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUserRepository _users;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new DeleteUserHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="users">The users repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public DeleteUserHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public DeleteUserHandler(IUserRepository users, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _users = users;
             _currentUser = currentUser;
         }
 
@@ -28,10 +27,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.DeleteUser
         {
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
 
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            await unitOfWork.Users.DeleteAsync(userId);
-            await unitOfWork.CommitAsync();
+            await _users.DeleteAsync(userId);
         }
     }
 }

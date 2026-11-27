@@ -1,6 +1,4 @@
-﻿using TravelApp.BusinessLogic.DTOs.ExternalLocations;
-using TravelApp.BusinessLogic.DTOs.Locations;
-using TravelApp.BusinessLogic.Models;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 
 namespace TravelApp.BusinessLogic.Interfaces
 {
@@ -55,8 +53,5 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         #endregion
 
-        #region Find or Create City
-        Task<City> FindOrCreateCityAsync(ImportedCityDTO destination);
-        #endregion
     }
 }

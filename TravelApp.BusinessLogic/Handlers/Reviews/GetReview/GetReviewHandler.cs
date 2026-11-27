@@ -3,37 +3,38 @@ using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.GetReview
 {
     /// <summary>Handler for retrieving a review by its identifier.</summary>
     public class GetReviewHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IReviewRepository _reviews;
+        private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="GetReviewHandler"/> class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="reviews">The reviews repository.</param>
+        /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public GetReviewHandler(IReviewRepository reviews, ITripRepository trips, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _reviews = reviews;
+            _trips = trips;
             _currentUser = currentUser;
         }
 
         /// <summary>Retrieves a review by its identifier.</summary>
         public async Task<GetReviewResponse> GetReviewById(int reviewId)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            ReviewDetailsDTO? review = await unitOfWork.Reviews.GetReviewByIdAsync(reviewId);
+            ReviewDetailsDTO? review = await _reviews.GetReviewByIdAsync(reviewId);
             if (review is null)
             {
                 throw new TravelAppNotFoundException($"Review {reviewId} was not found.");
             }
 
-            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(review.TripId);
+            int? ownerId = await _trips.GetTripOwnerIdAsync(review.TripId);
             if (ownerId != _currentUser.UserId)
             {
                 throw new TravelAppForbiddenException("You cannot view reviews for another user's trip.");

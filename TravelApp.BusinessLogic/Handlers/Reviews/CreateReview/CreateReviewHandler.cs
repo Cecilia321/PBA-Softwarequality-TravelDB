@@ -4,31 +4,32 @@ using TravelApp.BusinessLogic.DTOs.Review;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
 {
     /// <summary>Handler for creating a review.</summary>
     public class CreateReviewHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly ITripRepository _trips;
+        private readonly IReviewRepository _reviews;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="CreateReviewHandler"/> class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="trips">The trips repository.</param>
+        /// <param name="reviews">The reviews repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public CreateReviewHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public CreateReviewHandler(ITripRepository trips, IReviewRepository reviews, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _trips = trips;
+            _reviews = reviews;
             _currentUser = currentUser;
         }
 
         /// <summary>Creates a review for a trip.</summary>
         public async Task CreateReviewAsync(int tripId, CreateReviewRequest request)
         {
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            int? ownerId = await unitOfWork.Trips.GetTripOwnerIdAsync(tripId);
+            int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
@@ -45,8 +46,7 @@ namespace TravelApp.BusinessLogic.Handlers.Reviews.CreateReview
                 Stars = request.Stars
             };
 
-            await unitOfWork.Reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
-            await unitOfWork.CommitAsync();
+            await _reviews.CreateReviewForUserAsync(review, tripId, _currentUser.UserId);
         }
     }
 }
