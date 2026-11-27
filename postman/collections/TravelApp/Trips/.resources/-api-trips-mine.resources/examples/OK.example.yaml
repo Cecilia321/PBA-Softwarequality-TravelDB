@@ -23,8 +23,8 @@ response:
         "items": [
           {
             "id": 1726,
-            "startDate": "2004-05-06T07:01:13.363Z",
-            "endDate": "1969-02-28T12:06:08.517Z",
+            "startDate": "2004-05-06T07:01:53.366Z",
+            "endDate": "1969-02-28T12:06:48.520Z",
             "isCompleted": false,
             "planNotes": "string",
             "experienceNotes": "string",
@@ -41,8 +41,8 @@ response:
           },
           {
             "id": 2164,
-            "startDate": "2012-07-03T02:29:09.617Z",
-            "endDate": "2005-11-30T11:26:10.406Z",
+            "startDate": "2012-07-03T02:29:49.620Z",
+            "endDate": "2005-11-30T11:26:50.409Z",
             "isCompleted": true,
             "planNotes": "string",
             "experienceNotes": "string",

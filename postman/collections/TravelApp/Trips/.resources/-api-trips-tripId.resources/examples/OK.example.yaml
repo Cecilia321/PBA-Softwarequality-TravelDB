@@ -22,8 +22,8 @@ response:
     content: |-
       {
         "id": 1698,
-        "startDate": "1966-05-06T12:07:40.183Z",
-        "endDate": "1969-06-22T05:11:59.655Z",
+        "startDate": "1966-05-06T12:08:20.187Z",
+        "endDate": "1969-06-22T05:12:39.659Z",
         "isCompleted": true,
         "planNotes": "string",
         "experienceNotes": "string",
