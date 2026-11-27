@@ -363,5 +363,3 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # Local Postman workspace binding
-.postman/resources.yaml
-postman/globals/workspace.globals.yaml
