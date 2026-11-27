@@ -122,7 +122,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         {
             User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId) ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
 
-            City city = await SqlQueryBuilder.FindOrCreateAsync(_context, destination);
+            City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
             user.City = city;
 
             try

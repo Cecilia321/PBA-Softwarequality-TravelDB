@@ -185,7 +185,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 .Include(trip => trip.Cities)
                 .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Trip was not found.");
 
-            City city = await SqlQueryBuilder.FindOrCreateAsync(_context, destination);
+            City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
 
             if (trip.Cities.Any(existing => existing == city ||
                 (existing.ExternalCityId.HasValue && existing.ExternalCityId == city.ExternalCityId)))
