@@ -1,0 +1,13 @@
+$kind: http-request
+name: /api/external-locations/cities
+description: ""
+url: "{{baseUrl}}/api/external-locations/cities?name=string&countryCode=string"
+method: GET
+headers:
+  Accept: text/plain
+queryParams:
+  name: string
+  countryCode: string
+settings: {}
+examples: ./.resources/-api-external-locations-cities.resources/examples
+order: 1000

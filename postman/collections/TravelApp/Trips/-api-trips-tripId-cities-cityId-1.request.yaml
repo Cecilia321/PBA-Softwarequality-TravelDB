@@ -1,0 +1,19 @@
+$kind: http-request
+name: /api/trips/:tripId/cities/:cityId
+description: ""
+url: "{{baseUrl}}/api/trips/:tripId/cities/:cityId"
+method: DELETE
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: tripId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+  - key: cityId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-trips-tripId-cities-cityId-1.resources/examples
+order: 7000

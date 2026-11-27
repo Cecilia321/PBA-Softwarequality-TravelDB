@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/reviews/:reviewId"
+  method: GET
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: reviewId
+      value: "-87795"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id": 7198,
+        "content": "string",
+        "stars": 857,
+        "tripId": 2667,
+        "userId": 2922,
+        "firstName": "string",
+        "lastName": "string"
+      }
+order: 1000

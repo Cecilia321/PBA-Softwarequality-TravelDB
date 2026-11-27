@@ -1,0 +1,15 @@
+$kind: http-request
+name: /api/reviews/:reviewId
+description: ""
+url: "{{baseUrl}}/api/reviews/:reviewId"
+method: DELETE
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: reviewId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-reviews-reviewId-2.resources/examples
+order: 5000

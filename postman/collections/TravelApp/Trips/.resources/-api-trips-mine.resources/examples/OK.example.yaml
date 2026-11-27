@@ -1,0 +1,65 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/trips/mine?countryId=2058&continentId=2058&pageNumber=2058"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    countryId: "2058"
+    continentId: "2058"
+    pageNumber: "2058"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "items": [
+          {
+            "id": 1726,
+            "startDate": "2004-05-06T06:56:29.631Z",
+            "endDate": "1969-02-28T12:01:24.785Z",
+            "isCompleted": false,
+            "planNotes": "string",
+            "experienceNotes": "string",
+            "cities": [
+              {
+                "id": 9193,
+                "name": "string"
+              },
+              {
+                "id": 5858,
+                "name": "string"
+              }
+            ]
+          },
+          {
+            "id": 2164,
+            "startDate": "2012-07-03T02:24:25.885Z",
+            "endDate": "2005-11-30T11:21:26.674Z",
+            "isCompleted": true,
+            "planNotes": "string",
+            "experienceNotes": "string",
+            "cities": [
+              {
+                "id": 708,
+                "name": "string"
+              },
+              {
+                "id": 4827,
+                "name": "string"
+              }
+            ]
+          }
+        ],
+        "totalCount": 1579,
+        "pageNumber": 3903,
+        "pageSize": 2573
+      }
+order: 1000
