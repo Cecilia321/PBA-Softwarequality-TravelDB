@@ -61,7 +61,7 @@ public static class BusinessLogicServiceCollectionExtensions
         services.AddScoped<GetCountriesHandler>();
         services.AddScoped<GetVisitedCountriesHandler>();
         // External API integration
-        services.AddScoped<ExternalCityResolver>();
+        services.AddScoped<GetExternalCityAndCountryHandler>();
         services.AddScoped<SearchExternalCitiesHandler>();
     }
 

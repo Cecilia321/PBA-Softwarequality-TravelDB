@@ -11,20 +11,20 @@ namespace TravelApp.BusinessLogic.Handlers.Users.SetHomeCity
     {
         private readonly IUserRepository _users;
         private readonly ICurrentUser _currentUser;
-        private readonly ExternalCityResolver _externalCityResolver;
+        private readonly GetExternalCityAndCountryHandler _getCityAndCountryHandler;
 
-        public SetHomeCityHandler(IUserRepository users, ICurrentUser currentUser, ExternalCityResolver externalCityResolver)
+        public SetHomeCityHandler(IUserRepository users, ICurrentUser currentUser, GetExternalCityAndCountryHandler getCityAndCountryHandler)
         {
             _users = users;
             _currentUser = currentUser;
-            _externalCityResolver = externalCityResolver;
+            _getCityAndCountryHandler = getCityAndCountryHandler;
         }
 
         public async Task SetHomeCityAsync(int userId, int externalCityId)
         {
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
 
-            ImportedCityDTO destination = await _externalCityResolver.ResolveAsync(externalCityId);
+            ImportedCityDTO destination = await _getCityAndCountryHandler.GetExternalCityAndCountryFromId(externalCityId);
 
             await _users.SetHomeCityAsync(userId, destination);
         }

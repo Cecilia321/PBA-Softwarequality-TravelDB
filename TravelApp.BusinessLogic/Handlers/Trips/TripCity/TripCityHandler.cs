@@ -12,17 +12,17 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
     {
         private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
-        private readonly ExternalCityResolver _externalCityResolver;
+        private readonly GetExternalCityAndCountryHandler _getCityAndCountryHandler;
 
         /// <summary>Initializes a new instance of the <see cref="TripCityHandler"/> class.</summary>
         /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        /// <param name="externalCityResolver">Resolves a city from the external catalogue.</param>
-        public TripCityHandler(ITripRepository trips, ICurrentUser currentUser, ExternalCityResolver externalCityResolver)
+        /// <param name="getCityAndCountryHandler">Resolves a city from the external catalogue.</param>
+        public TripCityHandler(ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler getCityAndCountryHandler)
         {
             _trips = trips;
             _currentUser = currentUser;
-            _externalCityResolver = externalCityResolver;
+            _getCityAndCountryHandler = getCityAndCountryHandler;
         }
 
         /// <summary>Adds a selected external city to a trip.</summary>
@@ -39,7 +39,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
                 throw new TravelAppForbiddenException("You cannot modify another user's trip.");
             }
 
-            ImportedCityDTO destination = await _externalCityResolver.ResolveAsync(externalCityId);
+            ImportedCityDTO destination = await _getCityAndCountryHandler.GetExternalCityAndCountryFromId(externalCityId);
 
             await _trips.AddCityToTripAsync(tripId, destination);
         }

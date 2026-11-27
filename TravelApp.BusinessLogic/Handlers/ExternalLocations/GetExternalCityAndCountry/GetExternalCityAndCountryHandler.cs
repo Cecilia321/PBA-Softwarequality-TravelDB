@@ -6,16 +6,16 @@ using TravelApp.BusinessLogic.Interfaces;
 namespace TravelApp.BusinessLogic.Handlers.ExternalLocations
 {
     /// <summary>Resolves and validates a selected external city.</summary>
-    public class ExternalCityResolver
+    public class GetExternalCityAndCountryHandler
     {
         private readonly IExternalLocationsClient _client;
 
-        public ExternalCityResolver(IExternalLocationsClient client)
+        public GetExternalCityAndCountryHandler(IExternalLocationsClient client)
         {
             _client = client;
         }
 
-        public async Task<ImportedCityDTO> ResolveAsync(int externalCityId)
+        public async Task<ImportedCityDTO> GetExternalCityAndCountryFromId(int externalCityId)
         {
             if (externalCityId <= 0)
             {
@@ -36,20 +36,23 @@ namespace TravelApp.BusinessLogic.Handlers.ExternalLocations
                 throw new TravelAppNotFoundException($"Country {city.CountryCode} was not found.");
             }
 
-            string continentName = country.Region switch
+            string continentName;
+
+            // Resolve Americas
+            switch (country.Region)
             {
-                "Americas" when country.Subregion == "South America"
-                    => "South America",
+                case "Americas" when country.Subregion == "South America":
+                    continentName = "South America";
+                    break;
 
-                "Americas" => "North America",
+                case "Americas":
+                    continentName = "North America";
+                    break;
 
-                "Europe" => "Europe",
-                "Asia" => "Asia",
-                "Africa" => "Africa",
-                "Oceania" => "Oceania",
-
-                _ => throw new TravelAppValidationException($"Unsupported geographic region: {country.Region}.")
-            };
+                default:
+                    continentName = country.Region;
+                    break;
+            }
 
             return new ImportedCityDTO
             {
