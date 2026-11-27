@@ -5,3 +5,6 @@ workspace:
 localResources:
   specs:
     - ../TravelApp.API/obj/Debug/net10.0/EndpointInfo/TravelApp.API.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/openapi.json: openapi.json
