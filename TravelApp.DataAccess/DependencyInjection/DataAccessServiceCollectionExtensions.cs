@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,17 +22,17 @@ namespace TravelApp.DataAccess.DependencyInjection
         {
             RegisterDbContext(services, configuration);
             RegisterRepositories(services);
-            RegisterExternalApi(services);
+            RegisterExternalApi(services, configuration);
             return services;
         }
 
         private static void RegisterDbContext(IServiceCollection services, IConfiguration configuration)
         {
-            string? sqlConnection = configuration.GetConnectionString("TravelDb");
-
+            string sqlConnection = configuration["ConnectionStrings:TravelDb"] ?? throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
+            Console.WriteLine(sqlConnection);
             if (string.IsNullOrWhiteSpace(sqlConnection))
             {
-                throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
+                throw new InvalidOperationException("ConnectionStrings:TravelDb cannot be empty.");
             }
 
             services.AddDbContext<TravelDbContext>(options =>
@@ -54,12 +55,19 @@ namespace TravelApp.DataAccess.DependencyInjection
         }
 
         /// <summary>Registers the external countries.dev API client.</summary>
-        private static void RegisterExternalApi(IServiceCollection services)
+        private static void RegisterExternalApi(IServiceCollection services, IConfiguration configuration)
         {
+            string externalApiUrl = configuration["ExternalApi:CountriesDev"] ?? throw new InvalidOperationException("ExternalApi:CountriesDev is required.");
+            Console.WriteLine(externalApiUrl);
+            if (string.IsNullOrWhiteSpace(externalApiUrl))
+            {
+                throw new InvalidOperationException("ExternalApi:CountriesDev cannot be empty.");
+            }
+
             services.AddHttpClient<IExternalLocationsClient, CountriesDevClient>(
                 client =>
                 {
-                    client.BaseAddress = new Uri("https://countries.dev/");
+                    client.BaseAddress = new Uri(externalApiUrl);
                     client.Timeout = TimeSpan.FromSeconds(10);
                 });
         }

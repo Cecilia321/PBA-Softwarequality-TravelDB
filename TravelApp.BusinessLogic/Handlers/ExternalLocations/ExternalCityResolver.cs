@@ -53,7 +53,7 @@ namespace TravelApp.BusinessLogic.Handlers.ExternalLocations
 
             return new ImportedCityDTO
             {
-                ExternalCityId = city.GeonameId,
+                ExternalCityId = city.ExternalCityId,
                 CityName = city.Name,
                 CountryCode = country.Alpha2Code,
                 CountryName = country.Name,

@@ -1,25 +1,30 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
 
 namespace TravelApp.API.Controllers
 {
     /// <summary>Searches external destinations.</summary>
+    /// <remarks>Searching from this API: https://countries.dev/</remarks>
     [ApiController]
-    [Authorize]
     [Route("api/external-locations")]
     public class ExternalLocationsController : ControllerBase
     {
-        /// <summary>Searches cities using countries.dev.</summary>
+        /// <summary>Searches cities from External API</summary>
+        /// <param name="request">The city name and optional country code.</param>
+        /// <param name="handler">The handler that searches the cities.</param>
+        /// <returns>The matching cities.</returns>
+        // GET api/external-locations/cities
         [HttpGet("cities")]
         [ProducesResponseType(typeof(List<ExternalCityDTO>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<List<ExternalCityDTO>>> GetCities([FromServices] SearchExternalCitiesHandler handler,
-            [FromQuery] string name, [FromQuery] string? countryCode = null)
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<List<ExternalCityDTO>>> SearchCities([FromQuery] SearchExternalCitiesRequest request, [FromServices] SearchExternalCitiesHandler handler)
         {
-            List<ExternalCityDTO> result = await handler.SearchCitiesAsync(name, countryCode);
+            List<ExternalCityDTO> result = await handler.SearchCitiesAsync(request);
 
             return Ok(result);
         }
