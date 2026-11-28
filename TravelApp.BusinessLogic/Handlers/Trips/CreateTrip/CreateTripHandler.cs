@@ -1,5 +1,6 @@
 ﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Trips;
+using TravelApp.BusinessLogic.Models;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
@@ -63,7 +64,8 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
                 EndDate = request.EndDate,
                 PlanNotes = request.PlanNotes?.Trim(),
                 ExperienceNotes = request.ExperienceNotes?.Trim(),
-                IsCompleted = false
+                IsCompleted = false,
+                Status = TripStatus.Planned
             };
 
             int tripId = await _trips.CreateTripForUserAsync(trip, _currentUser.UserId);

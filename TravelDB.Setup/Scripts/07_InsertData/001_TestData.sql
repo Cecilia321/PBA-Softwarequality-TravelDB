@@ -249,6 +249,7 @@ BEGIN TRY
                 StartDate,
                 EndDate,
                 IsCompleted,
+                TripStatus,
                 ExperienceNotes,
                 PlanNotes
             )
@@ -258,6 +259,7 @@ BEGIN TRY
                 @StartDate,
                 @EndDate,
                 CASE WHEN @Nr <= 60 THEN 1 ELSE 0 END,
+                CASE WHEN @Nr <= 60 THEN 2 ELSE 0 END,
                 CASE
                     WHEN @Nr <= 60
                     THEN N'Great trip with local food, sightseeing and memorable experiences.'

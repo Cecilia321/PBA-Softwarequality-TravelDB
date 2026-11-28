@@ -1,4 +1,6 @@
-﻿namespace TravelApp.BusinessLogic.DTOs.Trips
+﻿using TravelApp.BusinessLogic.Models;
+
+namespace TravelApp.BusinessLogic.DTOs.Trips
 {
     /// <summary>Contains the details of a trip.</summary>
     public class TripDetailsDTO
@@ -13,6 +15,9 @@
 
         /// <summary>Gets or sets a value indicating whether the trip is completed.</summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>Gets or sets the trip status.</summary>
+        public TripStatus Status { get; set; }
 
         /// <summary>Gets or sets the planning notes.</summary>
         public string? PlanNotes { get; set; }
