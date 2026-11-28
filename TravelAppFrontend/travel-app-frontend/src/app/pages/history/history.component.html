@@ -1,0 +1,142 @@
+<h1 class="page-heading">Min rejsehistorik</h1>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+}
+
+@if (loading()) {
+
+  <p>Indlæser rejsehistorik...</p>
+
+} @else {
+
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <h2>{{ trips().length }}</h2>
+        Afsluttede rejser
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <h2>{{ countries().length }}</h2>
+        Besøgte lande
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <h2>{{ cities().length }}</h2>
+        Besøgte byer
+      </div>
+    </div>
+
+  </div>
+
+  <div class="row g-4 mb-4">
+
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+
+        <h3>Besøgte lande</h3>
+
+        <div class="d-flex flex-wrap gap-2">
+
+          @for (country of countries(); track country.id) {
+
+            <span class="badge text-bg-light border p-2">
+              {{ country.name }}
+            </span>
+
+          } @empty {
+
+            <p>Ingen besøgte lande endnu.</p>
+
+          }
+
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+
+        <h3>Besøgte byer</h3>
+
+        <div class="d-flex flex-wrap gap-2">
+
+          @for (city of cities(); track city.id) {
+
+            <a class="btn btn-sm btn-outline-primary"
+               [routerLink]="['/destinations', city.id]">
+              {{ city.name }}
+            </a>
+
+          } @empty {
+
+            <p>Ingen besøgte byer endnu.</p>
+
+          }
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3 class="mb-3">Tidligere rejser</h3>
+
+  <div class="row g-4">
+
+    @for (trip of trips(); track trip.id) {
+
+      <div class="col-md-6">
+
+        <div class="card p-4 h-100">
+
+          <h4>
+            @for (city of trip.cities ?? []; track city.id) {
+              {{ city.name }}{{ $last ? '' : ', ' }}
+            } @empty {
+              Rejse uden destination
+            }
+          </h4>
+
+          <p class="text-secondary">
+            {{ trip.startDate | date:'dd/MM/yyyy' }}
+            –
+            {{ trip.endDate | date:'dd/MM/yyyy' }}
+          </p>
+
+          <p>
+            {{ duration(trip.startDate, trip.endDate) }}
+            dages rejse
+          </p>
+
+          <h5>Mine oplevelser</h5>
+
+          <p class="notes">
+            {{ trip.experienceNotes || 'Ingen oplevelsesnoter' }}
+          </p>
+
+          <a class="btn btn-primary mt-auto"
+             [routerLink]="['/trips', trip.id]">
+            Se rejse
+          </a>
+
+        </div>
+      </div>
+
+    } @empty {
+
+      <p>Du har endnu ingen afsluttede rejser.</p>
+
+    }
+
+  </div>
+
+}

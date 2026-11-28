@@ -1,0 +1,100 @@
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+
+    <a class="navbar-brand" routerLink="/">
+      🌍 TravelApp
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-label="Åbn navigation"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())">
+
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div
+      class="collapse navbar-collapse"
+      [class.show]="menuOpen()">
+
+      <ul class="navbar-nav me-auto">
+
+        <li class="nav-item">
+          <a class="nav-link"
+             routerLink="/"
+             routerLinkActive="active"
+             [routerLinkActiveOptions]="{ exact: true }">
+            Forside
+          </a>
+        </li>
+
+        @if (auth.currentUser()) {
+
+          <li class="nav-item">
+            <a class="nav-link"
+               routerLink="/trips"
+               routerLinkActive="active">
+              Mine rejser
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link"
+               routerLink="/history"
+               routerLinkActive="active">
+              Rejsehistorik
+            </a>
+          </li>
+
+        }
+
+        <li class="nav-item">
+          <a class="nav-link"
+             routerLink="/destinations"
+             routerLinkActive="active">
+            Destinationer
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="d-flex flex-wrap gap-2">
+
+        @if (auth.currentUser()) {
+
+          <a class="btn btn-primary"
+             routerLink="/profile">
+            Min profil
+          </a>
+
+          <button class="btn btn-outline-primary"
+                  (click)="logout()">
+            Log ud
+          </button>
+
+        } @else {
+
+          <a class="btn btn-outline-primary"
+             routerLink="/login">
+            Log ind
+          </a>
+
+          <a class="btn btn-primary"
+             routerLink="/register">
+            Opret profil
+          </a>
+
+        }
+
+      </div>
+    </div>
+  </div>
+</nav>
+
+@if (error()) {
+  <div class="container alert alert-danger mt-2">
+    {{ error() }}
+  </div>
+}

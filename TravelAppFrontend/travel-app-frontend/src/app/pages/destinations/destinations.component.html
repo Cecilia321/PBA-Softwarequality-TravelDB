@@ -1,0 +1,143 @@
+<h1>Udforsk destinationer</h1>
+
+<p class="text-secondary mb-4">
+  Find inspiration til din næste rejse.
+</p>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+}
+
+<div class="card p-4 mb-4">
+
+  <form (ngSubmit)="loadCities()">
+
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <label for="destinationSearch" class="form-label">
+          Søg efter by
+        </label>
+
+        <input id="destinationSearch"
+               class="form-control"
+               name="search"
+               [(ngModel)]="search"
+               placeholder="Fx Copenhagen">
+      </div>
+
+      <div class="col-md-3">
+
+        <label for="destinationContinent" class="form-label">
+          Kontinent
+        </label>
+
+        <select id="destinationContinent"
+                class="form-select"
+                name="continentId"
+                [(ngModel)]="continentId"
+                (ngModelChange)="changeContinent()">
+
+          <option [ngValue]="null">
+            Alle kontinenter
+          </option>
+
+          @for (continent of continents(); track continent.id) {
+            <option [ngValue]="continent.id">
+              {{ continent.name }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="col-md-3">
+
+        <label for="destinationCountry" class="form-label">
+          Land
+        </label>
+
+        <select id="destinationCountry"
+                class="form-select"
+                name="countryId"
+                [(ngModel)]="countryId"
+                (ngModelChange)="loadCities()">
+
+          <option [ngValue]="null">
+            Alle lande
+          </option>
+
+          @for (country of countries(); track country.id) {
+            <option [ngValue]="country.id">
+              {{ country.name }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <label for="sortCities" class="form-label">
+          Sortering
+        </label>
+
+        <select id="sortCities"
+                class="form-select"
+                name="descending"
+                [(ngModel)]="descending"
+                (ngModelChange)="loadCities()">
+
+          <option [ngValue]="false">A-Z</option>
+          <option [ngValue]="true">Z-A</option>
+
+        </select>
+
+      </div>
+
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100"
+                type="submit">
+          Søg
+        </button>
+      </div>
+
+    </div>
+
+  </form>
+</div>
+
+<div class="list-group">
+
+  @for (city of cities(); track city.id) {
+
+    <div class="list-group-item p-3
+                d-flex justify-content-between
+                align-items-center">
+
+      <div>
+        <h5 class="mb-1">{{ city.name }}</h5>
+
+        <span class="text-secondary">
+          {{ getCountryName(city.countryId) }}
+        </span>
+      </div>
+
+      <a class="btn btn-outline-primary"
+         [routerLink]="['/destinations', city.id]">
+        Se detaljer
+      </a>
+
+    </div>
+
+  } @empty {
+
+    <p>Der blev ikke fundet nogen destinationer.</p>
+
+  }
+
+</div>
