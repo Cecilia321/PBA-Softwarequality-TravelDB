@@ -58,52 +58,51 @@
       </div>
 
       <div class="mb-3">
-        <label for="country" class="form-label">
-          Hjemland
-        </label>
-
-        <select id="country"
-                class="form-select"
-                name="country"
-                [(ngModel)]="countryId"
-                (ngModelChange)="loadCities()"
-                required>
-
-          <option [ngValue]="null">
-            Vælg land
-          </option>
-
-          @for (country of countries(); track country.id) {
-            <option [ngValue]="country.id">
-              {{ country.name }}
-            </option>
-          }
-
-        </select>
-      </div>
-
-      <div class="mb-3">
-        <label for="city" class="form-label">
+        <label for="homeCity" class="form-label">
           Hjemby
         </label>
 
-        <select id="city"
-                class="form-select"
-                name="cityId"
-                [(ngModel)]="request.cityId"
-                required>
+        <input id="homeCity"
+               class="form-control"
+               name="cityName"
+               [(ngModel)]="cityName"
+               placeholder="Fx Copenhagen">
+      </div>
 
-          <option [ngValue]="0">
-            Vælg by
-          </option>
+      <div class="mb-3">
+        <label for="homeCountryCode" class="form-label">
+          Landekode
+        </label>
 
-          @for (city of cities(); track city.id) {
-            <option [ngValue]="city.id">
-              {{ city.name }}
-            </option>
-          }
+        <input id="homeCountryCode"
+               class="form-control"
+               name="countryCode"
+               [(ngModel)]="countryCode"
+               maxlength="2"
+               placeholder="Fx DK">
+      </div>
 
-        </select>
+      <button class="btn btn-outline-primary mb-3"
+              type="button"
+              [disabled]="!cityName.trim() && !countryCode.trim()"
+              (click)="searchCities()">
+        Søg efter by
+      </button>
+
+      @if (selectedCity(); as city) {
+        <p class="mb-3">
+          Valgt hjemby: {{ city.name }} – {{ city.countryCode }}
+        </p>
+      }
+
+      <div class="list-group mb-3">
+        @for (city of cities(); track city.externalCityId) {
+          <button type="button"
+                  class="list-group-item list-group-item-action"
+                  (click)="selectCity(city)">
+            {{ city.name }} – {{ city.countryCode }}
+          </button>
+        }
       </div>
 
       <div class="mb-3">
@@ -144,7 +143,7 @@
       <button class="btn btn-primary w-100"
               type="submit"
               [disabled]="registerForm.invalid ||
-                          !request.cityId">
+                          !request.externalCityId">
         Opret profil
       </button>
 

@@ -1,6 +1,8 @@
 ﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 
@@ -9,14 +11,14 @@ namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 /// <summary>Handles registration of new user profiles and accounts.</summary>
 public class RegisterHandler
 {
-    private readonly ILocationsRepository _locations;
+    private readonly GetExternalCityAndCountryHandler _cities;
     private readonly IUserAccountRepository _userAccounts;
     private readonly IAccountPasswordHasher _passwords;
     private readonly TimeProvider _clock;
 
-    public RegisterHandler(ILocationsRepository locations, IUserAccountRepository userAccounts, IAccountPasswordHasher passwords, TimeProvider clock)
+    public RegisterHandler(GetExternalCityAndCountryHandler cities, IUserAccountRepository userAccounts, IAccountPasswordHasher passwords, TimeProvider clock)
     {
-        _locations = locations;
+        _cities = cities;
         _userAccounts = userAccounts;
         _passwords = passwords;
         _clock = clock;
@@ -38,19 +40,14 @@ public class RegisterHandler
 
         UserNameValidator.Validate(userName);
 
-        bool cityExists = await _locations.CityExistsAsync(request.CityId);
-
-        if (!cityExists)
-        {
-            throw new TravelAppValidationException("Byen findes ikke.");
-        }
+        ImportedCityDTO homeCity = await _cities.GetExternalCityAndCountryFromId(request.ExternalCityId);
 
         var account = new NewAccount(
             request.FirstName.Trim(),
             request.LastName.Trim(),
             birthday,
             now,
-            request.CityId,
+            homeCity,
             userName,
             userName.ToUpperInvariant(),
             _passwords.Hash(request.Password));
