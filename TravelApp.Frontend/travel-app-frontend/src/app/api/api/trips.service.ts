@@ -19,13 +19,13 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 // @ts-ignore
 import { CreateTripRequest } from '../model/createTripRequest';
 // @ts-ignore
+import { CreateTripResponse } from '../model/createTripResponse';
+// @ts-ignore
 import { ErrorResponse } from '../model/errorResponse';
 // @ts-ignore
 import { GetTripResponse } from '../model/getTripResponse';
 // @ts-ignore
 import { PagedResultDTOOfGetTripsResponse } from '../model/pagedResultDTOOfGetTripsResponse';
-// @ts-ignore
-import { ProblemDetails } from '../model/problemDetails';
 // @ts-ignore
 import { UnauthorizedResult } from '../model/unauthorizedResult';
 // @ts-ignore
@@ -174,9 +174,9 @@ export class TripsService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateTripResponse>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateTripResponse>>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateTripResponse>>;
     public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         const createTripRequest = requestParameters?.createTripRequest;
         if (createTripRequest === null || createTripRequest === undefined) {
@@ -223,7 +223,7 @@ export class TripsService extends BaseService {
 
         let localVarPath = `/api/trips`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<CreateTripResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: createTripRequest,

@@ -8,15 +8,21 @@
  * Do not edit the class manually.
  */
 import { GetTripsCityResponse } from './getTripsCityResponse';
+import { TripStatus } from './tripStatus';
 
 
 export interface GetTripsResponse { 
     id?: number;
     startDate?: string | null;
     endDate?: string | null;
+    durationDays?: number;
     isCompleted?: boolean;
+    status?: TripStatus;
     planNotes?: string | null;
     experienceNotes?: string | null;
     cities?: Array<GetTripsCityResponse>;
 }
+export namespace GetTripsResponse {
+}
+
 

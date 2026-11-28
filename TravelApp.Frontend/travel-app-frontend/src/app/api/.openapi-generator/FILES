@@ -13,6 +13,7 @@ encoder.ts
 git_push.sh
 index.ts
 model/createTripRequest.ts
+model/createTripResponse.ts
 model/currentUserResponse.ts
 model/errorResponse.ts
 model/externalCityDTO.ts
@@ -21,10 +22,12 @@ model/getCityResponse.ts
 model/getCityStatsResponse.ts
 model/getContinentsResponse.ts
 model/getCountriesResponse.ts
+model/getTravelHistoryResponse.ts
 model/getTripCityResponse.ts
 model/getTripResponse.ts
 model/getTripsCityResponse.ts
 model/getTripsResponse.ts
+model/getVisitedCitiesResponse.ts
 model/getVisitedCountriesResponse.ts
 model/loginRequest.ts
 model/loginResponse.ts
@@ -34,6 +37,7 @@ model/problemDetails.ts
 model/registerRequest.ts
 model/registerResponse.ts
 model/setHomeCityRequest.ts
+model/tripStatus.ts
 model/unauthorizedResult.ts
 model/updateTripRequest.ts
 model/updateUserRequest.ts

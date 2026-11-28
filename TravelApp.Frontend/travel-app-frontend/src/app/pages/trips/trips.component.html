@@ -81,15 +81,9 @@
 
         <div class="mb-2">
 
-          @if (trip.isCompleted) {
-            <span class="badge text-bg-success">
-              Afsluttet
-            </span>
-          } @else {
-            <span class="badge text-bg-info">
-              Planlagt
-            </span>
-          }
+          <span [class]="statusClass(trip.status)">
+            {{ statusLabel(trip.status) }}
+          </span>
 
         </div>
 

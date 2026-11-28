@@ -12,5 +12,6 @@
 export interface CurrentUserResponse { 
     userId?: number;
     userName?: string;
+    isAdmin?: boolean;
 }
 

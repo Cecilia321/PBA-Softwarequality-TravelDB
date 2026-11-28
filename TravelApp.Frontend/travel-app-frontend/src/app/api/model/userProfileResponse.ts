@@ -18,5 +18,6 @@ export interface UserProfileResponse {
     memberSince?: string;
     completedTrips?: number;
     plannedTrips?: number;
+    visitedCountryCount?: number;
 }
 

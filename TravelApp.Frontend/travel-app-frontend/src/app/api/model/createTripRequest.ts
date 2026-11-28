@@ -13,5 +13,7 @@ export interface CreateTripRequest {
     startDate?: string | null;
     endDate?: string | null;
     planNotes?: string | null;
+    experienceNotes?: string | null;
+    externalCityIds?: Array<number>;
 }
 

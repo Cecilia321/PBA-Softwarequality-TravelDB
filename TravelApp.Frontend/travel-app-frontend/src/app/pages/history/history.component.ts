@@ -15,7 +15,8 @@ import {
   UsersService,
   GetTripsResponse,
   GetTripsCityResponse,
-  GetVisitedCountriesResponse
+  GetVisitedCountriesResponse,
+  TripStatus
 } from '../../api';
 
 import { AuthService } from '../../services/auth.service';
@@ -77,7 +78,7 @@ export class HistoryComponent implements OnInit {
       }
 
       const completedTrips = allTrips.filter(
-        trip => trip.isCompleted
+        trip => trip.status === TripStatus.Completed
       );
 
       this.trips.set(completedTrips);
