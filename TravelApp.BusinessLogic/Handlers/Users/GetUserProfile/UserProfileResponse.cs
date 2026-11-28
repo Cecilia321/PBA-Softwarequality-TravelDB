@@ -19,5 +19,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
         public int CompletedTrips { get; set; }
         /// <summary>Gets or sets the planned trips.</summary>
         public int PlannedTrips { get; set; }
+        /// <summary>Gets or sets the number of unique countries visited on completed trips.</summary>
+        public int VisitedCountryCount { get; set; }
     }
 }
