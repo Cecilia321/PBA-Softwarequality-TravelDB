@@ -10,6 +10,13 @@ namespace TravelApp.BusinessLogic.Interfaces
         #region Create
         /// <summary>Adds trip for user.</summary>
         Task<int> CreateTripForUserAsync(CreateTripDTO trip, int userId);
+
+        /// <summary>Calls <see cref="CreateTripForUserAsync"/> and then <see cref="AddCityToTripAsync"/> for each destination, in one transaction.</summary>
+        /// <param name="trip">The trip to create.</param>
+        /// <param name="userId">The owner of the trip.</param>
+        /// <param name="destinations">The destinations passed to <see cref="AddCityToTripAsync"/>. May be empty.</param>
+        /// <returns>The created trip identifier.</returns>
+        Task<int> CreateTripForUserAndAddCitiesInATranscationAsync(CreateTripDTO trip, int userId, IReadOnlyList<ImportedCityDTO> destinations);
         #endregion
 
         #region Read all for user

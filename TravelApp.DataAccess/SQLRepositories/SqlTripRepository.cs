@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
@@ -38,6 +39,40 @@ namespace TravelApp.DataAccess.SQLRepositories
             await _context.Trips.AddAsync(entity);
             await _context.SaveChangesAsync();
             return entity.Id;
+        }
+
+        /// <inheritdoc />
+        public async Task<int> CreateTripForUserAndAddCitiesInATranscationAsync(CreateTripDTO trip, int userId, IReadOnlyList<ImportedCityDTO> destinations)
+        {
+            IExecutionStrategy strategy = _context.Database.CreateExecutionStrategy();
+
+            int createdTripId = await strategy.ExecuteAsync(async () => await SaveTripAndDestinationsAsync(trip, userId, destinations));
+
+            return createdTripId;
+        }
+
+        /// <summary>Saves the trip and its destinations, and rolls both back when a destination cannot be saved.</summary>
+        private async Task<int> SaveTripAndDestinationsAsync(CreateTripDTO trip, int userId, IReadOnlyList<ImportedCityDTO> destinations)
+        {
+            await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                int tripId = await CreateTripForUserAsync(trip, userId);
+
+                foreach (ImportedCityDTO destination in destinations)
+                {
+                    await AddCityToTripAsync(tripId, destination);
+                }
+
+                await transaction.CommitAsync();
+                return tripId;
+            }
+            catch
+            {
+                _context.ChangeTracker.Clear();
+                throw;
+            }
         }
         #endregion
 
