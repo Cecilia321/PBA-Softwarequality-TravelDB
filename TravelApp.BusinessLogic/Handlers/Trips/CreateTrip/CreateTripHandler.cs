@@ -2,21 +2,23 @@
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
 {
     /// <summary>Creates a trip for the current user.</summary>
     public class CreateTripHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUserRepository _users;
+        private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="CreateTripHandler"/> class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="users">The users repository.</param>
+        /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public CreateTripHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _users = users;
+            _trips = trips;
             _currentUser = currentUser;
         }
 
@@ -37,9 +39,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
                 throw new TravelAppValidationException("Trip plan notes cannot be empty.");
             }
 
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            bool userExists = await unitOfWork.Users.UserExistsAsync(_currentUser.UserId);
+            bool userExists = await _users.UserExistsAsync(_currentUser.UserId);
             if (!userExists)
             {
                 throw new TravelAppNotFoundException("The current user was not found.");
@@ -53,8 +53,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
                 IsCompleted = false
             };
 
-            await unitOfWork.Trips.CreateTripForUserAsync(trip, _currentUser.UserId);
-            await unitOfWork.CommitAsync();
+            await _trips.CreateTripForUserAsync(trip, _currentUser.UserId);
         }
     }
 }

@@ -2,22 +2,21 @@ using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries
 {
     /// <summary>Retrieves countries visited on completed trips for a user's travel map.</summary>
     public class GetVisitedCountriesHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUserRepository _users;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new GetVisitedCountriesHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="users">The users repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetVisitedCountriesHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public GetVisitedCountriesHandler(IUserRepository users, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _users = users;
             _currentUser = currentUser;
         }
 
@@ -28,10 +27,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries
         /// <exception cref="TravelAppForbiddenException">Thrown when the profile is private and the current user is neither the owner nor an administrator.</exception>
         public async Task<List<GetVisitedCountriesResponse>> GetVisitedCountriesAsync(int userId)
         {
-
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            bool userExists = await unitOfWork.Users.UserExistsAsync(userId);
+            bool userExists = await _users.UserExistsAsync(userId);
 
             if (!userExists)
             {
@@ -40,7 +36,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries
 
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
 
-            List<VisitedCountryDTO> countriesFromDb = await unitOfWork.Users.GetVisitedCountriesAsync(userId);
+            List<VisitedCountryDTO> countriesFromDb = await _users.GetVisitedCountriesAsync(userId);
 
             List<GetVisitedCountriesResponse> visitedCountriesResponse = countriesFromDb.Select(country => new GetVisitedCountriesResponse
             {

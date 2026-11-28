@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId"
+  method: GET
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: userId
+      value: "-87795"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "userId": 1400,
+        "fullName": "string",
+        "age": 6937,
+        "homeCity": "string",
+        "homeCountry": "string",
+        "memberSince": "1975-09-24T15:34:45.671Z",
+        "plannedTrips": 1861,
+        "reviewedTrips": 7596
+      }
+order: 1000

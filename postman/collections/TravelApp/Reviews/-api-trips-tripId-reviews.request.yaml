@@ -1,0 +1,23 @@
+$kind: http-request
+name: /api/trips/:tripId/reviews
+description: ""
+url: "{{baseUrl}}/api/trips/:tripId/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+pathVariables:
+  - key: tripId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "content": "string",
+      "stars": 2900
+    }
+settings: {}
+examples: ./.resources/-api-trips-tripId-reviews.resources/examples
+order: 1000

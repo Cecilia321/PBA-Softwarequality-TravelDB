@@ -2,14 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
+using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.ExternalServices;
-using TravelApp.DataAccess.UnitOfWork;
+using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.DataAccess.DependencyInjection
 {
-    /// <summary>Registers database configuration and the provider-neutral Unit of Work factory.</summary>
+    /// <summary>Registers the SQL Server context, repositories, and the external locations client.</summary>
     public static class DataAccessServiceCollectionExtensions
     {
         /// <summary>Registers data access services.</summary>
@@ -19,40 +19,38 @@ namespace TravelApp.DataAccess.DependencyInjection
         /// <exception cref="InvalidOperationException">Thrown when the SQL connection string is missing or empty.</exception>
         public static IServiceCollection AddDataAccess(this IServiceCollection services, IConfiguration configuration)
         {
-            // Register Services
-            RegisterDatabaseSelection(services, configuration);
-            RegisterUnitOfWorkFactory(services);
+            RegisterDbContext(services, configuration);
+            RegisterRepositories(services);
             RegisterExternalApi(services);
             return services;
         }
-        private static void RegisterDatabaseSelection(IServiceCollection services, IConfiguration configuration)
+
+        private static void RegisterDbContext(IServiceCollection services, IConfiguration configuration)
         {
-            // Get ConnectionString from configuration
-            string sqlConnection = configuration["ConnectionStrings:TravelDb"] ?? throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
-            Console.WriteLine(sqlConnection);
+            string? sqlConnection = configuration.GetConnectionString("TravelDb");
 
             if (string.IsNullOrWhiteSpace(sqlConnection))
             {
-                throw new InvalidOperationException("ConnectionStrings:TravelDb cannot be empty.");
+                throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
             }
-            else
+
+            services.AddDbContext<TravelDbContext>(options =>
             {
-                services.AddDbContextFactory<TravelDbContext>(options =>
-                {
-                    options.UseSqlServer(sqlConnection, sql =>
+                options.UseSqlServer(sqlConnection, sql =>
                     sql.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(2),
                         errorNumbersToAdd: null));
-                });
-            }
-            services.AddSingleton(sqlConnection);
+            });
         }
 
-
-        private static void RegisterUnitOfWorkFactory(IServiceCollection services)
+        private static void RegisterRepositories(IServiceCollection services)
         {
-            services.AddScoped<IUnitOfWorkFactory, UnitOfWorkFactory>();
+            services.AddScoped<ILocationsRepository, SqlLocationsRepository>();
+            services.AddScoped<ITripRepository, SqlTripRepository>();
+            services.AddScoped<IUserRepository, SqlUserRepository>();
+            services.AddScoped<IReviewRepository, SqlReviewRepository>();
+            services.AddScoped<IUserAccountRepository, SqlUserAccountRepository>();
         }
 
         /// <summary>Registers the external countries.dev API client.</summary>

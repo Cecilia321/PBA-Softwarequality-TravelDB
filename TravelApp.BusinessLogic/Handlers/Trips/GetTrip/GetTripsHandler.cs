@@ -3,22 +3,21 @@ using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
 {
     /// <summary>Returns trip summaries for the current user.</summary>
     public class GetTripsHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new instance of the <see cref="GetTripsHandler"/> class.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetTripsHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public GetTripsHandler(ITripRepository trips, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _trips = trips;
             _currentUser = currentUser;
         }
 
@@ -35,9 +34,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
             }
             const int pageSize = 10; // Fixed page size for simplicity; can be made configurable if needed.
 
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            PagedResultDTO<TripSummaryDTO> trips = await unitOfWork.Trips.GetSummariesByUserAsync(_currentUser.UserId, countryId, continentId, pageNumber, pageSize);
+            PagedResultDTO<TripSummaryDTO> trips = await _trips.GetSummariesByUserAsync(_currentUser.UserId, countryId, continentId, pageNumber, pageSize);
 
             return new PagedResultDTO<GetTripsResponse>
             {

@@ -1,0 +1,6 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/openapi.json
+      collection: ../postman/collections/TravelApp
+      options:
+        folderStrategy: Tags

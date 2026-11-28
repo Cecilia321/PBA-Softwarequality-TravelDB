@@ -1,5 +1,4 @@
-﻿using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 
@@ -8,7 +7,7 @@ namespace TravelApp.API.DependencyInjection;
 /// <summary>Configures authentication and authorization for TravelApp.</summary>
 public static class AuthenticationExtensions
 {
-    /// <summary>Registers authentication services, cookie sessions and CSRF protection.</summary>
+    /// <summary>Registers authentication services and cookie sessions.</summary>    
     public static void AddTravelAppAuthentication(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
@@ -27,27 +26,6 @@ public static class AuthenticationExtensions
         services.AddOptions<CookieAuthenticationOptions>(scheme).Configure<MemoryTicketStore>(ConfigureSessionCookie);
 
         services.AddAuthorization();
-
-        services.AddAntiforgery(options =>
-        {
-            options.HeaderName = "X-CSRF-TOKEN";
-            options.Cookie.Name = "__Host-TravelDbCsrf";
-            options.Cookie.Path = "/";
-            options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-            options.Cookie.SameSite = SameSiteMode.Strict;
-        });
-
-        services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-            options.AddPolicy("credentials", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 10,
-                        Window = TimeSpan.FromMinutes(1)
-                    }));
-        });
     }
 
     /// <summary>Configures the authentication cookie and the server-side session store.</summary>

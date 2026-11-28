@@ -1,0 +1,19 @@
+$kind: http-request
+name: /api/trips/:tripId/cities/:cityId
+description: ""
+url: "{{baseUrl}}/api/trips/:tripId/cities/:cityId"
+method: POST
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: tripId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+  - key: cityId
+    value: "-87795"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-trips-tripId-cities-cityId.resources/examples
+order: 6000

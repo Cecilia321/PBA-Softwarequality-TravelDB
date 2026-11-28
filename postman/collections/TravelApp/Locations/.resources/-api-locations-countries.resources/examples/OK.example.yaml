@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/locations/countries?continentId=2058"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    continentId: "2058"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 6356,
+          "continentId": 382,
+          "name": "string"
+        },
+        {
+          "id": 7890,
+          "continentId": 8642,
+          "name": "string"
+        }
+      ]
+order: 1000

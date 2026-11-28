@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Locations;
@@ -94,6 +95,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 userInDb.LastName = userToUpdate.LastName;
             }
 
+            await _context.SaveChangesAsync();
             return true;
         }
 
@@ -111,17 +113,40 @@ namespace TravelApp.DataAccess.SQLRepositories
             }
 
             _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
         }
         #endregion
 
-        /// <summary>Sets a user's home city.</summary>
-        public async Task SetHomeCityAsync(int userId, City city)
+        /// <summary>Saves a user's home city, including the city when it is not stored yet.</summary>
+        public async Task SetHomeCityAsync(int userId, ImportedCityDTO destination)
         {
-            User user = await _context.Users
-                .FirstOrDefaultAsync(user => user.Id == userId)
-                ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
+            User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId) ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
 
+            City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
             user.City = city;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception) when (IsMissingCity(exception))
+            {
+                throw new TravelAppValidationException("Byen findes ikke.", exception);
+            }
+        }
+
+        /// <summary>Checks whether a database exception represents a missing home city.</summary>
+        private static bool IsMissingCity(DbUpdateException exception)
+        {
+            if (exception.InnerException is not SqlException sqlException)
+            {
+                return false;
+            }
+
+            bool isConstraintViolation = sqlException.Number == 547;
+            bool isUserCityIdForeignKeyMissingInCityTable = sqlException.Message.Contains("FK_User_City_CityId", StringComparison.Ordinal);
+
+            return isConstraintViolation && isUserCityIdForeignKeyMissingInCityTable;
         }
     }
 }

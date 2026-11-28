@@ -34,6 +34,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 IsCompleted = trip.IsCompleted
             };
             await _context.Trips.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
         #endregion
 
@@ -155,6 +156,8 @@ namespace TravelApp.DataAccess.SQLRepositories
             {
                 trip.ExperienceNotes = update.ExperienceNotes;
             }
+
+            await _context.SaveChangesAsync();
         }
         #endregion
 
@@ -169,17 +172,20 @@ namespace TravelApp.DataAccess.SQLRepositories
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
             _context.Trips.Remove(trip);
+            await _context.SaveChangesAsync();
         }
         #endregion
 
         #region Stops in trip
 
-        /// <summary>Adds a city to a trip.</summary>
-        public async Task AddCityToTripAsync(int tripId, City city)
+        /// <summary>Saves a city on a trip, including the city when it is not stored yet.</summary>
+        public async Task AddCityToTripAsync(int tripId, ImportedCityDTO destination)
         {
             Trip trip = await _context.Trips
                 .Include(trip => trip.Cities)
                 .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Trip was not found.");
+
+            City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
 
             if (trip.Cities.Any(existing => existing == city ||
                 (existing.ExternalCityId.HasValue && existing.ExternalCityId == city.ExternalCityId)))
@@ -187,6 +193,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 throw new TravelAppConflictException("City is already part of the trip.");
             }
             trip.Cities.Add(city);
+            await _context.SaveChangesAsync();
         }
 
         /// <summary>Removes a city from a trip.</summary>
@@ -203,6 +210,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             }
 
             trip.Cities.Remove(city);
+            await _context.SaveChangesAsync();
         }
         #endregion
 

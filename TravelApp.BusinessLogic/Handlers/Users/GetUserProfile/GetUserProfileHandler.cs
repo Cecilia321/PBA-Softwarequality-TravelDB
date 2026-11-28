@@ -2,22 +2,21 @@ using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
 {
     /// <summary>Handles the get user profile use case.</summary>
     public class GetUserProfileHandler
     {
-        private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+        private readonly IUserRepository _users;
         private readonly ICurrentUser _currentUser;
 
         /// <summary>Initializes a new GetUserProfileHandler instance.</summary>
-        /// <param name="unitOfWorkFactory">The unit of work factory.</param>
+        /// <param name="users">The users repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public GetUserProfileHandler(IUnitOfWorkFactory unitOfWorkFactory, ICurrentUser currentUser)
+        public GetUserProfileHandler(IUserRepository users, ICurrentUser currentUser)
         {
-            _unitOfWorkFactory = unitOfWorkFactory;
+            _users = users;
             _currentUser = currentUser;
         }
 
@@ -34,9 +33,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
                     "You cannot view another user's profile.");
             }
 
-            await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
-            UserProfileDTO? existingProfile = await unitOfWork.Users.GetProfileAsync(userId);
+            UserProfileDTO? existingProfile = await _users.GetProfileAsync(userId);
 
             if (existingProfile is null)
             {

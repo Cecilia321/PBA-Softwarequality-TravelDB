@@ -1,31 +1,27 @@
 ﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.UnitOfWork_Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Login;
 
 /// <summary>Handles authentication of local user accounts.</summary>
 public class LoginHandler
 {
-    private readonly IUnitOfWorkFactory _unitOfWorkFactory;
+    private readonly IUserAccountRepository _userAccounts;
     private readonly IAccountPasswordHasher _passwords;
 
     /// <summary>Initializes a new CreateCityHandler instance.</summary>
-    /// <param name="unitOfWorkFactory">The unit of work factory.</param>
-    public LoginHandler(IUnitOfWorkFactory unitOfWorkFactory, IAccountPasswordHasher passwords)
+    public LoginHandler(IUserAccountRepository userAccounts, IAccountPasswordHasher passwords)
     {
-        _unitOfWorkFactory = unitOfWorkFactory;
+        _userAccounts = userAccounts;
         _passwords = passwords;
     }
 
     /// <summary>Verifies the credentials of a user account.</summary>
     public async Task<LoginResponse?> LoginAsync(LoginRequest request)
     {
-        await using IUnitOfWork unitOfWork = _unitOfWorkFactory.Create();
-
         string normalizedUserName = request.UserName.Trim().ToUpperInvariant();
 
-        var account = await unitOfWork.UserAccounts.FindAsync(normalizedUserName);
+        var account = await _userAccounts.FindAsync(normalizedUserName);
 
         bool passwordMatches = _passwords.Verify(account?.PasswordHash, request.Password);
 
