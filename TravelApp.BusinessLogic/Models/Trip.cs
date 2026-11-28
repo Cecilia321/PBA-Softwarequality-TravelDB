@@ -15,6 +15,8 @@ public partial class Trip
 
     public bool IsCompleted { get; set; }
 
+    public TripStatus Status { get; set; }
+
     public string? ExperienceNotes { get; set; }
 
     public string? PlanNotes { get; set; }

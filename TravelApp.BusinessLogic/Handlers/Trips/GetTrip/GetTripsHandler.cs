@@ -44,6 +44,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
                     StartDate = trip.StartDate,
                     EndDate = trip.EndDate,
                     IsCompleted = trip.IsCompleted,
+                    Status = trip.Status,
                     PlanNotes = trip.PlanNotes,
                     ExperienceNotes = trip.ExperienceNotes,
 

@@ -1,4 +1,5 @@
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips;
 
@@ -68,6 +69,19 @@ public static class TripRules
         if (endDateIsNotAtLeastOneDayAfterStart)
         {
             throw new TravelAppValidationException("Slutdatoen skal være mindst én dag efter startdatoen.");
+        }
+    }
+
+    /// <summary>Throws when the status is not planned, started, or completed.</summary>
+    /// <param name="status">The trip status.</param>
+    /// <exception cref="TravelAppValidationException">Thrown when the status is unknown.</exception>
+    public static void VerifyStatus(TripStatus status)
+    {
+        bool statusIsUnknown = Enum.IsDefined(status) is false;
+
+        if (statusIsUnknown)
+        {
+            throw new TravelAppValidationException("Rejsestatus skal være planlagt, startet eller gennemført.");
         }
     }
 }

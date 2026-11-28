@@ -19,10 +19,10 @@ SELECT
         ) + 1
     END AS DurationDays,
 
-    CASE
-        WHEN t.IsCompleted = 1
-        THEN N'Gennemført'
-        ELSE N'Planlagt'
+    CASE t.TripStatus
+        WHEN 0 THEN N'Planlagt'
+        WHEN 1 THEN N'Startet'
+        WHEN 2 THEN N'Gennemført'
     END AS TripStatus,
 
     cs.Cities,

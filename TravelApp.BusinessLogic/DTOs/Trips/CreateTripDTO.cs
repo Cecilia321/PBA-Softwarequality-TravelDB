@@ -1,4 +1,6 @@
-﻿namespace TravelApp.BusinessLogic.DTOs.Trips
+﻿using TravelApp.BusinessLogic.Models;
+
+namespace TravelApp.BusinessLogic.DTOs.Trips
 {
     public class CreateTripDTO
     {
@@ -8,5 +10,6 @@
         public string? PlanNotes { get; set; }
         public string? ExperienceNotes { get; set; }
         public bool IsCompleted { get; set; }
+        public TripStatus Status { get; set; }
     }
 }

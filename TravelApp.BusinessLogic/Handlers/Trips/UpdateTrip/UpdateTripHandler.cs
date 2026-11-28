@@ -3,6 +3,7 @@ using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 {
@@ -31,10 +32,16 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
             if (request.StartDate is null
                 && request.EndDate is null
                 && request.IsCompleted is null
+                && request.Status is null
                 && request.PlanNotes is null
                 && request.ExperienceNotes is null)
             {
                 throw new TravelAppValidationException("At least one field must be provided.");
+            }
+
+            if (request.Status is not null)
+            {
+                TripRules.VerifyStatus(request.Status.Value);
             }
 
             if (request.StartDate is not null)
@@ -80,11 +87,16 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 TripRules.VerifyEndDate(startDate, endDate);
             }
 
+            bool? isCompleted = request.Status is null
+                ? request.IsCompleted
+                : request.Status == TripStatus.Completed;
+
             UpdateTripDTO update = new UpdateTripDTO
             {
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                IsCompleted = request.IsCompleted,
+                IsCompleted = isCompleted,
+                Status = request.Status,
                 PlanNotes = request.PlanNotes?.Trim(),
                 ExperienceNotes = request.ExperienceNotes?.Trim()
             };

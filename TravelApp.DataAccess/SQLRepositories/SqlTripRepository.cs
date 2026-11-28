@@ -32,7 +32,8 @@ namespace TravelApp.DataAccess.SQLRepositories
                 EndDate = trip.EndDate,
                 PlanNotes = trip.PlanNotes,
                 ExperienceNotes = trip.ExperienceNotes,
-                IsCompleted = trip.IsCompleted
+                IsCompleted = trip.IsCompleted,
+                Status = trip.Status
             };
             await _context.Trips.AddAsync(entity);
             await _context.SaveChangesAsync();
@@ -68,6 +69,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                     StartDate = trip.StartDate,
                     EndDate = trip.EndDate,
                     IsCompleted = trip.IsCompleted,
+                    Status = trip.Status,
                     PlanNotes = trip.PlanNotes,
                     ExperienceNotes = trip.ExperienceNotes,
 
@@ -121,6 +123,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                 StartDate = trip.StartDate,
                 EndDate = trip.EndDate,
                 IsCompleted = trip.IsCompleted,
+                Status = trip.Status,
                 PlanNotes = trip.PlanNotes,
                 ExperienceNotes = trip.ExperienceNotes,
                 Cities = cities
@@ -146,9 +149,23 @@ namespace TravelApp.DataAccess.SQLRepositories
             {
                 trip.EndDate = update.EndDate;
             }
-            if (update.IsCompleted is not null)
+            if (update.Status is not null)
+            {
+                trip.Status = update.Status.Value;
+                trip.IsCompleted = update.Status.Value == TripStatus.Completed;
+            }
+            else if (update.IsCompleted is not null)
             {
                 trip.IsCompleted = update.IsCompleted.Value;
+
+                if (trip.IsCompleted)
+                {
+                    trip.Status = TripStatus.Completed;
+                }
+                else if (trip.Status == TripStatus.Completed)
+                {
+                    trip.Status = TripStatus.Planned;
+                }
             }
             if (update.PlanNotes is not null)
             {

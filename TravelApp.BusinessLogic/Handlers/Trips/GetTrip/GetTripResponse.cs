@@ -1,4 +1,5 @@
 ﻿using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
 {
@@ -15,6 +16,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
 
         /// <summary>Gets or sets a value indicating whether the trip is completed.</summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>Gets or sets the trip status.</summary>
+        public TripStatus Status { get; set; }
 
         /// <summary>Gets or sets the planning notes.</summary>
         public string? PlanNotes { get; set; }
