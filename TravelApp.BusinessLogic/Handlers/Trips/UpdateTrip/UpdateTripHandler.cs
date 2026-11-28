@@ -1,5 +1,6 @@
 ﻿using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Trips;
+using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
 
@@ -34,6 +35,11 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 && request.ExperienceNotes is null)
             {
                 throw new TravelAppValidationException("At least one field must be provided.");
+            }
+
+            if (request.StartDate is not null)
+            {
+                TripRules.VerifyStartDate(request.StartDate);
             }
 
             if (request.StartDate > request.EndDate)
