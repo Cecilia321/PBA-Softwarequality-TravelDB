@@ -1,6 +1,5 @@
 import {
   Component,
-  OnInit,
   inject,
   signal
 } from '@angular/core';
@@ -10,10 +9,9 @@ import { Router, RouterLink } from '@angular/router';
 
 import {
   AuthService,
-  LocationsService,
-  RegisterRequest,
-  GetCountriesResponse,
-  GetCitiesResponse
+  ExternalLocationsService,
+  ExternalCityDTO,
+  RegisterRequest
 } from '../../api';
 
 import { apiError } from '../../shared/api-error';
@@ -24,15 +22,16 @@ import { apiError } from '../../shared/api-error';
   imports: [FormsModule, RouterLink],
   templateUrl: './register.component.html'
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
   private auth = inject(AuthService);
-  private locations = inject(LocationsService);
+  private external = inject(ExternalLocationsService);
   private router = inject(Router);
 
-  countries = signal<GetCountriesResponse[]>([]);
-  cities = signal<GetCitiesResponse[]>([]);
+  cityName = '';
+  countryCode = '';
 
-  countryId: number | null = null;
+  cities = signal<ExternalCityDTO[]>([]);
+  selectedCity = signal<ExternalCityDTO | null>(null);
 
   request: RegisterRequest = {
     userName: '',
@@ -40,32 +39,30 @@ export class RegisterComponent implements OnInit {
     firstName: '',
     lastName: '',
     birthday: '',
-    cityId: 0
+    externalCityId: 0
   };
 
   error = signal('');
 
-  ngOnInit() {
-    this.locations.apiLocationsCountriesGet({}).subscribe({
-      next: result => this.countries.set(result),
-      error: err => this.error.set(apiError(err))
-    });
-  }
+  searchCities() {
+    this.error.set('');
 
-  loadCities() {
-    this.request.cityId = 0;
-    this.cities.set([]);
-
-    if (this.countryId === null) {
-      return;
-    }
-
-    this.locations.apiLocationsCitiesGet({
-      countryId: this.countryId
+    this.external.apiExternalLocationsCitiesGet({
+      cityName: this.cityName.trim() || undefined,
+      countryCode: this.countryCode.trim() || undefined
     }).subscribe({
       next: result => this.cities.set(result),
       error: err => this.error.set(apiError(err))
     });
+  }
+
+  selectCity(city: ExternalCityDTO) {
+    if (!city.externalCityId) {
+      return;
+    }
+
+    this.request.externalCityId = city.externalCityId;
+    this.selectedCity.set(city);
   }
 
   register() {

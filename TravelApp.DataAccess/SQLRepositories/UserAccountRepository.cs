@@ -21,13 +21,15 @@ public class SqlUserAccountRepository(TravelDbContext db) : IUserAccountReposito
     /// <inheritdoc />
     public async Task<User> CreateAsync(NewAccount account)
     {
+        City city = await SqlQueryBuilder.FindOrCreateCityAsync(db, account.HomeCity);
+
         var profile = new User
         {
             FirstName = account.FirstName,
             LastName = account.LastName,
             Birthday = account.Birthday,
             CreatedAt = account.CreatedAt,
-            CityId = account.CityId
+            City = city
         };
 
         var userAccount = new UserAccount

@@ -13,7 +13,7 @@ export interface RegisterRequest {
     firstName: string;
     lastName: string;
     birthday: string | null;
-    cityId?: number;
+    externalCityId?: number;
     userName: string;
     password: string;
 }

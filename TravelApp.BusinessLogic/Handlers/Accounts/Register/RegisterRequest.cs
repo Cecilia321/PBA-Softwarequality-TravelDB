@@ -15,7 +15,7 @@ public class RegisterRequest
     public DateOnly? Birthday { get; set; }
 
     [Range(1, int.MaxValue)]
-    public int CityId { get; set; }
+    public int ExternalCityId { get; set; }
 
     [Required]
     public string UserName { get; set; } = string.Empty;
