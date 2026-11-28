@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/external-locations/cities?CityName=string&CountryCode=string"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    CityName: string
+    CountryCode: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "externalCityId": 3933,
+          "name": "string",
+          "countryCode": "string"
+        },
+        {
+          "externalCityId": 2608,
+          "name": "string",
+          "countryCode": "string"
+        }
+      ]
+order: 1000

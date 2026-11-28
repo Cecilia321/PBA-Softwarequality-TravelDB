@@ -37,14 +37,16 @@ public class RegisterHandler
             throw new TravelAppValidationException($"Adgangskoden skal være på {PasswordValidator.MinLength}–{PasswordValidator.MaxLength} tegn.");
         }
 
+        string userName = request.UserName?.Trim() ?? string.Empty;
+
+        UserNameValidator.Validate(userName);
+
         bool cityExists = await _locations.CityExistsAsync(request.CityId);
 
         if (!cityExists)
         {
             throw new TravelAppValidationException("Byen findes ikke.");
         }
-
-        string userName = request.UserName.Trim();
 
         var account = new NewAccount(
             request.FirstName.Trim(),

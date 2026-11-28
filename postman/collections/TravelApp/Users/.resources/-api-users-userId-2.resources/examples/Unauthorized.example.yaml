@@ -1,0 +1,26 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId"
+  method: DELETE
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: userId
+      value: "-664"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "statusCode": 2891
+      }
+order: 2000

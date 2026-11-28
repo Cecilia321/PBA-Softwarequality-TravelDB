@@ -1,0 +1,15 @@
+$kind: http-request
+name: /api/locations/cities/:cityId
+description: ""
+url: "{{baseUrl}}/api/locations/cities/:cityId"
+method: GET
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: cityId
+    value: "-664"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-locations-cities-cityId.resources/examples
+order: 4000

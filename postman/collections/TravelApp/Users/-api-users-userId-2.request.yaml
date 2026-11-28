@@ -1,0 +1,15 @@
+$kind: http-request
+name: /api/users/:userId
+description: ""
+url: "{{baseUrl}}/api/users/:userId"
+method: DELETE
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: userId
+    value: "-664"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-users-userId-2.resources/examples
+order: 3000

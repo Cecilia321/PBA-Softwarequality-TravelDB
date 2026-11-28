@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using TravelApp.BusinessLogic.Auth;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 
@@ -16,7 +17,7 @@ public class RegisterRequest
     [Range(1, int.MaxValue)]
     public int CityId { get; set; }
 
-    [Required, StringLength(128)]
+    [Required]
     public string UserName { get; set; } = string.Empty;
 
     [Required]
