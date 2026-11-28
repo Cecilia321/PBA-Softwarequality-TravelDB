@@ -31,7 +31,7 @@ public class GetVisitedCitiesHandler
 
         if (userExists is false)
         {
-            throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+            throw new TravelAppNotFoundException($"Bruger med id {userId} blev ikke fundet.");
         }
 
         AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);

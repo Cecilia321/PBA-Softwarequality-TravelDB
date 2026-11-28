@@ -5,9 +5,9 @@ namespace TravelApp.BusinessLogic.Handlers.Accounts.Login;
 
 public class LoginRequest
 {
-    [Required, StringLength(128)]
+    [Required(ErrorMessage = "Brugernavnet skal udfyldes."), StringLength(128, ErrorMessage = "Brugernavnet må højst være 128 tegn.")]
     public string UserName { get; set; } = string.Empty;
 
-    [Required, StringLength(PasswordValidator.MaxLength)]
+    [Required(ErrorMessage = "Adgangskoden skal udfyldes."), StringLength(PasswordValidator.MaxLength, ErrorMessage = "Adgangskoden må højst være 30 tegn.")]
     public string Password { get; set; } = string.Empty;
 }

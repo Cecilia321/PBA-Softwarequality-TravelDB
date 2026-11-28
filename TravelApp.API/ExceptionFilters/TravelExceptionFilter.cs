@@ -60,7 +60,7 @@ namespace TravelApp.API.ExceptionFilters
 
                 case UnauthorizedAccessException:
                     statusCode = StatusCodes.Status401Unauthorized;
-                    errorMessage = "Unauthorized";
+                    errorMessage = "Du er ikke logget ind.";
                     break;
 
                 case DbUpdateConcurrencyException concurrencyException:

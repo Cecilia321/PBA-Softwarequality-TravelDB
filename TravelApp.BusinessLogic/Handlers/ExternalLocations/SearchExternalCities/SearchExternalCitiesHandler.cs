@@ -27,7 +27,7 @@ namespace TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCitie
 
             if (cityNameIsProvided && cityNameIsNotLetters)
             {
-                throw new TravelAppValidationException("City name must contain only letters.");
+                throw new TravelAppValidationException("Bynavnet må kun indeholde bogstaver.");
             }
 
             string? countryCode = request.CountryCode?.Trim();
@@ -37,12 +37,12 @@ namespace TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCitie
 
             if (countryCodeIsProvided && (countryCodeIsNotTwoLetters || countryCodeIsNotLetters))
             {
-                throw new TravelAppValidationException("Country code must contain two letters.");
+                throw new TravelAppValidationException("Landekoden skal være på to bogstaver.");
             }
 
             if (cityNameIsProvided is false && countryCodeIsProvided is false)
             {
-                throw new TravelAppValidationException("Either city name or country code must be provided.");
+                throw new TravelAppValidationException("Angiv enten et bynavn eller en landekode.");
             }
 
             List<ExternalCityDTO>? externalCities = await _client.SearchCitiesAsync(cityName ?? string.Empty, countryCode?.ToUpperInvariant());

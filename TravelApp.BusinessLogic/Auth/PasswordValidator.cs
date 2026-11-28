@@ -19,8 +19,7 @@ public static class PasswordValidator
     /// <exception cref="TravelAppValidationException">Thrown when the password is missing or has the wrong length.</exception>
     public static void Validate(string? password)
     {
-        // Skift til string.IsNullOrWhiteSpace(password) hvis,
-        // det skal være tilladt at bruge mellemrum i adgangskoden. fx. en sådan adgangskode: "    "
+        // IsNullOrEmpty bruges, så en adgangskode der kun består af mellemrum stadig er gyldig.
         if (string.IsNullOrEmpty(password))
         {
             throw new TravelAppValidationException("Adgangskoden skal udfyldes.");

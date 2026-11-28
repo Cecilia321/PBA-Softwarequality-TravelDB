@@ -36,7 +36,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 && request.PlanNotes is null
                 && request.ExperienceNotes is null)
             {
-                throw new TravelAppValidationException("At least one field must be provided.");
+                throw new TravelAppValidationException("Mindst ét felt skal udfyldes.");
             }
 
             if (request.Status is not null)
@@ -51,21 +51,21 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
             if (request.PlanNotes is not null && string.IsNullOrWhiteSpace(request.PlanNotes))
             {
-                throw new TravelAppValidationException("Trip plan notes cannot be empty.");
+                throw new TravelAppValidationException("Planlægningsnoterne må ikke være tomme.");
             }
 
             if (request.ExperienceNotes is not null && string.IsNullOrWhiteSpace(request.ExperienceNotes))
             {
-                throw new TravelAppValidationException("Trip experience notes cannot be empty.");
+                throw new TravelAppValidationException("Oplevelsesnoterne må ikke være tomme.");
             }
 
             int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
 
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot update another user's trip.");
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "Du kan ikke opdatere en anden brugers rejse.");
 
             bool tripDateIsChanging = request.StartDate is not null || request.EndDate is not null;
 
@@ -75,7 +75,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
                 if (existingTrip is null)
                 {
-                    throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                    throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
                 }
 
                 DateTime? startDate = request.StartDate ?? existingTrip.StartDate;

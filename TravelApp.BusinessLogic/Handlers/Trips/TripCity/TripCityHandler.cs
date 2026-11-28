@@ -34,10 +34,10 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
 
             if (trip is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
 
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, trip.OwnerId, "You cannot modify another user's trip.");
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, trip.OwnerId, "Du kan ikke ændre en anden brugers rejse.");
 
             TripRules.VerifyCount(trip.CityCount + 1);
 
@@ -52,9 +52,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
             int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot modify another user's trip.");
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "Du kan ikke ændre en anden brugers rejse.");
 
             await _trips.RemoveCityFromTripAsync(tripId, cityId);
         }

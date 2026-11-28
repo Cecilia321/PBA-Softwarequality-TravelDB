@@ -151,7 +151,7 @@ namespace TravelApp.DataAccess.SQLRepositories
 
             if (user is null)
             {
-                throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+                throw new TravelAppNotFoundException($"Bruger med id {userId} blev ikke fundet.");
             }
 
             _context.Users.Remove(user);
@@ -162,7 +162,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Saves a user's home city, including the city when it is not stored yet.</summary>
         public async Task SetHomeCityAsync(int userId, ImportedCityDTO destination)
         {
-            User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId) ?? throw new TravelAppNotFoundException($"User {userId} was not found.");
+            User user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId) ?? throw new TravelAppNotFoundException($"Bruger {userId} blev ikke fundet.");
 
             City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
             user.City = city;
