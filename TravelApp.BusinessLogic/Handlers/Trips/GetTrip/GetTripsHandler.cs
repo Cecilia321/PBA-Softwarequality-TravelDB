@@ -31,12 +31,12 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
         {
             if (pageNumber < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than or equal to 1.");
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "Sidetal skal være 1 eller højere.");
             }
             const int pageSize = 10; // Fixed page size for simplicity; can be made configurable if needed.
 
             int tripOwnerId = userId ?? _currentUser.UserId;
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, tripOwnerId, "You cannot view another user's trips.");
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, tripOwnerId, "Du kan ikke se en anden brugers rejser.");
 
             PagedResultDTO<TripSummaryDTO> trips = await _trips.GetSummariesByUserAsync(tripOwnerId, countryId, continentId, pageNumber, pageSize);
 

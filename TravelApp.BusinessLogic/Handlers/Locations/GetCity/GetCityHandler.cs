@@ -25,7 +25,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCity
             CityDTO? cityFromDb = await _locations.GetCityAsync(cityId);
             if (cityFromDb is null)
             {
-                throw new TravelAppNotFoundException($"City with ID {cityId} was not found.");
+                throw new TravelAppNotFoundException($"By med id {cityId} blev ikke fundet.");
             }
 
             GetCityResponse response = new GetCityResponse

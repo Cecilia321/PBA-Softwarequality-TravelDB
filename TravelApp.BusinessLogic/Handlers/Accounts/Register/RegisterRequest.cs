@@ -5,21 +5,21 @@ namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 
 public class RegisterRequest
 {
-    [Required, StringLength(128)]
+    [Required(ErrorMessage = "Fornavnet skal udfyldes."), StringLength(128, ErrorMessage = "Fornavnet må højst være 128 tegn.")]
     public string FirstName { get; set; } = string.Empty;
 
-    [Required, StringLength(128)]
+    [Required(ErrorMessage = "Efternavnet skal udfyldes."), StringLength(128, ErrorMessage = "Efternavnet må højst være 128 tegn.")]
     public string LastName { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "Fødselsdatoen skal udfyldes.")]
     public DateOnly? Birthday { get; set; }
 
-    [Range(1, int.MaxValue)]
+    [Range(1, int.MaxValue, ErrorMessage = "Vælg en hjemby.")]
     public int ExternalCityId { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Brugernavnet skal udfyldes.")]
     public string UserName { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "Adgangskoden skal udfyldes.")]
     public string Password { get; set; } = string.Empty;
 }

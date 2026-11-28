@@ -24,7 +24,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCities
         {
             if (request.Search is not null && string.IsNullOrWhiteSpace(request.Search))
             {
-                throw new TravelAppValidationException("City search cannot be empty.");
+                throw new TravelAppValidationException("Bysøgningen må ikke være tom.");
             }
 
             GetCitiesFilterDTO filter = new GetCitiesFilterDTO

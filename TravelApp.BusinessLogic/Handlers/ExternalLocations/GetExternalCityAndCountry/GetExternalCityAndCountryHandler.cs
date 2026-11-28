@@ -19,21 +19,21 @@ namespace TravelApp.BusinessLogic.Handlers.ExternalLocations
         {
             if (externalCityId <= 0)
             {
-                throw new TravelAppValidationException("External city ID must be positive.");
+                throw new TravelAppValidationException("Det eksterne by-id skal være et positivt tal.");
             }
 
             ExternalCityDTO? city = await _client.GetCityByIdAsync(externalCityId);
 
             if (city is null)
             {
-                throw new TravelAppNotFoundException($"External city {externalCityId} was not found.");
+                throw new TravelAppNotFoundException($"Byen {externalCityId} blev ikke fundet.");
             }
 
             ExternalCountryDTO? country = await _client.GetCountryByCodeAsync(city.CountryCode);
 
             if (country is null)
             {
-                throw new TravelAppNotFoundException($"Country {city.CountryCode} was not found.");
+                throw new TravelAppNotFoundException($"Landet {city.CountryCode} blev ikke fundet.");
             }
 
             string continentName;

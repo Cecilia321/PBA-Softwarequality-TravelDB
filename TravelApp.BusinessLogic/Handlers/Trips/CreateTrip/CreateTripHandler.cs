@@ -43,12 +43,12 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
 
             if (request.PlanNotes is not null && string.IsNullOrWhiteSpace(request.PlanNotes))
             {
-                throw new TravelAppValidationException("Trip plan notes cannot be empty.");
+                throw new TravelAppValidationException("Planlægningsnoterne må ikke være tomme.");
             }
 
             if (request.ExperienceNotes is not null && string.IsNullOrWhiteSpace(request.ExperienceNotes))
             {
-                throw new TravelAppValidationException("Trip experience notes cannot be empty.");
+                throw new TravelAppValidationException("Oplevelsesnoterne må ikke være tomme.");
             }
 
             TripRules.VerifyCount(externalCityIds.Count);
@@ -56,7 +56,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
             bool userExists = await _users.UserExistsAsync(_currentUser.UserId);
             if (userExists is false)
             {
-                throw new TravelAppNotFoundException("The current user was not found.");
+                throw new TravelAppNotFoundException("Den aktuelle bruger blev ikke fundet.");
             }
 
             CreateTripDTO trip = new CreateTripDTO

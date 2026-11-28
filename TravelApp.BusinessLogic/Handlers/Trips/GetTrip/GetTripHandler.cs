@@ -31,15 +31,15 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
             int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
             if (ownerId is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
 
-            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot view another user's trip.");
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "Du kan ikke se en anden brugers rejse.");
 
             TripDetailsDTO? trip = await _trips.GetDetailsAsync(tripId);
             if (trip is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
 
             return new GetTripResponse

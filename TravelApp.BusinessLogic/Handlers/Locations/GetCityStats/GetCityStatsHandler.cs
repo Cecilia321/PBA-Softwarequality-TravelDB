@@ -25,7 +25,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCityStats
             DestinationStatsDTO? statistics = await _locations.GetCityStatsAsync(cityId);
             if (statistics is null)
             {
-                throw new TravelAppNotFoundException($"City with ID {cityId} was not found.");
+                throw new TravelAppNotFoundException($"By med id {cityId} blev ikke fundet.");
             }
 
             GetCityStatsResponse response = new GetCityStatsResponse

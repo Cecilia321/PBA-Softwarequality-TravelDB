@@ -34,13 +34,13 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
             bool userUpdateIsEmpty = request.FirstName is null && request.LastName is null;
             if (userUpdateIsEmpty)
             {
-                throw new TravelAppValidationException("User update requires a first name, a last name, or a privacy value.");
+                throw new TravelAppValidationException("Opdateringen skal indeholde et fornavn eller et efternavn.");
             }
 
             bool userWasFound = await _users.UserExistsAsync(userId);
             if (userWasFound is false)
             {
-                throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+                throw new TravelAppNotFoundException($"Bruger med id {userId} blev ikke fundet.");
             }
 
             UserBasicInfoDto userToUpdate = new UserBasicInfoDto
@@ -53,7 +53,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.UpdateUser
             bool userWasUpdated = await _users.UpdateUserAsync(userToUpdate);
             if (userWasUpdated is false)
             {
-                throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+                throw new TravelAppNotFoundException($"Bruger med id {userId} blev ikke fundet.");
             }
 
             UpdateUserResponse response = new UpdateUserResponse

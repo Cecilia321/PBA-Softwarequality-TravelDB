@@ -185,7 +185,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             Trip? trip = await _context.Trips.FirstOrDefaultAsync(trip => trip.Id == tripId);
             if (trip is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
             if (update.StartDate is not null)
             {
@@ -234,7 +234,7 @@ namespace TravelApp.DataAccess.SQLRepositories
 
             if (trip is null)
             {
-                throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
             _context.Trips.Remove(trip);
             await _context.SaveChangesAsync();
@@ -248,14 +248,14 @@ namespace TravelApp.DataAccess.SQLRepositories
         {
             Trip trip = await _context.Trips
                 .Include(trip => trip.Cities)
-                .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Trip was not found.");
+                .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Rejsen blev ikke fundet.");
 
             City city = await SqlQueryBuilder.FindOrCreateCityAsync(_context, destination);
 
             if (trip.Cities.Any(existing => existing == city ||
                 (existing.ExternalCityId.HasValue && existing.ExternalCityId == city.ExternalCityId)))
             {
-                throw new TravelAppConflictException("City is already part of the trip.");
+                throw new TravelAppConflictException("Byen er allerede en del af rejsen.");
             }
 
             trip.Cities.Add(city);
@@ -266,13 +266,13 @@ namespace TravelApp.DataAccess.SQLRepositories
         public async Task RemoveCityFromTripAsync(int tripId, int cityId)
         {
             Trip trip = await _context.Trips.Include(trip => trip.Cities)
-                .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Trip was not found.");
+                .FirstOrDefaultAsync(trip => trip.Id == tripId) ?? throw new TravelAppNotFoundException("Rejsen blev ikke fundet.");
 
             City? city = trip.Cities.FirstOrDefault(c => c.Id == cityId);
 
             if (city is null)
             {
-                throw new TravelAppNotFoundException("City is not part of the trip.");
+                throw new TravelAppNotFoundException("Byen er ikke en del af rejsen.");
             }
 
             trip.Cities.Remove(city);
