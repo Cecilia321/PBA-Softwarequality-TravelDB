@@ -99,7 +99,7 @@ public partial class TravelDbContext : DbContext
 
             entity.HasOne(d => d.User).WithMany(p => p.Trips)
                 .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_Trip_User_UserId");
         });
 

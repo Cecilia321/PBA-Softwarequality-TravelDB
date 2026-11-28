@@ -24,6 +24,8 @@ ADD CONSTRAINT FK_UserAccount_User_TravelUserId
 FOREIGN KEY (TravelUser_Id) REFERENCES dbo.[User](Id)
 ON DELETE CASCADE;
 
+-- Sletter alle brugerens rejser, når brugeren slettes.
 ALTER TABLE dbo.Trip
 ADD CONSTRAINT FK_Trip_User_UserId
-FOREIGN KEY (User_Id) REFERENCES dbo.[User](Id);
+FOREIGN KEY (User_Id) REFERENCES dbo.[User](Id)
+ON DELETE CASCADE;
