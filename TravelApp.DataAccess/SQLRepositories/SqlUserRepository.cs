@@ -41,6 +41,28 @@ namespace TravelApp.DataAccess.SQLRepositories
                 .OrderBy(country => country.Name)
                 .ToListAsync();
         }
+
+        /// <inheritdoc />
+        public async Task<List<TravelHistoryDTO>> GetTravelHistoryAsync(int userId)
+        {
+            return await _context.Trips
+                .AsNoTracking()
+                .Where(trip => trip.UserId == userId && trip.IsCompleted)
+                .SelectMany(trip => trip.Cities, (trip, city) => new TravelHistoryDTO
+                {
+                    City = city.Name,
+                    Country = city.Country.Name,
+                    TripId = trip.Id,
+                    StartDate = trip.StartDate,
+                    EndDate = trip.EndDate,
+                    DurationDays = _context.VwTripOverviews
+                        .Where(overview => overview.TripId == trip.Id)
+                        .Select(overview => overview.DurationDays ?? 0)
+                        .FirstOrDefault()
+                })
+                .OrderByDescending(visit => visit.EndDate)
+                .ToListAsync();
+        }
         #endregion
 
         #region Read - By ID

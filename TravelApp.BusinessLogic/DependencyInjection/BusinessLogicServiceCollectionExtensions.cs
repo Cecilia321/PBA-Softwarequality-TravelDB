@@ -15,6 +15,7 @@ using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
+using TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
 using TravelApp.BusinessLogic.Handlers.Users.SetHomeCity;
 using TravelApp.BusinessLogic.Handlers.Users.UpdateUser;
@@ -74,6 +75,7 @@ public static class BusinessLogicServiceCollectionExtensions
     private static void RegisterUsers(IServiceCollection services)
     {
         services.AddScoped<DeleteUserHandler>();
+        services.AddScoped<GetTravelHistoryHandler>();
         services.AddScoped<GetUserProfileHandler>();
         services.AddScoped<UpdateUserHandler>();
         services.AddScoped<SetHomeCityHandler>();
