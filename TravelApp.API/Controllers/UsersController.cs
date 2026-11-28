@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
 using TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
@@ -60,6 +61,29 @@ namespace TravelApp.API.Controllers
         public async Task<ActionResult<List<GetVisitedCountriesResponse>>> GetVisitedCountries([FromRoute] int userId, [FromServices] GetVisitedCountriesHandler getVisitedCountriesHandler)
         {
             List<GetVisitedCountriesResponse> result = await getVisitedCountriesHandler.GetVisitedCountriesAsync(userId);
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region GET - Visited Cities
+
+        /// <summary>Lists unique visited cities from completed trips.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="getVisitedCitiesHandler">The handler that loads the visited cities.</param>
+        /// <returns>The visited cities.</returns>
+        /// <exception cref="TravelAppNotFoundException">Thrown when the user does not exist.</exception>
+        /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot view the cities.</exception>
+        // GET api/users/{userId}/visited-cities
+        [HttpGet("{userId:int}/visited-cities")]
+        [ProducesResponseType(typeof(List<GetVisitedCitiesResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<List<GetVisitedCitiesResponse>>> GetVisitedCities([FromRoute] int userId, [FromServices] GetVisitedCitiesHandler getVisitedCitiesHandler)
+        {
+            List<GetVisitedCitiesResponse> result = await getVisitedCitiesHandler.GetVisitedCitiesAsync(userId);
             return Ok(result);
         }
 
