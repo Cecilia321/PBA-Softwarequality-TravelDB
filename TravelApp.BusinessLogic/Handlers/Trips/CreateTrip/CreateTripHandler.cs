@@ -36,6 +36,8 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         {
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
+            TripRules.VerifyStartDate(request.StartDate);
+
             if (request.StartDate > request.EndDate)
             {
                 throw new TravelAppValidationException("Start date cannot be after end date.");

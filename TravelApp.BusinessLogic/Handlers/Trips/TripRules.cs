@@ -20,4 +20,26 @@ public static class TripRules
             throw new TravelAppValidationException($"En rejse kan højst have {MaximumDestinations} destinationer.");
         }
     }
+
+    /// <summary>Throws when the start date is missing or before today in UTC.</summary>
+    /// <param name="startDate">The trip start date.</param>
+    /// <exception cref="TravelAppValidationException">Thrown when the start date is missing or before today.</exception>
+    public static void VerifyStartDate(DateTime? startDate)
+    {
+        bool startDateNotProvided = startDate is null;
+
+        if (startDateNotProvided)
+        {
+            throw new TravelAppValidationException("Startdatoen skal udfyldes.");
+        }
+
+        DateOnly startDay = DateOnly.FromDateTime(startDate!.Value);
+        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+        bool startDateIsBeforeToday = startDay < today;
+
+        if (startDateIsBeforeToday)
+        {
+            throw new TravelAppValidationException("Startdatoen skal være dags dato eller senere.");
+        }
+    }
 }
