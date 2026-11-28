@@ -362,4 +362,5 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-# Local Postman workspace binding
+# VS Code workspace settings
+.vscode/
