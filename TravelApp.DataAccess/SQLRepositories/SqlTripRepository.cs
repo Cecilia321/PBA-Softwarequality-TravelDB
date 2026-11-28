@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
@@ -192,6 +192,7 @@ namespace TravelApp.DataAccess.SQLRepositories
             {
                 throw new TravelAppConflictException("City is already part of the trip.");
             }
+
             trip.Cities.Add(city);
             await _context.SaveChangesAsync();
         }
@@ -221,6 +222,20 @@ namespace TravelApp.DataAccess.SQLRepositories
                 .AsNoTracking()
                 .Where(trip => trip.Id == tripId)
                 .Select(trip => (int?)trip.UserId)
+                .FirstOrDefaultAsync();
+        }
+
+        /// <summary>Loads the owner and destination count for adding a city to a trip.</summary>
+        public async Task<AddTripPrepInfoDTO?> GetAddTripPrepInfoAsync(int tripId)
+        {
+            return await _context.Trips
+                .AsNoTracking()
+                .Where(trip => trip.Id == tripId)
+                .Select(trip => new AddTripPrepInfoDTO
+                {
+                    OwnerId = trip.UserId,
+                    CityCount = trip.Cities.Count
+                })
                 .FirstOrDefaultAsync();
         }
         #endregion
