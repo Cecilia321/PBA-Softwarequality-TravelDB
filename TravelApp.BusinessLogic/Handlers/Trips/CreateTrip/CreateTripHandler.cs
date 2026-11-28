@@ -1,10 +1,11 @@
 ﻿using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
-using TravelApp.BusinessLogic.Models;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.Trips;
-using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Models;
 namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
 {
     /// <summary>Creates a trip for the current user.</summary>
@@ -13,19 +14,19 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         private readonly IUserRepository _users;
         private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
-        private readonly TripCityHandler _tripCities;
+        private readonly GetExternalCityAndCountryHandler _cities;
 
         /// <summary>Initializes a new instance of the <see cref="CreateTripHandler"/> class.</summary>
         /// <param name="users">The users repository.</param>
         /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        /// <param name="tripCities">Adds destinations to the created trip.</param>
-        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, TripCityHandler tripCities)
+        /// <param name="cities">Resolves destinations from the external catalogue.</param>
+        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler cities)
         {
             _users = users;
             _trips = trips;
             _currentUser = currentUser;
-            _tripCities = tripCities;
+            _cities = cities;
         }
 
         /// <summary>Creates a trip from the request.</summary>
@@ -68,14 +69,15 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
                 Status = TripStatus.Planned
             };
 
-            int tripId = await _trips.CreateTripForUserAsync(trip, _currentUser.UserId);
+            List<ImportedCityDTO> destinations = new List<ImportedCityDTO>();
 
             foreach (int externalCityId in externalCityIds)
             {
-                await _tripCities.AddCityAsync(tripId, externalCityId);
+                ImportedCityDTO destination = await _cities.GetExternalCityAndCountryFromId(externalCityId);
+                destinations.Add(destination);
             }
 
-            trip.Id = tripId;
+            trip.Id = await _trips.CreateTripForUserAndAddCitiesInATranscationAsync(trip, _currentUser.UserId, destinations);
 
             return trip;
         }
