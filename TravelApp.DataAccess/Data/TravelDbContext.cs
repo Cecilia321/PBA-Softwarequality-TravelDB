@@ -89,7 +89,9 @@ public partial class TravelDbContext : DbContext
 
         modelBuilder.Entity<Trip>(entity =>
         {
-            entity.ToTable("Trip");
+            entity.ToTable("Trip", table => table.HasCheckConstraint(
+                "CK_Trip_DateRange",
+                "StartDate IS NULL OR EndDate IS NULL OR EndDate >= DATEADD(DAY, 1, StartDate)"));
 
             entity.Property(e => e.ExperienceNotes).HasMaxLength(1024);
             entity.Property(e => e.PlanNotes).HasMaxLength(1024);

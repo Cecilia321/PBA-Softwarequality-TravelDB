@@ -42,4 +42,32 @@ public static class TripRules
             throw new TravelAppValidationException("Startdatoen skal være dags dato eller senere.");
         }
     }
+
+    /// <summary>Throws when the end date is missing or less than one day after the start date.</summary>
+    /// <param name="startDate">The trip start date.</param>
+    /// <param name="endDate">The trip end date.</param>
+    /// <exception cref="TravelAppValidationException">Thrown when the end date is missing or not at least one day after the start date.</exception>
+    public static void VerifyEndDate(DateTime? startDate, DateTime? endDate)
+    {
+        bool endDateNotProvided = endDate is null;
+
+        if (endDateNotProvided)
+        {
+            throw new TravelAppValidationException("Slutdatoen skal udfyldes.");
+        }
+
+        bool startDateNotProvided = startDate is null;
+
+        if (startDateNotProvided)
+        {
+            throw new TravelAppValidationException("Startdatoen skal udfyldes.");
+        }
+
+        bool endDateIsNotAtLeastOneDayAfterStart = endDate < startDate.Value.AddDays(1);
+
+        if (endDateIsNotAtLeastOneDayAfterStart)
+        {
+            throw new TravelAppValidationException("Slutdatoen skal være mindst én dag efter startdatoen.");
+        }
+    }
 }
