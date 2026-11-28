@@ -1,5 +1,6 @@
 
 using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
@@ -29,7 +30,6 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
         /// <summary>Adds a selected external city to a trip.</summary>
         public async Task AddCityAsync(int tripId, int externalCityId)
         {
-            const int maximumDestinations = 100;
             AddTripPrepInfoDTO? trip = await _trips.GetAddTripPrepInfoAsync(tripId);
 
             if (trip is null)
@@ -39,12 +39,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
 
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, trip.OwnerId, "You cannot modify another user's trip.");
 
-            bool tripHasMaximumDestinations = trip.CityCount >= maximumDestinations;
-
-            if (tripHasMaximumDestinations)
-            {
-                throw new TravelAppValidationException("En rejse kan højst have 100 destinationer.");
-            }
+            TripRules.VerifyCount(trip.CityCount + 1);
 
             ImportedCityDTO destination = await _getCityAndCountryHandler.GetExternalCityAndCountryFromId(externalCityId);
 

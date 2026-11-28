@@ -23,7 +23,7 @@ namespace TravelApp.DataAccess.SQLRepositories
 
         #region Create
         /// <summary>Creates a new trip for a user.</summary>
-        public async Task CreateTripForUserAsync(CreateTripDTO trip, int userId)
+        public async Task<int> CreateTripForUserAsync(CreateTripDTO trip, int userId)
         {
             Trip entity = new Trip
             {
@@ -31,10 +31,12 @@ namespace TravelApp.DataAccess.SQLRepositories
                 StartDate = trip.StartDate,
                 EndDate = trip.EndDate,
                 PlanNotes = trip.PlanNotes,
+                ExperienceNotes = trip.ExperienceNotes,
                 IsCompleted = trip.IsCompleted
             };
             await _context.Trips.AddAsync(entity);
             await _context.SaveChangesAsync();
+            return entity.Id;
         }
         #endregion
 

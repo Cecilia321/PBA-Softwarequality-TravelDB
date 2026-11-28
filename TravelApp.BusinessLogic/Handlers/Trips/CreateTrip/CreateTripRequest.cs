@@ -13,5 +13,12 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         /// <summary>Gets or sets the planning notes.</summary>
         [StringLength(1024)]
         public string? PlanNotes { get; set; }
+
+        /// <summary>Gets or sets the experience notes.</summary>
+        [StringLength(1024)]
+        public string? ExperienceNotes { get; set; }
+
+        /// <summary>Gets or sets the external city identifiers to add as destinations.</summary>
+        public List<int> ExternalCityIds { get; set; } = new List<int>();
     }
 }
