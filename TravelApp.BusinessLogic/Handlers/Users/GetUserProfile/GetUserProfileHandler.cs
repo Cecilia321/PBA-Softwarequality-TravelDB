@@ -50,7 +50,8 @@ namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
                 HomeCountry = existingProfile.HomeCountry,
                 MemberSince = existingProfile.MemberSince,
                 CompletedTrips = existingProfile.CompletedTrips,
-                PlannedTrips = existingProfile.PlannedTrips
+                PlannedTrips = existingProfile.PlannedTrips,
+                VisitedCountryCount = existingProfile.VisitedCountryCount
             };
         }
     }

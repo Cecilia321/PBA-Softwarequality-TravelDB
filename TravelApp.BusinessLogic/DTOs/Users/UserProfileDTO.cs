@@ -10,5 +10,6 @@
         public DateTime MemberSince { get; set; }
         public int CompletedTrips { get; set; }
         public int PlannedTrips { get; set; }
+        public int VisitedCountryCount { get; set; }
     }
 }

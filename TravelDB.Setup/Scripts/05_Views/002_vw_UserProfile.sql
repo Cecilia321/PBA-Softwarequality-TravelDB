@@ -51,7 +51,18 @@ SELECT
         FROM dbo.Trip t
         WHERE t.User_Id = u.Id
           AND t.IsCompleted = 0
-    ) AS PlannedTrips
+    ) AS PlannedTrips,
+
+    (
+        SELECT COUNT(DISTINCT city.Country_Id)
+        FROM dbo.Trip t
+        INNER JOIN dbo.TripStop stop
+            ON stop.Trip_Id = t.Id
+        INNER JOIN dbo.City city
+            ON city.Id = stop.City_Id
+        WHERE t.User_Id = u.Id
+          AND t.IsCompleted = 1
+    ) AS VisitedCountryCount
 
 FROM dbo.[User] u
 

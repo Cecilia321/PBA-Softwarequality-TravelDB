@@ -20,4 +20,6 @@ public partial class VwUserProfile
     public int CompletedTrips { get; set; }
 
     public int PlannedTrips { get; set; }
+
+    public int VisitedCountryCount { get; set; }
 }
