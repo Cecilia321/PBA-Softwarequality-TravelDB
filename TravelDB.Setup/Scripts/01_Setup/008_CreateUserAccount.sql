@@ -3,5 +3,6 @@
         TravelUser_Id INT,
         UserName NVARCHAR(128),
         NormalizedUserName NVARCHAR(128),
-        PasswordHash NVARCHAR(512)
+        PasswordHash NVARCHAR(512),
+        IsAdmin BIT
     );

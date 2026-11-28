@@ -314,13 +314,15 @@ BEGIN TRY
             TravelUser_Id,
             UserName,
             NormalizedUserName,
-            PasswordHash
+            PasswordHash,
+            IsAdmin
         )
     SELECT
         u.UserId,
         N'anna.test',
         N'ANNA.TEST',
-        N'AQAAAAIAAYagAAAAENekIzggAUbAKqLrEqKV4nF6PH7tRT0VZFZ2vJHh3UW2CbotG2reTzmCP6EuqmX1+w=='
+        N'AQAAAAIAAYagAAAAENekIzggAUbAKqLrEqKV4nF6PH7tRT0VZFZ2vJHh3UW2CbotG2reTzmCP6EuqmX1+w==',
+        0
     FROM @Users u
     WHERE u.Nr = 1
       AND NOT EXISTS (
@@ -335,13 +337,15 @@ BEGIN TRY
             TravelUser_Id,
             UserName,
             NormalizedUserName,
-            PasswordHash
+            PasswordHash,
+            IsAdmin
         )
     SELECT
         u.UserId,
         N'oliver.test',
         N'OLIVER.TEST',
-        N'AQAAAAIAAYagAAAAEKEGH5emS9mq/92psze05c3F2p2kCjCI4ej18SYpEDWKWia54fYIukmekaUSoFEQ1Q=='
+        N'AQAAAAIAAYagAAAAEKEGH5emS9mq/92psze05c3F2p2kCjCI4ej18SYpEDWKWia54fYIukmekaUSoFEQ1Q==',
+        1
     FROM @Users u
     WHERE u.Nr = 2
       AND NOT EXISTS (
