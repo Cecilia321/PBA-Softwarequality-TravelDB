@@ -9,7 +9,7 @@ namespace TravelApp.BusinessLogic.Interfaces
     {
         #region Create
         /// <summary>Adds trip for user.</summary>
-        Task CreateTripForUserAsync(CreateTripDTO trip, int userId);
+        Task<int> CreateTripForUserAsync(CreateTripDTO trip, int userId);
         #endregion
 
         #region Read all for user
