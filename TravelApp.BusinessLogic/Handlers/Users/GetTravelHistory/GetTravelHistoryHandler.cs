@@ -1,0 +1,51 @@
+using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.Users;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Interfaces;
+
+namespace TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
+
+/// <summary>Returns destination visits from a user's completed trips.</summary>
+public class GetTravelHistoryHandler
+{
+    private readonly IUserRepository _users;
+    private readonly ICurrentUser _currentUser;
+
+    /// <summary>Initializes a new instance of the <see cref="GetTravelHistoryHandler"/> class.</summary>
+    /// <param name="users">The users repository.</param>
+    /// <param name="currentUser">The current logged-in user.</param>
+    public GetTravelHistoryHandler(IUserRepository users, ICurrentUser currentUser)
+    {
+        _users = users;
+        _currentUser = currentUser;
+    }
+
+    /// <summary>Returns the user's travel history, one row per destination visit.</summary>
+    /// <param name="userId">The user identifier.</param>
+    /// <returns>The visits, newest end date first.</returns>
+    /// <exception cref="TravelAppNotFoundException">Thrown when the user does not exist.</exception>
+    /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot view the history.</exception>
+    public async Task<List<GetTravelHistoryResponse>> GetTravelHistoryAsync(int userId)
+    {
+        bool userExists = await _users.UserExistsAsync(userId);
+
+        if (userExists is false)
+        {
+            throw new TravelAppNotFoundException($"User with ID {userId} was not found.");
+        }
+
+        AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId);
+
+        List<TravelHistoryDTO> visits = await _users.GetTravelHistoryAsync(userId);
+
+        return visits.Select(visit => new GetTravelHistoryResponse
+        {
+            City = visit.City,
+            Country = visit.Country,
+            TripId = visit.TripId,
+            StartDate = visit.StartDate,
+            EndDate = visit.EndDate,
+            DurationDays = visit.DurationDays
+        }).ToList();
+    }
+}

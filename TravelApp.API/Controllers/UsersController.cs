@@ -4,6 +4,7 @@ using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
+using TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
 using TravelApp.BusinessLogic.Handlers.Users.SetHomeCity;
 using TravelApp.BusinessLogic.Handlers.Users.UpdateUser;
@@ -59,6 +60,29 @@ namespace TravelApp.API.Controllers
         public async Task<ActionResult<List<GetVisitedCountriesResponse>>> GetVisitedCountries([FromRoute] int userId, [FromServices] GetVisitedCountriesHandler getVisitedCountriesHandler)
         {
             List<GetVisitedCountriesResponse> result = await getVisitedCountriesHandler.GetVisitedCountriesAsync(userId);
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region GET - Travel History
+
+        /// <summary>Lists destination visits from the user's completed trips.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="getTravelHistoryHandler">The handler that loads the travel history.</param>
+        /// <returns>The visits, newest end date first.</returns>
+        /// <exception cref="TravelAppNotFoundException">Thrown when the user does not exist.</exception>
+        /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot view the history.</exception>
+        // GET api/users/{userId}/travel-history
+        [HttpGet("{userId:int}/travel-history")]
+        [ProducesResponseType(typeof(List<GetTravelHistoryResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<List<GetTravelHistoryResponse>>> GetTravelHistory([FromRoute] int userId, [FromServices] GetTravelHistoryHandler getTravelHistoryHandler)
+        {
+            List<GetTravelHistoryResponse> result = await getTravelHistoryHandler.GetTravelHistoryAsync(userId);
             return Ok(result);
         }
 
