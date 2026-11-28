@@ -75,6 +75,8 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
                 await _tripCities.AddCityAsync(tripId, externalCityId);
             }
 
+            trip.Id = tripId;
+
             return trip;
         }
     }

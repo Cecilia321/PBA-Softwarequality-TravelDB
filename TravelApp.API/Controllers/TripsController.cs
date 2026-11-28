@@ -20,9 +20,7 @@ namespace TravelApp.API.Controllers
         /// <summary>Retrieves the current user's trips.</summary>
         [HttpGet("mine")]
         [ProducesResponseType(typeof(PagedResultDTO<GetTripsResponse>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<PagedResultDTO<GetTripsResponse>>> GetMyTrips(
-            [FromServices] GetTripsHandler handler,
-            [FromQuery] int? countryId = null, [FromQuery] int? continentId = null, [FromQuery] int pageNumber = 1)
+        public async Task<ActionResult<PagedResultDTO<GetTripsResponse>>> GetMyTrips([FromServices] GetTripsHandler handler, [FromQuery] int? countryId = null, [FromQuery] int? continentId = null, [FromQuery] int pageNumber = 1)
         {
             PagedResultDTO<GetTripsResponse> result = await handler.GetTripsAsync(countryId, continentId, pageNumber);
             return Ok(result);
@@ -57,35 +55,6 @@ namespace TravelApp.API.Controllers
 
             return Created($"api/trips/{trip.Id}", trip);
         }
-
-        /// <summary>Adds an external city to a trip.</summary>
-        // POST api/trips/{tripId}/cities
-        [HttpPost("{tripId:int}/cities")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromBody] AddTripCityRequest request, [FromServices] TripCityHandler handler)
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> CreateTrip([FromBody] CreateTripRequest request, [FromServices] CreateTripHandler handler)
-        {
-            await handler.CreateTripAsync(request);
-            return NoContent();
-        }
-        //[HttpPost]
-        //[ProducesResponseType(StatusCodes.Status204NoContent)]
-        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-        //[ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        //public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromBody] AddTripCityRequest request, [FromServices] TripCityHandler handler)
-        //{
-        //    await handler.AddCityAsync(tripId, request.ExternalCityId);
-        //    return NoContent();
-        //}
 
         /// <summary>Updates a trip's dates, status and notes.</summary>
         // PUT api/trips/{tripId}
