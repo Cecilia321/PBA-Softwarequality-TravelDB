@@ -17,11 +17,13 @@ import {
   TripsService,
   ExternalLocationsService,
   GetTripResponse,
-  ExternalCityDTO
+  ExternalCityDTO,
+  TripStatus
 } from '../../api';
 
 import { apiError } from '../../shared/api-error';
 import { tripDuration } from '../../shared/trip-duration';
+import { tripStatusClass, tripStatusLabel } from '../../shared/trip-status-display-helper';
 
 @Component({
   selector: 'app-trip-details',
@@ -43,7 +45,7 @@ export class TripDetailsComponent implements OnInit {
   endDate = '';
   planNotes = '';
   experienceNotes = '';
-  isCompleted = false;
+  status: TripStatus = TripStatus.Planned;
 
   cityName = '';
   countryCode = '';
@@ -54,6 +56,8 @@ export class TripDetailsComponent implements OnInit {
   message = signal('');
 
   duration = tripDuration;
+  statusLabel = tripStatusLabel;
+  statusClass = tripStatusClass;
 
   ngOnInit() {
     this.loadTrip();
@@ -71,7 +75,7 @@ export class TripDetailsComponent implements OnInit {
 
         this.planNotes = result.planNotes ?? '';
         this.experienceNotes = result.experienceNotes ?? '';
-        this.isCompleted = result.isCompleted ?? false;
+        this.status = result.status ?? TripStatus.Planned;
       },
       error: err => this.error.set(apiError(err))
     });
@@ -97,7 +101,7 @@ export class TripDetailsComponent implements OnInit {
         endDate: this.endDate,
         planNotes: this.planNotes.trim() || undefined,
         experienceNotes: this.experienceNotes.trim() || undefined,
-        isCompleted: this.isCompleted
+        status: this.status
       }
 
     }).subscribe({

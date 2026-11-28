@@ -24,13 +24,9 @@
 
     <h1>Rejsedetaljer</h1>
 
-    @if (currentTrip.isCompleted) {
-      <span class="badge text-bg-success">
-        Afsluttet
-      </span>
-    } @else {
-      <span class="badge text-bg-info">
-        Planlagt
+    @if (currentTrip) {
+      <span [class]="statusClass(currentTrip.status)">
+        {{ statusLabel(currentTrip.status) }}
       </span>
     }
 
@@ -221,18 +217,20 @@
         </textarea>
       </div>
 
-      <div class="form-check mb-4">
-
-        <input id="completed"
-               type="checkbox"
-               class="form-check-input"
-               name="isCompleted"
-               [(ngModel)]="isCompleted">
-
-        <label for="completed" class="form-check-label">
-          Markér rejsen som afsluttet
+      <div class="mb-4">
+        <label for="tripStatus" class="form-label">
+          Status
         </label>
 
+        <select id="tripStatus"
+                class="form-select"
+                name="status"
+                [(ngModel)]="status"
+                required>
+          <option value="Planned">Planlagt</option>
+          <option value="Started">Startet</option>
+          <option value="Completed">Afsluttet</option>
+        </select>
       </div>
 
       <button class="btn btn-primary"

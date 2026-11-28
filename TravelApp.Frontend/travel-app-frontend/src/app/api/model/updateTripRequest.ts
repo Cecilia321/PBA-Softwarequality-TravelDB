@@ -13,7 +13,17 @@ export interface UpdateTripRequest {
     startDate?: string | null;
     endDate?: string | null;
     isCompleted?: boolean | null;
+    status?: UpdateTripRequest.StatusEnum | null;
     planNotes?: string | null;
     experienceNotes?: string | null;
 }
+export namespace UpdateTripRequest {
+    export const StatusEnum = {
+        Planned: 'Planned',
+        Started: 'Started',
+        Completed: 'Completed',
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+}
+
 
