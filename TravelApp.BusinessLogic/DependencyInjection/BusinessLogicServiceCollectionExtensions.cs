@@ -8,6 +8,7 @@ using TravelApp.BusinessLogic.Handlers.Locations.GetCity;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCityStats;
 using TravelApp.BusinessLogic.Handlers.Locations.GetContinents;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCountries;
+using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
@@ -54,6 +55,7 @@ public static class BusinessLogicServiceCollectionExtensions
         services.AddScoped<GetCityStatsHandler>();
         services.AddScoped<GetContinentsHandler>();
         services.AddScoped<GetCountriesHandler>();
+        services.AddScoped<GetVisitedCitiesHandler>();
         services.AddScoped<GetVisitedCountriesHandler>();
         // External API integration
         services.AddScoped<GetExternalCityAndCountryHandler>();

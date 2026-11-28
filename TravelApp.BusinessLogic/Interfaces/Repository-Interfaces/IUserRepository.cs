@@ -15,6 +15,11 @@ namespace TravelApp.BusinessLogic.Interfaces
         /// <returns>The visited countries.</returns>
         Task<List<VisitedCountryDTO>> GetVisitedCountriesAsync(int userId);
 
+        /// <summary>Retrieves unique cities visited by a user on completed trips.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>The visited cities.</returns>
+        Task<List<VisitedCityDTO>> GetVisitedCitiesAsync(int userId);
+
         /// <summary>Retrieves destination visits from a user's completed trips.</summary>
         /// <param name="userId">The user identifier.</param>
         /// <returns>One row per visit, newest end date first.</returns>

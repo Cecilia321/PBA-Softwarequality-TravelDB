@@ -43,6 +43,25 @@ namespace TravelApp.DataAccess.SQLRepositories
         }
 
         /// <inheritdoc />
+        public async Task<List<VisitedCityDTO>> GetVisitedCitiesAsync(int userId)
+        {
+            return await _context.Trips
+                .AsNoTracking()
+                .Where(trip => trip.UserId == userId && trip.IsCompleted)
+                .SelectMany(trip => trip.Cities)
+                .Select(city => new VisitedCityDTO
+                {
+                    Id = city.Id,
+                    Name = city.Name,
+                    Country = city.Country.Name
+                })
+                .Distinct()
+                .OrderBy(city => city.Name)
+                .ThenBy(city => city.Country)
+                .ToListAsync();
+        }
+
+        /// <inheritdoc />
         public async Task<List<TravelHistoryDTO>> GetTravelHistoryAsync(int userId)
         {
             return await _context.Trips
