@@ -32,10 +32,7 @@ public class RegisterHandler
             throw new TravelAppValidationException("Angiv en fødselsdato, der ikke ligger i fremtiden.");
         }
 
-        if (!PasswordValidator.IsValid(request.Password))
-        {
-            throw new TravelAppValidationException($"Adgangskoden skal være på {PasswordValidator.MinLength}–{PasswordValidator.MaxLength} tegn.");
-        }
+        PasswordValidator.Validate(request.Password);
 
         string userName = request.UserName?.Trim() ?? string.Empty;
 
