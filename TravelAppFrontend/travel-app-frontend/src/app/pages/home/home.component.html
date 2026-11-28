@@ -1,0 +1,77 @@
+<section class="hero">
+  <div class="row align-items-center g-4">
+
+    <div class="col-md-6">
+
+      <p class="text-uppercase text-secondary">
+        Din personlige rejsedagbog
+      </p>
+
+      <h1 class="display-4 fw-bold">
+        Verden venter på dig.
+      </h1>
+
+      <p class="lead">
+        Saml dine rejseminder, udforsk nye destinationer
+        og planlæg dit næste eventyr.
+      </p>
+
+      @if (auth.currentUser()) {
+        <a class="btn btn-primary btn-lg"
+           routerLink="/trips">
+          Se mine rejser
+        </a>
+      } @else {
+        <a class="btn btn-primary btn-lg"
+           routerLink="/register">
+          Kom i gang
+        </a>
+      }
+
+    </div>
+
+    <div class="col-md-6 text-center">
+      <img src="/images/earth.jpg"
+           alt="Jordkloden"
+           class="hero-image img-fluid">
+    </div>
+
+  </div>
+</section>
+
+<section class="row g-4 mt-3">
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100 text-center">
+      <h1>🌍</h1>
+      <h4>Dine destinationer</h4>
+      <p>
+        Få et overblik over de lande og byer,
+        du har besøgt.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100 text-center">
+      <h1>✈️</h1>
+      <h4>Planlæg rejser</h4>
+      <p>
+        Opret kommende rejser og tilføj
+        spændende destinationer.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100 text-center">
+      <h1>📖</h1>
+      <h4>Rejseminder</h4>
+      <p>
+        Gem oplevelser og genbesøg minder
+        fra tidligere rejser.
+      </p>
+    </div>
+  </div>
+
+</section>

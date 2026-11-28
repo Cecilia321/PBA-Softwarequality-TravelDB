@@ -1,0 +1,109 @@
+<h1 class="page-heading">Min profil</h1>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+}
+
+@if (profile(); as user) {
+
+  <div class="card p-4 mb-4">
+
+    <div class="row align-items-center">
+
+      <div class="col-md">
+        <h2>{{ user.fullName }}</h2>
+
+        <p class="text-secondary">
+          {{ auth.currentUser()?.userName }}
+        </p>
+
+        <p>Alder: {{ user.age }} år</p>
+
+        <p>
+          Hjemby: {{ user.homeCity }},
+          {{ user.homeCountry }}
+        </p>
+
+        <p>
+          Medlem siden:
+          {{ user.memberSince | date:'dd/MM/yyyy' }}
+        </p>
+      </div>
+
+      <div class="col-md-auto">
+        <a class="btn btn-outline-primary"
+           routerLink="/profile/edit">
+          Rediger profil
+        </a>
+      </div>
+
+    </div>
+
+    <div class="row g-3 mt-2">
+
+      <div class="col-md-4">
+        <div class="stat-card">
+          <h2>{{ countries().length }}</h2>
+          Besøgte lande
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="stat-card">
+          <h2>{{ user.completedTrips }}</h2>
+          Afsluttede rejser
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="stat-card">
+          <h2>{{ user.plannedTrips }}</h2>
+          Planlagte rejser
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card p-4 mb-4">
+
+    <h3>Mine besøgte lande</h3>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+
+      @for (country of countries(); track country.id) {
+        <span class="badge text-bg-light border p-2">
+          {{ country.name }}
+        </span>
+      } @empty {
+        <p>Du har endnu ikke registreret besøgte lande.</p>
+      }
+
+    </div>
+
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+
+    <a class="btn btn-primary"
+       routerLink="/trips/create">
+      + Opret rejse
+    </a>
+
+    <a class="btn btn-outline-primary"
+       routerLink="/trips">
+      Mine rejser
+    </a>
+
+    <a class="btn btn-outline-primary"
+       routerLink="/history">
+      Rejsehistorik
+    </a>
+
+  </div>
+
+} @else if (!error()) {
+  <p>Indlæser profil...</p>
+}

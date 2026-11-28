@@ -1,0 +1,59 @@
+<a class="btn btn-outline-primary mb-4"
+   routerLink="/destinations">
+  ← Tilbage til destinationer
+</a>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+}
+
+@if (city(); as destination) {
+
+  <div class="card p-4">
+
+    <h1>{{ destination.name }}</h1>
+
+    @if (stats(); as statistics) {
+
+      <p class="lead text-secondary">
+        {{ statistics.country }},
+        {{ statistics.continent }}
+      </p>
+
+      <div class="row g-3 my-3">
+
+        <div class="col-md-6">
+          <div class="stat-card">
+
+            <h2>{{ statistics.tripCount }}</h2>
+            Registrerede rejser
+
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="stat-card">
+
+            <h2>{{ statistics.completedTripCount }}</h2>
+            Afsluttede rejser
+
+          </div>
+        </div>
+
+      </div>
+
+      <p class="text-secondary">
+        Statistik baseret på rejser registreret i TravelApp.
+      </p>
+
+    }
+
+  </div>
+
+} @else if (!error()) {
+
+  <p>Indlæser destination...</p>
+
+}

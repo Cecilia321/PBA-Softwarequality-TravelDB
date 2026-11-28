@@ -46,14 +46,23 @@ namespace TravelApp.API.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromBody] AddTripCityRequest request, [FromServices] TripCityHandler handler)
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> CreateTrip([FromBody] CreateTripRequest request, [FromServices] CreateTripHandler handler)
         {
-            await handler.AddCityAsync(tripId, request.ExternalCityId);
+            await handler.CreateTripAsync(request);
             return NoContent();
         }
+        //[HttpPost]
+        //[ProducesResponseType(StatusCodes.Status204NoContent)]
+        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        //[ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
+        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        //[ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        //public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromBody] AddTripCityRequest request, [FromServices] TripCityHandler handler)
+        //{
+        //    await handler.AddCityAsync(tripId, request.ExternalCityId);
+        //    return NoContent();
+        //}
 
         /// <summary>Updates a trip's dates, status and notes.</summary>
         // PUT api/trips/{tripId}
@@ -88,7 +97,7 @@ namespace TravelApp.API.Controllers
 
         /// <summary>Adds an existing city to a trip.</summary>
         // POST api/trips/{tripId}/cities/{cityId}
-        [HttpPost("{tripId:int}/cities/{cityId:int}")]
+        [HttpPost("{tripId:int}/cities/{externalCityId:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
@@ -96,9 +105,9 @@ namespace TravelApp.API.Controllers
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromRoute] int cityId, [FromServices] TripCityHandler handler)
+        public async Task<IActionResult> AddCity([FromRoute] int tripId, [FromRoute] int externalCityId, [FromServices] TripCityHandler handler)
         {
-            await handler.AddCityAsync(tripId, cityId);
+            await handler.AddCityAsync(tripId, externalCityId);
             return NoContent();
         }
 
