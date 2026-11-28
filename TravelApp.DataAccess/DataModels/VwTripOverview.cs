@@ -18,8 +18,4 @@ public partial class VwTripOverview
     public string? Cities { get; set; }
 
     public int CityCount { get; set; }
-
-    public int ReviewCount { get; set; }
-
-    public decimal? AvgStars { get; set; }
 }

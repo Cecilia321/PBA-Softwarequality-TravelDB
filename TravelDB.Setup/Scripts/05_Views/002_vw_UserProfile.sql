@@ -1,5 +1,7 @@
-﻿-- Viser brugerprofiler med bopæl, alder, rejser og aktivitet.
+﻿
+-- Viser brugerprofiler med bopæl, alder og rejser.
 -- Test: SELECT * FROM dbo.vw_UserProfile;
+
 CREATE OR ALTER VIEW dbo.vw_UserProfile
 AS
 SELECT
@@ -38,19 +40,18 @@ SELECT
     u.CreatedAt AS MemberSince,
 
     (
-        SELECT COUNT(DISTINCT r.Trip_Id)
-        FROM dbo.Review r
-        INNER JOIN dbo.Trip t
-            ON t.Id = r.Trip_Id
-        WHERE r.User_Id = u.Id
+        SELECT COUNT(*)
+        FROM dbo.Trip t
+        WHERE t.User_Id = u.Id
           AND t.IsCompleted = 1
-    ) AS ReviewedTrips,
+    ) AS CompletedTrips,
 
     (
         SELECT COUNT(*)
-        FROM dbo.Review r
-        WHERE r.User_Id = u.Id
-    ) AS ReviewCount
+        FROM dbo.Trip t
+        WHERE t.User_Id = u.Id
+          AND t.IsCompleted = 0
+    ) AS PlannedTrips
 
 FROM dbo.[User] u
 

@@ -1,4 +1,5 @@
-﻿-- Viser statistik for hver by med rejser, aktiviteter og anmeldelser.
+﻿
+-- Viser statistik for hver by med rejser.
 -- Test: SELECT * FROM dbo.vw_DestinationStats;
 
 CREATE OR ALTER VIEW dbo.vw_DestinationStats
@@ -20,25 +21,7 @@ SELECT
     ISNULL(
         ts.CompletedTripCount,
         0
-    ) AS CompletedTripCount,
-
-    (
-        SELECT
-            CAST(
-                AVG(
-                    CAST(r.Stars AS DECIMAL(4, 2))
-                )
-                AS DECIMAL(3, 1)
-            )
-        FROM dbo.Review r
-
-        WHERE r.Trip_Id IN
-        (
-            SELECT stop.Trip_Id
-            FROM dbo.TripStop stop
-            WHERE stop.City_Id = c.Id
-        )
-    ) AS AvgStars
+    ) AS CompletedTripCount
 
 FROM dbo.City c
 

@@ -16,6 +16,4 @@ public partial class VwDestinationStat
     public int TripCount { get; set; }
 
     public int CompletedTripCount { get; set; }
-
-    public decimal? AvgStars { get; set; }
 }

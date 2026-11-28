@@ -15,8 +15,9 @@ namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
         public string HomeCountry { get; set; } = string.Empty;
         /// <summary>Gets or sets the member since.</summary>
         public DateTime MemberSince { get; set; }
+        /// <summary>Gets or sets the completed trips.</summary>
+        public int CompletedTrips { get; set; }
         /// <summary>Gets or sets the planned trips.</summary>
         public int PlannedTrips { get; set; }
-        public int? ReviewedTrips { get; set; }
     }
 }

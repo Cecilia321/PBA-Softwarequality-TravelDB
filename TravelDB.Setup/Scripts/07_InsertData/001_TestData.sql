@@ -303,36 +303,6 @@ BEGIN TRY
     WHERE t.Nr % 5 = 0;
 
     --------------------------------------------------
-    -- 8. ANMELDELSER (50)
-    --------------------------------------------------
-
-    -- Kun gennemførte rejser anmeldes
-    -- Hver anmeldelse knyttes til en oprettet bruger
-
-    INSERT INTO dbo.Review
-        (Trip_Id, User_Id, Content, Stars)
-    SELECT
-        t.TripId,
-        u.UserId,
-        CASE t.Nr % 5
-            WHEN 0 THEN
-                N'Excellent trip! Amazing food and sightseeing.'
-            WHEN 1 THEN
-                N'Great experience, but transportation was expensive.'
-            WHEN 2 THEN
-                N'Beautiful destination. Would definitely return.'
-            WHEN 3 THEN
-                N'Good trip with interesting attractions.'
-            ELSE
-                N'Fantastic holiday with unforgettable memories.'
-        END,
-        CAST(2 + (t.Nr % 5) AS TINYINT)
-    FROM @Trips t
-    JOIN @Users u
-        ON u.Nr = t.Nr
-    WHERE t.Nr <= 50;
-
-    --------------------------------------------------
     -- 9. BRUGERKONTI (2)
     --------------------------------------------------
 
@@ -387,12 +357,11 @@ BEGIN TRY
     PRINT 'Testdata indsat!';
 
     SELECT
-        (SELECT COUNT(*) FROM @Users) AS AddedUsers,
-        (SELECT COUNT(*) FROM @Trips) AS AddedTrips,
-        (SELECT COUNT(*) FROM @Trips WHERE Nr <= 60) AS CompletedTrips,
-        (SELECT COUNT(*) FROM @Trips WHERE Nr > 60) AS PlannedTrips,
-        120 AS AddedTripStops,
-        50 AS AddedReviews;
+    (SELECT COUNT(*) FROM @Users) AS AddedUsers,
+    (SELECT COUNT(*) FROM @Trips) AS AddedTrips,
+    (SELECT COUNT(*) FROM @Trips WHERE Nr <= 60) AS CompletedTrips,
+    (SELECT COUNT(*) FROM @Trips WHERE Nr > 60) AS PlannedTrips,
+    120 AS AddedTripStops;
 
 END TRY
 BEGIN CATCH

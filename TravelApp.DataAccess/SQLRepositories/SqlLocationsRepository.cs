@@ -126,8 +126,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                     Country = stats.Country,
                     Continent = stats.Continent,
                     TripCount = stats.TripCount,
-                    CompletedTripCount = stats.CompletedTripCount,
-                    AvgStars = stats.AvgStars
+                    CompletedTripCount = stats.CompletedTripCount
                 })
                 .FirstOrDefaultAsync();
 

@@ -1,6 +1,4 @@
-﻿-- 3. FUNCTION: GetAmountOfTripsByUser
-
-CREATE OR ALTER FUNCTION dbo.GetAmountOfTripsByUser
+﻿CREATE OR ALTER FUNCTION dbo.GetAmountOfTripsByUser
 (
     @UserId INT
 )
@@ -9,13 +7,10 @@ AS
 BEGIN
     DECLARE @TripCount INT;
 
-    SELECT @TripCount =
-        COUNT(DISTINCT r.Trip_Id)
-    FROM dbo.Review r
-    INNER JOIN dbo.Trip t
-        ON t.Id = r.Trip_Id
-    WHERE r.User_Id = @UserId
-      AND t.IsCompleted = 1;
+    SELECT @TripCount = COUNT(*)
+    FROM dbo.Trip
+    WHERE User_Id = @UserId
+      AND IsCompleted = 1;
 
     RETURN @TripCount;
 END;
