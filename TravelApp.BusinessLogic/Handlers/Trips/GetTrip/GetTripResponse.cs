@@ -13,6 +13,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
         /// <summary>Gets or sets the end date.</summary>
         public DateTime? EndDate { get; set; }
 
+        /// <summary>Gets or sets the trip duration in days, including the start day and the end day.</summary>
+        public int DurationDays { get; set; }
+
         /// <summary>Gets or sets a value indicating whether the trip is completed.</summary>
         public bool IsCompleted { get; set; }
 

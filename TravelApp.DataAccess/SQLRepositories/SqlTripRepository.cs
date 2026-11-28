@@ -67,6 +67,10 @@ namespace TravelApp.DataAccess.SQLRepositories
                     Id = trip.Id,
                     StartDate = trip.StartDate,
                     EndDate = trip.EndDate,
+                    DurationDays = _context.VwTripOverviews
+                        .Where(overview => overview.TripId == trip.Id)
+                        .Select(overview => overview.DurationDays ?? 0)
+                        .FirstOrDefault(),
                     IsCompleted = trip.IsCompleted,
                     PlanNotes = trip.PlanNotes,
                     ExperienceNotes = trip.ExperienceNotes,
@@ -115,11 +119,18 @@ namespace TravelApp.DataAccess.SQLRepositories
                 Continent = city.Country.Continent.Name
             }).ToList();
 
+            int durationDays = await _context.VwTripOverviews
+                .AsNoTracking()
+                .Where(overview => overview.TripId == tripId)
+                .Select(overview => overview.DurationDays ?? 0)
+                .FirstOrDefaultAsync();
+
             TripDetailsDTO result = new TripDetailsDTO
             {
                 Id = trip.Id,
                 StartDate = trip.StartDate,
                 EndDate = trip.EndDate,
+                DurationDays = durationDays,
                 IsCompleted = trip.IsCompleted,
                 PlanNotes = trip.PlanNotes,
                 ExperienceNotes = trip.ExperienceNotes,
