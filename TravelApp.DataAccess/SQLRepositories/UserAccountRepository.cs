@@ -15,7 +15,7 @@ public class SqlUserAccountRepository(TravelDbContext db) : IUserAccountReposito
     public Task<LoginAccount?> FindAsync(string normalizedUserName)
     {
         return db.UserAccounts.AsNoTracking().Where(account => account.NormalizedUserName == normalizedUserName)
-            .Select(account => new LoginAccount(account.TravelUserId, account.UserName,account.PasswordHash)).SingleOrDefaultAsync();
+            .Select(account => new LoginAccount(account.TravelUserId, account.UserName, account.PasswordHash, account.IsAdmin)).SingleOrDefaultAsync();
     }
 
     /// <inheritdoc />
@@ -37,7 +37,8 @@ public class SqlUserAccountRepository(TravelDbContext db) : IUserAccountReposito
             TravelUser = profile,
             UserName = account.UserName,
             NormalizedUserName = account.NormalizedUserName,
-            PasswordHash = account.PasswordHash
+            PasswordHash = account.PasswordHash,
+            IsAdmin = false
         };
 
         db.UserAccounts.Add(userAccount);

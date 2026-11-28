@@ -60,11 +60,19 @@ public class AuthController : ControllerBase
             });
         }
 
-        var identity = new ClaimsIdentity(
+        List<Claim> claims =
         [
             new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString(CultureInfo.InvariantCulture)),
             new Claim(ClaimTypes.Name, user.UserName)
-        ], CookieAuthenticationDefaults.AuthenticationScheme);
+        ];
+
+        bool userIsAdmin = user.IsAdmin;
+        if (userIsAdmin)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+        }
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
@@ -79,10 +87,13 @@ public class AuthController : ControllerBase
     {
         int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
 
+        bool userIsAdmin = User.IsInRole("Admin");
+
         return Ok(new CurrentUserResponse
         {
             UserId = userId,
-            UserName = User.Identity!.Name!
+            UserName = User.Identity!.Name!,
+            IsAdmin = userIsAdmin
         });
     }
 

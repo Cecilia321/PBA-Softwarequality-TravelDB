@@ -27,11 +27,7 @@ namespace TravelApp.BusinessLogic.Handlers.Users.GetUserProfile
         /// <exception cref="TravelAppForbiddenException">Thrown when the profile is private and the current user is neither the owner nor an administrator.</exception>
         public async Task<UserProfileResponse> GetUserProfileAsync(int userId)
         {
-            if (userId != _currentUser.UserId)
-            {
-                throw new TravelAppForbiddenException(
-                    "You cannot view another user's profile.");
-            }
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, userId, "You cannot view another user's profile.");
 
             UserProfileDTO? existingProfile = await _users.GetProfileAsync(userId);
 

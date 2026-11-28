@@ -31,10 +31,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
 
-            if (ownerId != _currentUser.UserId)
-            {
-                throw new TravelAppForbiddenException("You cannot delete another user's trip.");
-            }
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot delete another user's trip.");
 
             await _trips.DeleteAsync(tripId);
         }

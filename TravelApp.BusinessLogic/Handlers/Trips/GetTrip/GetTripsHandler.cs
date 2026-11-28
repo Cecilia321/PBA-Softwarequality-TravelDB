@@ -25,8 +25,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
         /// <param name="countryId">The country identifier to filter by, or <see langword="null"/> for all countries.</param>
         /// <param name="continentId">The continent identifier to filter by, or <see langword="null"/> for all continents.</param>
         /// <param name="pageNumber">The page number for pagination, starting from 1.</param>
+        /// <param name="userId">The trip owner. When omitted, the current user is used.</param>
         /// <returns>The matching trip summaries.</returns>
-        public async Task<PagedResultDTO<GetTripsResponse>> GetTripsAsync(int? countryId = null, int? continentId = null, int pageNumber = 1)
+        public async Task<PagedResultDTO<GetTripsResponse>> GetTripsAsync(int? countryId = null, int? continentId = null, int pageNumber = 1, int? userId = null)
         {
             if (pageNumber < 1)
             {
@@ -34,7 +35,10 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
             }
             const int pageSize = 10; // Fixed page size for simplicity; can be made configurable if needed.
 
-            PagedResultDTO<TripSummaryDTO> trips = await _trips.GetSummariesByUserAsync(_currentUser.UserId, countryId, continentId, pageNumber, pageSize);
+            int tripOwnerId = userId ?? _currentUser.UserId;
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, tripOwnerId, "You cannot view another user's trips.");
+
+            PagedResultDTO<TripSummaryDTO> trips = await _trips.GetSummariesByUserAsync(tripOwnerId, countryId, continentId, pageNumber, pageSize);
 
             return new PagedResultDTO<GetTripsResponse>
             {

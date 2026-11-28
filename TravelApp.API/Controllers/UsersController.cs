@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelApp.API.ExceptionFilters;
+using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
+using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
 using TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
@@ -84,6 +86,33 @@ namespace TravelApp.API.Controllers
         public async Task<ActionResult<List<GetVisitedCitiesResponse>>> GetVisitedCities([FromRoute] int userId, [FromServices] GetVisitedCitiesHandler getVisitedCitiesHandler)
         {
             List<GetVisitedCitiesResponse> result = await getVisitedCitiesHandler.GetVisitedCitiesAsync(userId);
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region GET - Trips
+
+        /// <summary>Lists a user's trips.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="handler">The handler that loads the trips.</param>
+        /// <param name="countryId">The country identifier to filter by.</param>
+        /// <param name="continentId">The continent identifier to filter by.</param>
+        /// <param name="pageNumber">The page number, starting from 1.</param>
+        /// <returns>The user's trips.</returns>
+        // GET api/users/{userId}/trips
+        [HttpGet("{userId:int}/trips")]
+        [ProducesResponseType(typeof(PagedResultDTO<GetTripsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<PagedResultDTO<GetTripsResponse>>> GetUserTrips(
+            [FromRoute] int userId,
+            [FromServices] GetTripsHandler handler,
+            [FromQuery] int? countryId = null,
+            [FromQuery] int? continentId = null,
+            [FromQuery] int pageNumber = 1)
+        {
+            PagedResultDTO<GetTripsResponse> result = await handler.GetTripsAsync(countryId, continentId, pageNumber, userId);
             return Ok(result);
         }
 

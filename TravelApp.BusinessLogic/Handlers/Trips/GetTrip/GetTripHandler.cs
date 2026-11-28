@@ -34,10 +34,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
 
-            if (ownerId != _currentUser.UserId)
-            {
-                throw new TravelAppForbiddenException("You cannot view another user's trip.");
-            }
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot view another user's trip.");
 
             TripDetailsDTO? trip = await _trips.GetDetailsAsync(tripId);
             if (trip is null)

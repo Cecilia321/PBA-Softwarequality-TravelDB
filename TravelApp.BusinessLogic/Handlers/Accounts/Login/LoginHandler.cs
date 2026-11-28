@@ -33,7 +33,8 @@ public class LoginHandler
         return new LoginResponse
         {
             UserId = account.UserId,
-            UserName = account.UserName
+            UserName = account.UserName,
+            IsAdmin = account.IsAdmin
         };
     }
 }

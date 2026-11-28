@@ -65,10 +65,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
             }
 
-            if (ownerId != _currentUser.UserId)
-            {
-                throw new TravelAppForbiddenException("You cannot update another user's trip.");
-            }
+            AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "You cannot update another user's trip.");
 
             bool tripDateIsChanging = request.StartDate is not null || request.EndDate is not null;
 

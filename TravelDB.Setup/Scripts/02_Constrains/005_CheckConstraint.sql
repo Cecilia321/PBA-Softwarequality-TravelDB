@@ -11,3 +11,8 @@ CHECK (TripStatus IN (0, 1, 2));
 ALTER TABLE dbo.Trip
 ADD CONSTRAINT DF_Trip_TripStatus
 DEFAULT (0) FOR TripStatus;
+
+-- Nye konti er almindelige brugere, indtil feltet sættes til administrator.
+ALTER TABLE dbo.UserAccount
+ADD CONSTRAINT DF_UserAccount_IsAdmin
+DEFAULT (0) FOR IsAdmin;

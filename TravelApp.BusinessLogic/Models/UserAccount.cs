@@ -15,5 +15,7 @@ public partial class UserAccount
 
     public string PasswordHash { get; set; } = null!;
 
+    public bool IsAdmin { get; set; }
+
     public virtual User TravelUser { get; set; } = null!;
 }

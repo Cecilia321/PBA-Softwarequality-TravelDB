@@ -139,6 +139,7 @@ public partial class TravelDbContext : DbContext
             entity.Property(e => e.PasswordHash).HasMaxLength(512);
             entity.Property(e => e.TravelUserId).HasColumnName("TravelUser_Id");
             entity.Property(e => e.UserName).HasMaxLength(128);
+            entity.Property(e => e.IsAdmin).HasColumnType("bit").HasDefaultValue(false);
 
             entity.HasOne(d => d.TravelUser)
                 .WithMany(p => p.UserAccounts)
