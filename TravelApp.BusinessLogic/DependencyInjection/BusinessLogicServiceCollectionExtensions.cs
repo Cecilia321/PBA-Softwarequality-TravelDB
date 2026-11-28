@@ -2,6 +2,7 @@
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCity;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCityStats;
@@ -54,7 +55,7 @@ public static class BusinessLogicServiceCollectionExtensions
         services.AddScoped<GetCountriesHandler>();
         services.AddScoped<GetVisitedCountriesHandler>();
         // External API integration
-        services.AddScoped<ExternalCityResolver>();
+        services.AddScoped<GetExternalCityAndCountryHandler>();
         services.AddScoped<SearchExternalCitiesHandler>();
     }
 
