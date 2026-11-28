@@ -1,0 +1,162 @@
+<div class="form-page">
+  <div class="card p-4">
+
+    <h2 class="text-center mb-4">
+      Opret din profil
+    </h2>
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    <form #registerForm="ngForm"
+          (ngSubmit)="register()">
+
+      <div class="row">
+
+        <div class="col-md-6 mb-3">
+          <label for="firstName" class="form-label">
+            Fornavn
+          </label>
+
+          <input id="firstName"
+                 class="form-control"
+                 name="firstName"
+                 [(ngModel)]="request.firstName"
+                 maxlength="128"
+                 required>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="lastName" class="form-label">
+            Efternavn
+          </label>
+
+          <input id="lastName"
+                 class="form-control"
+                 name="lastName"
+                 [(ngModel)]="request.lastName"
+                 maxlength="128"
+                 required>
+        </div>
+
+      </div>
+
+      <div class="mb-3">
+        <label for="birthday" class="form-label">
+          Fødselsdato
+        </label>
+
+        <input id="birthday"
+               type="date"
+               class="form-control"
+               name="birthday"
+               [(ngModel)]="request.birthday"
+               required>
+      </div>
+
+      <div class="mb-3">
+        <label for="country" class="form-label">
+          Hjemland
+        </label>
+
+        <select id="country"
+                class="form-select"
+                name="country"
+                [(ngModel)]="countryId"
+                (ngModelChange)="loadCities()"
+                required>
+
+          <option [ngValue]="null">
+            Vælg land
+          </option>
+
+          @for (country of countries(); track country.id) {
+            <option [ngValue]="country.id">
+              {{ country.name }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="city" class="form-label">
+          Hjemby
+        </label>
+
+        <select id="city"
+                class="form-select"
+                name="cityId"
+                [(ngModel)]="request.cityId"
+                required>
+
+          <option [ngValue]="0">
+            Vælg by
+          </option>
+
+          @for (city of cities(); track city.id) {
+            <option [ngValue]="city.id">
+              {{ city.name }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="registerUsername" class="form-label">
+          Brugernavn
+        </label>
+
+        <input id="registerUsername"
+               class="form-control"
+               name="userName"
+               [(ngModel)]="request.userName"
+               minlength="4"
+               maxlength="30"
+               pattern="[a-zA-Z0-9_]+"
+               required>
+
+        <div class="form-text">
+          4-30 tegn. Bogstaver, tal og underscore.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="registerPassword" class="form-label">
+          Adgangskode
+        </label>
+
+        <input id="registerPassword"
+               type="password"
+               class="form-control"
+               name="password"
+               autocomplete="new-password"
+               [(ngModel)]="request.password"
+               minlength="4"
+               maxlength="30"
+               required>
+      </div>
+
+      <button class="btn btn-primary w-100"
+              type="submit"
+              [disabled]="registerForm.invalid ||
+                          !request.cityId">
+        Opret profil
+      </button>
+
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      Har du allerede en profil?
+
+      <a routerLink="/login">
+        Log ind
+      </a>
+    </p>
+
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<div class="form-page">
+
+  <h1 class="page-heading">Rediger profil</h1>
+
+  @if (error()) {
+    <div class="alert alert-danger">
+      {{ error() }}
+    </div>
+  }
+
+  @if (message()) {
+    <div class="alert alert-success">
+      {{ message() }}
+    </div>
+  }
+
+  <div class="card p-4 mb-4">
+
+    <h3>Rediger navn</h3>
+
+    <p class="text-secondary">
+      Udfyld kun de felter, du ønsker at ændre.
+    </p>
+
+    <form (ngSubmit)="saveProfile()">
+
+      <div class="mb-3">
+        <label class="form-label" for="editFirstName">
+          Fornavn
+        </label>
+
+        <input id="editFirstName"
+               class="form-control"
+               name="firstName"
+               [(ngModel)]="firstName"
+               maxlength="128">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="editLastName">
+          Efternavn
+        </label>
+
+        <input id="editLastName"
+               class="form-control"
+               name="lastName"
+               [(ngModel)]="lastName"
+               maxlength="128">
+      </div>
+
+      <button class="btn btn-primary"
+              type="submit"
+              [disabled]="!firstName.trim() &&
+                          !lastName.trim()">
+        Gem ændringer
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="card p-4 mb-4">
+
+    <h3>Skift hjemby</h3>
+
+    <form (ngSubmit)="searchCities()">
+
+      <div class="mb-3">
+        <label class="form-label" for="homeCity">
+          Bynavn
+        </label>
+
+        <input id="homeCity"
+               class="form-control"
+               name="cityName"
+               [(ngModel)]="cityName"
+               placeholder="Fx Copenhagen">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="homeCountryCode">
+          Landekode
+        </label>
+
+        <input id="homeCountryCode"
+               class="form-control"
+               name="countryCode"
+               [(ngModel)]="countryCode"
+               maxlength="2"
+               placeholder="Fx DK">
+      </div>
+
+      <button class="btn btn-primary"
+              type="submit"
+              [disabled]="!cityName.trim() &&
+                          !countryCode.trim()">
+        Søg efter by
+      </button>
+
+    </form>
+
+    <div class="list-group mt-3">
+
+      @for (city of cities(); track city.externalCityId) {
+
+        <button type="button"
+                class="list-group-item list-group-item-action"
+                (click)="setHomeCity(city.externalCityId)">
+
+          {{ city.name }} – {{ city.countryCode }}
+
+        </button>
+
+      }
+
+    </div>
+
+  </div>
+
+  <div class="card p-4 border-danger">
+
+    <h3 class="text-danger">
+      Slet profil
+    </h3>
+
+    <p>
+      Hvis du sletter din profil,
+      slettes alle dine rejser også.
+    </p>
+
+    <button class="btn btn-outline-danger"
+            (click)="deleteProfile()">
+      Slet min profil
+    </button>
+
+  </div>
+
+  <a routerLink="/profile"
+     class="btn btn-outline-primary mt-3">
+    Tilbage til profil
+  </a>
+
+</div>

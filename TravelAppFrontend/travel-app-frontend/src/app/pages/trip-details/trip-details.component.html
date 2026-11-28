@@ -1,0 +1,256 @@
+<p>trip-details works!</p>
+<a class="btn btn-outline-primary mb-4"
+   routerLink="/trips">
+  ← Tilbage til mine rejser
+</a>
+
+@if (error()) {
+  <div class="alert alert-danger">
+    {{ error() }}
+  </div>
+}
+
+@if (message()) {
+  <div class="alert alert-success">
+    {{ message() }}
+  </div>
+}
+
+@if (trip(); as currentTrip) {
+
+  <div class="d-flex flex-wrap
+              justify-content-between
+              align-items-center mb-4">
+
+    <h1>Rejsedetaljer</h1>
+
+    @if (currentTrip.isCompleted) {
+      <span class="badge text-bg-success">
+        Afsluttet
+      </span>
+    } @else {
+      <span class="badge text-bg-info">
+        Planlagt
+      </span>
+    }
+
+  </div>
+
+  <div class="card p-4 mb-4">
+
+    <h3>Destinationer</h3>
+
+    <p class="text-secondary">
+      {{ currentTrip.cities?.length ?? 0 }} / 100
+      destinationer
+    </p>
+
+    <div class="list-group mb-4">
+
+      @for (city of currentTrip.cities ?? []; track city.id) {
+
+        <div class="list-group-item d-flex
+                    justify-content-between
+                    align-items-center gap-2">
+
+          <div>
+            <a [routerLink]="['/destinations', city.id]">
+              <strong>{{ city.city }}</strong>
+            </a>
+
+            <div class="text-secondary">
+              {{ city.country }}, {{ city.continent }}
+            </div>
+          </div>
+
+          <button class="btn btn-sm btn-outline-danger"
+                  (click)="removeCity(city.id)">
+            Fjern
+          </button>
+
+        </div>
+
+      } @empty {
+
+        <p>Der er endnu ikke tilføjet destinationer.</p>
+
+      }
+
+    </div>
+
+    <h4>Tilføj en destination</h4>
+
+    <form (ngSubmit)="searchCities()">
+
+      <div class="row g-2">
+
+        <div class="col-md-7">
+          <label for="tripCitySearch" class="form-label">
+            Bynavn
+          </label>
+
+          <input id="tripCitySearch"
+                 class="form-control"
+                 name="cityName"
+                 [(ngModel)]="cityName"
+                 placeholder="Fx Rome">
+        </div>
+
+        <div class="col-md-3">
+          <label for="tripCountryCode" class="form-label">
+            Landekode
+          </label>
+
+          <input id="tripCountryCode"
+                 class="form-control"
+                 name="countryCode"
+                 [(ngModel)]="countryCode"
+                 maxlength="2"
+                 placeholder="Fx IT">
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+
+          <button class="btn btn-primary w-100"
+                  type="submit"
+                  [disabled]="!cityName.trim() &&
+                              !countryCode.trim()">
+            Søg
+          </button>
+
+        </div>
+
+      </div>
+    </form>
+
+    <div class="list-group mt-3">
+
+      @for (city of searchResults(); track city.externalCityId) {
+
+        <div class="list-group-item
+                    d-flex justify-content-between
+                    align-items-center">
+
+          <span>
+            {{ city.name }}, {{ city.countryCode }}
+          </span>
+
+          <button class="btn btn-sm btn-primary"
+                  [disabled]="
+                    (currentTrip.cities?.length ?? 0) >= 100
+                  "
+                  (click)="addCity(city.externalCityId)">
+            + Tilføj
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  <div class="card p-4 mb-4">
+
+    <h3>Rediger rejse</h3>
+
+    <form #editForm="ngForm"
+          (ngSubmit)="saveTrip()">
+
+      <div class="row g-3 mb-3">
+
+        <div class="col-md-6">
+          <label for="editStartDate" class="form-label">
+            Startdato
+          </label>
+
+          <input id="editStartDate"
+                 type="date"
+                 class="form-control"
+                 name="startDate"
+                 [(ngModel)]="startDate"
+                 required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="editEndDate" class="form-label">
+            Slutdato
+          </label>
+
+          <input id="editEndDate"
+                 type="date"
+                 class="form-control"
+                 name="endDate"
+                 [(ngModel)]="endDate"
+                 [min]="startDate"
+                 required>
+        </div>
+
+      </div>
+
+      <p>
+        Varighed: {{ duration(startDate, endDate) }} dage
+      </p>
+
+      <div class="mb-3">
+        <label for="editPlanNotes" class="form-label">
+          Planlægningsnoter
+        </label>
+
+        <textarea id="editPlanNotes"
+                  class="form-control"
+                  name="planNotes"
+                  [(ngModel)]="planNotes"
+                  maxlength="1024"
+                  rows="4">
+        </textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="experienceNotes" class="form-label">
+          Oplevelsesnoter
+        </label>
+
+        <textarea id="experienceNotes"
+                  class="form-control"
+                  name="experienceNotes"
+                  [(ngModel)]="experienceNotes"
+                  maxlength="1024"
+                  rows="4">
+        </textarea>
+      </div>
+
+      <div class="form-check mb-4">
+
+        <input id="completed"
+               type="checkbox"
+               class="form-check-input"
+               name="isCompleted"
+               [(ngModel)]="isCompleted">
+
+        <label for="completed" class="form-check-label">
+          Markér rejsen som afsluttet
+        </label>
+
+      </div>
+
+      <button class="btn btn-primary"
+              type="submit"
+              [disabled]="editForm.invalid">
+        Gem ændringer
+      </button>
+
+    </form>
+  </div>
+
+  <button class="btn btn-outline-danger"
+          (click)="deleteTrip()">
+    Slet rejse
+  </button>
+
+} @else if (!error()) {
+
+  <p>Indlæser rejse...</p>
+
+}

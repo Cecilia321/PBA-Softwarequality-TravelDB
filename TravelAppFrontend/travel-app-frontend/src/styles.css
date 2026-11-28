@@ -1,0 +1,107 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+:root {
+    --travel-blue: #a9cce3;
+    --travel-light-blue: #e7f2fa;
+    --travel-background: #f5f9fc;
+    --travel-dark-blue: #345b78;
+}
+
+body {
+    margin: 0;
+    background-color: var(--travel-background);
+    color: #34495e;
+    font-family: Arial, sans-serif;
+}
+
+h1, h2, h3, h4 {
+    color: var(--travel-dark-blue);
+}
+
+.navbar {
+    background-color: var(--travel-light-blue);
+}
+
+.navbar-brand {
+    color: var(--travel-dark-blue);
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: var(--travel-dark-blue);
+}
+
+.nav-link.active {
+    font-weight: bold;
+}
+
+.btn-primary {
+    --bs-btn-color: #24465e;
+    --bs-btn-bg: #a9cce3;
+    --bs-btn-border-color: #a9cce3;
+    --bs-btn-hover-color: #24465e;
+    --bs-btn-hover-bg: #91bbd8;
+    --bs-btn-hover-border-color: #91bbd8;
+    --bs-btn-active-bg: #91bbd8;
+    --bs-btn-disabled-color: #24465e;
+    --bs-btn-disabled-bg: #c9ddea;
+    --bs-btn-disabled-border-color: #c9ddea;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #345b78;
+    --bs-btn-border-color: #91bbd8;
+    --bs-btn-hover-bg: #a9cce3;
+    --bs-btn-hover-color: #24465e;
+    --bs-btn-hover-border-color: #91bbd8;
+}
+
+.card {
+    border: 1px solid #e0eaf2;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(52, 91, 120, 0.06);
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #a9cce3;
+    box-shadow: 0 0 0 0.2rem rgba(169, 204, 227, 0.25);
+}
+
+.form-page {
+    max-width: 550px;
+    margin: 40px auto;
+}
+
+.stat-card {
+    background-color: var(--travel-light-blue);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+
+.hero {
+    background-color: var(--travel-light-blue);
+    border-radius: 24px;
+    padding: 40px;
+}
+
+.hero-image {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 50%;
+}
+
+.page-heading {
+    margin-bottom: 24px;
+}
+
+.notes {
+    white-space: pre-wrap;
+}

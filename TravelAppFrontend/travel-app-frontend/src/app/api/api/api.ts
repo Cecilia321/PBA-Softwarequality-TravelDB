@@ -1,0 +1,11 @@
+export * from './auth.service';
+import { AuthService } from './auth.service';
+export * from './externalLocations.service';
+import { ExternalLocationsService } from './externalLocations.service';
+export * from './locations.service';
+import { LocationsService } from './locations.service';
+export * from './trips.service';
+import { TripsService } from './trips.service';
+export * from './users.service';
+import { UsersService } from './users.service';
+export const APIS = [AuthService, ExternalLocationsService, LocationsService, TripsService, UsersService];
