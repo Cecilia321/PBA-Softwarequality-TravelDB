@@ -19,8 +19,6 @@ public partial class Trip
 
     public string? PlanNotes { get; set; }
 
-    public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
-
     public virtual User User { get; set; } = null!;
 
     public virtual ICollection<City> Cities { get; set; } = new List<City>();

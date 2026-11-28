@@ -139,7 +139,6 @@ public partial class TravelDbContext : DbContext
                 .HasNoKey()
                 .ToView("vw_DestinationStats");
 
-            entity.Property(e => e.AvgStars).HasColumnType("decimal(3, 1)");
             entity.Property(e => e.City).HasMaxLength(64);
             entity.Property(e => e.Continent).HasMaxLength(64);
             entity.Property(e => e.Country).HasMaxLength(64);
@@ -151,7 +150,6 @@ public partial class TravelDbContext : DbContext
                 .HasNoKey()
                 .ToView("vw_TripOverview");
 
-            entity.Property(e => e.AvgStars).HasColumnType("decimal(3, 1)");
             entity.Property(e => e.TripStatus).HasMaxLength(10);
         });
 

@@ -66,8 +66,8 @@ namespace TravelApp.DataAccess.SQLRepositories
                     HomeCity = profile.HomeCity,
                     HomeCountry = profile.HomeCountry,
                     MemberSince = profile.MemberSince,
-                    ReviewedTrips = profile.ReviewedTrips,
-                    ReviewCount = profile.ReviewCount
+                    CompletedTrips = profile.CompletedTrips,
+                    PlannedTrips = profile.PlannedTrips
                 })
                 .FirstOrDefaultAsync();
         }
