@@ -35,8 +35,7 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCityStats
                 Country = statistics.Country,
                 Continent = statistics.Continent,
                 TripCount = statistics.TripCount,
-                CompletedTripCount = statistics.CompletedTripCount,
-                AvgStars = statistics.AvgStars
+                CompletedTripCount = statistics.CompletedTripCount
             };
 
             return response;

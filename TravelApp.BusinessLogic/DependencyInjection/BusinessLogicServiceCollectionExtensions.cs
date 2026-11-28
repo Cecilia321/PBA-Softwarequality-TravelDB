@@ -9,11 +9,6 @@ using TravelApp.BusinessLogic.Handlers.Locations.GetCityStats;
 using TravelApp.BusinessLogic.Handlers.Locations.GetContinents;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCountries;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCountries;
-using TravelApp.BusinessLogic.Handlers.Reviews.CreateReview;
-using TravelApp.BusinessLogic.Handlers.Reviews.DeleteReviews;
-using TravelApp.BusinessLogic.Handlers.Reviews.GetReview;
-using TravelApp.BusinessLogic.Handlers.Reviews.GetReviews;
-using TravelApp.BusinessLogic.Handlers.Reviews.UpdateReviews;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
@@ -36,7 +31,6 @@ public static class BusinessLogicServiceCollectionExtensions
 
         RegisterAccounts(services);
         RegisterLocations(services);
-        RegisterReviews(services);
         RegisterTrips(services);
         RegisterUsers(services);
 
@@ -63,16 +57,6 @@ public static class BusinessLogicServiceCollectionExtensions
         // External API integration
         services.AddScoped<GetExternalCityAndCountryHandler>();
         services.AddScoped<SearchExternalCitiesHandler>();
-    }
-
-    /// <summary>Registers the review handlers.</summary>
-    private static void RegisterReviews(IServiceCollection services)
-    {
-        services.AddScoped<CreateReviewHandler>();
-        services.AddScoped<DeleteReviewHandler>();
-        services.AddScoped<GetReviewHandler>();
-        services.AddScoped<GetReviewsHandler>();
-        services.AddScoped<UpdateReviewHandler>();
     }
 
     /// <summary>Registers the trip handlers.</summary>

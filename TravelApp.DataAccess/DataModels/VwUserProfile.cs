@@ -17,7 +17,7 @@ public partial class VwUserProfile
 
     public DateTime MemberSince { get; set; }
 
-    public int? ReviewedTrips { get; set; }
+    public int CompletedTrips { get; set; }
 
-    public int? ReviewCount { get; set; }
+    public int PlannedTrips { get; set; }
 }

@@ -1,4 +1,4 @@
-﻿-- Viser hver rejse med status, gruppe, deltagere, byer og anmeldelser.
+﻿-- Viser hver rejse med status, varighed og byer.
 -- Test: SELECT * FROM dbo.vw_TripOverview;
 
 CREATE OR ALTER VIEW dbo.vw_TripOverview
@@ -27,13 +27,7 @@ SELECT
 
     cs.Cities,
 
-    ISNULL(cs.CityCount, 0)
-        AS CityCount,
-
-    ISNULL(rs.ReviewCount, 0)
-        AS ReviewCount,
-
-    rs.AvgStars
+    ISNULL(cs.CityCount, 0) AS CityCount
 
 FROM dbo.Trip t
 
@@ -55,22 +49,5 @@ OUTER APPLY
         ON c.Id = ts.City_Id
 
     WHERE ts.Trip_Id = t.Id
-) cs
-
-OUTER APPLY
-(
-    SELECT
-        COUNT(*) AS ReviewCount,
-
-        CAST(
-            AVG(
-                CAST(r.Stars AS DECIMAL(4, 2))
-            )
-            AS DECIMAL(3, 1)
-        ) AS AvgStars
-
-    FROM dbo.Review r
-
-    WHERE r.Trip_Id = t.Id
-) rs;
+) cs;
 GO

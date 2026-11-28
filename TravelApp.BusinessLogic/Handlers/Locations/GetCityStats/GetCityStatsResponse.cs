@@ -15,7 +15,5 @@ namespace TravelApp.BusinessLogic.Handlers.Locations.GetCityStats
         public int TripCount { get; set; }
         /// <summary>Gets or sets the completed trip count.</summary>
         public int CompletedTripCount { get; set; }
-        /// <summary>Gets or sets the avg stars.</summary>
-        public decimal? AvgStars { get; set; }
     }
 }

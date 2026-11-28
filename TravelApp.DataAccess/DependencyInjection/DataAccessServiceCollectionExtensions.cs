@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Interfaces.Repository_Interfaces;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.ExternalServices;
 using TravelApp.DataAccess.SQLRepositories;
@@ -50,7 +49,6 @@ namespace TravelApp.DataAccess.DependencyInjection
             services.AddScoped<ILocationsRepository, SqlLocationsRepository>();
             services.AddScoped<ITripRepository, SqlTripRepository>();
             services.AddScoped<IUserRepository, SqlUserRepository>();
-            services.AddScoped<IReviewRepository, SqlReviewRepository>();
             services.AddScoped<IUserAccountRepository, SqlUserAccountRepository>();
         }
 
