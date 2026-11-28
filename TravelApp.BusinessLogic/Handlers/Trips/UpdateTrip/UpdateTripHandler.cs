@@ -42,11 +42,6 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 TripRules.VerifyStartDate(request.StartDate);
             }
 
-            if (request.StartDate > request.EndDate)
-            {
-                throw new TravelAppValidationException("Start date cannot be after end date.");
-            }
-
             if (request.PlanNotes is not null && string.IsNullOrWhiteSpace(request.PlanNotes))
             {
                 throw new TravelAppValidationException("Trip plan notes cannot be empty.");
@@ -66,6 +61,23 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
             if (ownerId != _currentUser.UserId)
             {
                 throw new TravelAppForbiddenException("You cannot update another user's trip.");
+            }
+
+            bool tripDateIsChanging = request.StartDate is not null || request.EndDate is not null;
+
+            if (tripDateIsChanging)
+            {
+                TripDetailsDTO? existingTrip = await _trips.GetDetailsAsync(tripId);
+
+                if (existingTrip is null)
+                {
+                    throw new TravelAppNotFoundException($"Trip {tripId} was not found.");
+                }
+
+                DateTime? startDate = request.StartDate ?? existingTrip.StartDate;
+                DateTime? endDate = request.EndDate ?? existingTrip.EndDate;
+
+                TripRules.VerifyEndDate(startDate, endDate);
             }
 
             UpdateTripDTO update = new UpdateTripDTO
