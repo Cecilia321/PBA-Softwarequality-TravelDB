@@ -42,6 +42,9 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         #region Access and relations
         Task<int?> GetTripOwnerIdAsync(int tripId);
+
+        /// <summary>Loads the owner and destination count for adding a city to a trip.</summary>
+        Task<AddTripPrepInfoDTO?> GetAddTripPrepInfoAsync(int tripId);
         #endregion
     }
 }
