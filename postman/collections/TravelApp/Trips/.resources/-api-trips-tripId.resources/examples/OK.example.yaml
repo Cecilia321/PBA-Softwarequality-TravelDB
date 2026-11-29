@@ -1,0 +1,47 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/trips/:tripId"
+  method: GET
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: tripId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id": 117,
+        "startDate": "1949-10-01T08:46:02.370Z",
+        "endDate": "2026-09-09T20:54:01.909Z",
+        "durationDays": 1837,
+        "isCompleted": true,
+        "status": "string",
+        "planNotes": "string",
+        "experienceNotes": "string",
+        "cities": [
+          {
+            "id": 1010,
+            "city": "string",
+            "country": "string",
+            "continent": "string"
+          },
+          {
+            "id": 5338,
+            "city": "string",
+            "country": "string",
+            "continent": "string"
+          }
+        ]
+      }
+order: 1000

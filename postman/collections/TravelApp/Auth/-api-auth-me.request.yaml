@@ -1,0 +1,10 @@
+$kind: http-request
+name: /api/auth/me
+description: ""
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Accept: text/plain
+settings: {}
+examples: ./.resources/-api-auth-me.resources/examples
+order: 3000

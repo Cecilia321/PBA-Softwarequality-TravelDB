@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/trips"
+  method: POST
+  headers:
+    Accept: text/plain
+  body:
+    type: json
+    content: |-
+      {
+        "status": {},
+        "startDate": "1994-01-21T13:18:54.371Z",
+        "endDate": "2021-12-29T06:52:04.039Z",
+        "planNotes": "string",
+        "experienceNotes": "string",
+        "externalCityIds": [
+          1331,
+          6184
+        ]
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "statusCode": 8859
+      }
+order: 3000

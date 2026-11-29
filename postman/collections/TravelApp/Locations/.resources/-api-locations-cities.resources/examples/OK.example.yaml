@@ -1,0 +1,34 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/locations/cities?CountryId=3921&Search=string&Descending=true"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    CountryId: "3921"
+    Search: string
+    Descending: "true"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 8111,
+          "countryId": 2648,
+          "name": "string"
+        },
+        {
+          "id": 1764,
+          "countryId": 9961,
+          "name": "string"
+        }
+      ]
+order: 1000

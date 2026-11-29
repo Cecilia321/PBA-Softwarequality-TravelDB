@@ -1,0 +1,30 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/trips/:tripId/cities/:externalCityId"
+  method: POST
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: tripId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+    - key: externalCityId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "error": "string"
+      }
+order: 4000
