@@ -15,6 +15,7 @@ import {
   UsersService,
   GetTripsResponse,
   GetTripsCityResponse,
+  GetVisitedCitiesResponse,
   GetVisitedCountriesResponse,
   TripStatus
 } from '../../api';
@@ -35,13 +36,36 @@ export class HistoryComponent implements OnInit {
   private auth = inject(AuthService);
 
   trips = signal<GetTripsResponse[]>([]);
-  cities = signal<GetTripsCityResponse[]>([]);
+  cities = signal<GetVisitedCitiesResponse[]>([]);
   countries = signal<GetVisitedCountriesResponse[]>([]);
 
   loading = signal(true);
   error = signal('');
 
   duration = tripDuration;
+
+  cityLabel(city: GetVisitedCitiesResponse): string {
+    const cityName = city.name ?? '';
+    const countryName = city.country ?? '';
+    const countryIsMissing = countryName.length === 0;
+
+    if (countryIsMissing) {
+      return cityName;
+    }
+
+    return `${cityName}, ${countryName}`;
+  }
+
+  tripCityLabel(city: GetTripsCityResponse): string {
+    const visitedCity = this.cities().find(
+      visited => Number(visited.id) === Number(city.id)
+    );
+
+    return this.cityLabel({
+      name: city.name,
+      country: visitedCity?.country
+    });
+  }
 
   async ngOnInit() {
     const userId = Number(this.auth.currentUser()?.userId);
@@ -83,31 +107,20 @@ export class HistoryComponent implements OnInit {
 
       this.trips.set(completedTrips);
 
-      const uniqueCities = new Map<number, GetTripsCityResponse>();
+      const [visitedCities, countries] = await Promise.all([
+        firstValueFrom(
+          this.users.apiUsersUserIdVisitedCitiesGet({
+            userId: userId
+          })
+        ),
+        firstValueFrom(
+          this.users.apiUsersUserIdVisitedCountriesGet({
+            userId: userId
+          })
+        )
+      ]);
 
-      for (const trip of completedTrips) {
-        for (const city of trip.cities ?? []) {
-          const cityId = Number(city.id);
-
-          if (Number.isInteger(cityId) && cityId > 0) {
-            uniqueCities.set(cityId, city);
-          }
-        }
-      }
-
-      this.cities.set(
-        Array.from(uniqueCities.values())
-          .sort((a, b) =>
-            (a.name ?? '').localeCompare(b.name ?? '')
-          )
-      );
-
-      const countries = await firstValueFrom(
-        this.users.apiUsersUserIdVisitedCountriesGet({
-          userId: userId
-        })
-      );
-
+      this.cities.set(visitedCities);
       this.countries.set(countries);
 
     } catch (error) {
