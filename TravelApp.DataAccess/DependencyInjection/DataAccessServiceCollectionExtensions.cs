@@ -28,7 +28,6 @@ namespace TravelApp.DataAccess.DependencyInjection
         private static void RegisterDbContext(IServiceCollection services, IConfiguration configuration)
         {
             string sqlConnection = configuration["ConnectionStrings:TravelDb"] ?? throw new InvalidOperationException("ConnectionStrings:TravelDb is required.");
-            Console.WriteLine(sqlConnection);
             if (string.IsNullOrWhiteSpace(sqlConnection))
             {
                 throw new InvalidOperationException("ConnectionStrings:TravelDb cannot be empty.");
