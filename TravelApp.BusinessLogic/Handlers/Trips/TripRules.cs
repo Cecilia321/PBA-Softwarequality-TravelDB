@@ -72,6 +72,26 @@ public static class TripRules
         }
     }
 
+    /// <summary>Throws when notes are changed on a trip whose start date is already in the past.</summary>
+    /// <param name="startDate">The trip start date already stored.</param>
+    /// <exception cref="TravelAppValidationException">Thrown when the trip has already started.</exception>
+    public static void RejectNoteChangesOnStartedTrip(DateTime? startDate)
+    {
+        if (startDate is null)
+        {
+            return;
+        }
+
+        DateOnly startDay = DateOnly.FromDateTime(startDate.Value);
+        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+        bool tripHasAlreadyStarted = startDay < today;
+
+        if (tripHasAlreadyStarted)
+        {
+            throw new TravelAppValidationException("Noter kan ikke ændres på en rejse, der er startet.");
+        }
+    }
+
     /// <summary>Throws when the status is not planned, started, or completed.</summary>
     /// <param name="status">The trip status.</param>
     /// <exception cref="TravelAppValidationException">Thrown when the status is unknown.</exception>
