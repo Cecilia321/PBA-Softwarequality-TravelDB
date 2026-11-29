@@ -67,9 +67,10 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, ownerId.Value, "Du kan ikke opdatere en anden brugers rejse.");
 
+            bool notesAreChanging = request.PlanNotes is not null || request.ExperienceNotes is not null;
             bool tripDateIsChanging = request.StartDate is not null || request.EndDate is not null;
 
-            if (tripDateIsChanging)
+            if (notesAreChanging || tripDateIsChanging)
             {
                 TripDetailsDTO? existingTrip = await _trips.GetDetailsAsync(tripId);
 
@@ -78,10 +79,18 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                     throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
                 }
 
-                DateTime? startDate = request.StartDate ?? existingTrip.StartDate;
-                DateTime? endDate = request.EndDate ?? existingTrip.EndDate;
+                if (notesAreChanging)
+                {
+                    TripRules.RejectNoteChangesOnStartedTrip(existingTrip.StartDate);
+                }
 
-                TripRules.VerifyEndDate(startDate, endDate);
+                if (tripDateIsChanging)
+                {
+                    DateTime? startDate = request.StartDate ?? existingTrip.StartDate;
+                    DateTime? endDate = request.EndDate ?? existingTrip.EndDate;
+
+                    TripRules.VerifyEndDate(startDate, endDate);
+                }
             }
 
             bool? isCompleted = request.Status is null
