@@ -17,7 +17,8 @@ FOREIGN KEY (City_Id) REFERENCES dbo.City(Id);
 -- Sletter alle stop på rejsen, når selve rejsen slettes.
 ALTER TABLE dbo.TripStop
 ADD CONSTRAINT FK_TripStop_Trip_TripId
-FOREIGN KEY (Trip_Id) REFERENCES dbo.Trip(Id) ON DELETE CASCADE;
+FOREIGN KEY (Trip_Id) REFERENCES dbo.Trip(Id) 
+ON DELETE CASCADE;
 
 ALTER TABLE dbo.UserAccount
 ADD CONSTRAINT FK_UserAccount_User_TravelUserId
