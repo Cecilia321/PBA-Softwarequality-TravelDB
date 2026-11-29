@@ -9,9 +9,9 @@ using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.UnitTests.Blackbox;
+namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P18, oprettelse af rejse (FR-13, FR-15–FR-18).</summary>
+/// <summary>Black-box tests for P10 and P18 (oprettelse af rejse, FR-13, FR-15-FR-18)</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
@@ -43,8 +43,17 @@ public class CreateTripHandlerTests
 
         // Setup Mock for ExternalLocationsClient
         Mock<IExternalLocationsClient> locations = new Mock<IExternalLocationsClient>();
-        locations.Setup(client => client.GetCityByIdAsync(copenhagen.ExternalCityId)).ReturnsAsync(copenhagen);
-        locations.Setup(client => client.GetCountryByCodeAsync(copenhagen.CountryCode)).ReturnsAsync(denmark);
+        locations
+            .Setup(client => client.GetCityByIdAsync(It.IsAny<int>()))
+            .ReturnsAsync((int id) => new ExternalCityDTO
+            {
+                ExternalCityId = id,
+                Name = $"By {id}",
+                CountryCode = copenhagen.CountryCode
+            });
+        locations
+            .Setup(client => client.GetCountryByCodeAsync(copenhagen.CountryCode))
+            .ReturnsAsync(denmark);
 
         // Setup Mock for CurrentUser
         _currentUser.Setup(user => user.UserId).Returns(OwnerId);
@@ -58,6 +67,92 @@ public class CreateTripHandlerTests
         // Create the handler
         _handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, new GetExternalCityAndCountryHandler(locations.Object));
     }
+
+    // P10
+    // valid partition: 0-100 destinations
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(50)]
+    [InlineData(99)]
+    [InlineData(100)]
+    public async Task CreateTripAsync_WhenDestinationCountIsWithinLimit_ShouldCreateTrip(int destinationCount)
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
+        CreateTripRequest request = new CreateTripRequest()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = startDate.AddDays(5),
+            PlanNotes = "Besøg Tivoli",
+            ExperienceNotes = "God mad",
+            ExternalCityIds = externalCityIds
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+    }
+
+
+    // P10
+    // valid partition: destinations missing (null) is treated as no destinations
+    [Fact]
+    public async Task CreateTripAsync_WhenDestinationsAreNull_ShouldCreateTrip()
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        CreateTripRequest request = new CreateTripRequest()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = startDate.AddDays(5),
+            PlanNotes = "Besøg Tivoli",
+            ExperienceNotes = "God mad",
+            ExternalCityIds = null!
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+    }
+
+    // P10
+    // invalid partition: more than 100 destinations
+    [Theory]
+    [InlineData(101)]
+    [InlineData(102)]
+    [InlineData(150)]
+    public async Task CreateTripAsync_WhenDestinationCountExceedsLimit_ShouldRejectCreation(int destinationCount)
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
+        CreateTripRequest request = new CreateTripRequest()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = startDate.AddDays(5),
+            PlanNotes = "Besøg Tivoli",
+            ExperienceNotes = "God mad",
+            ExternalCityIds = externalCityIds
+        };
+
+        // Act
+        Func<Task> act = () => _handler.CreateTripAsync(request);
+
+        // Assert
+        await act.Should().ThrowAsync<TravelAppValidationException>();
+        _trips.Verify(trips => trips.CreateTripForUserAndAddCitiesInATranscationAsync(
+            It.IsAny<CreateTripDTO>(), It.IsAny<int>(), It.IsAny<IReadOnlyList<ImportedCityDTO>>()), Times.Never);
+    }
+
 
     // P18-T01: gyldig ejer, datoer, destinationer og noter.
     [Fact]
