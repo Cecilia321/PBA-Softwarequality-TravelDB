@@ -73,7 +73,7 @@
 
             <a class="btn btn-sm btn-outline-primary"
                [routerLink]="['/destinations', city.id]">
-              {{ city.name }}
+              {{ cityLabel(city) }}
             </a>
 
           } @empty {
@@ -100,7 +100,7 @@
 
           <h4>
             @for (city of trip.cities ?? []; track city.id) {
-              {{ city.name }}{{ $last ? '' : ', ' }}
+              {{ tripCityLabel(city) }}{{ $last ? '' : ', ' }}
             } @empty {
               Rejse uden destination
             }
