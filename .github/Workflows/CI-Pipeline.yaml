@@ -75,27 +75,46 @@ jobs:
       - name: Restore NuGet packages
         run: dotnet restore PBA-Softwarequality-TravelDB.slnx
 
+      # 5. Install Java
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
       # 5. SonarQube
-      # - name: Install SonarScanner
-      #   run: dotnet tool install --global dotnet-sonarscanner
+      - name: Install SonarScanner
+        run: dotnet tool install --global dotnet-sonarscanner
 
-      # - name: Begin SonarQube analysis
-      #   env:
-      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      #     SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-      #   run: >-
-      #     dotnet sonarscanner begin
-      #     /k:"TravelApp"
-      #     /d:sonar.host.url="$SONAR_HOST_URL"
-      #     /d:sonar.token="$SONAR_TOKEN"
-      #     /d:sonar.qualitygate.wait=true
+        # Begin static analysis
+      - name: Begin SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin \
+            /k:"Cecilia321_PBA-Softwarequality-TravelDB" \
+            /o:"cecilia321" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            2>&1 | tee ci-results/sonar-begin.log
 
-      # 6. Build solution
+       # 6. Build solution
       - name: Build backend
         run: |
           dotnet build PBA-Softwarequality-TravelDB.slnx \
-            --configuration Release --no-restore \
+            --configuration Release \
+            --no-restore \
+            --no-incremental \
             2>&1 | tee ci-results/backend-build.log
+
+      # Complete static analysis - indsamler resultater og sender dem til fælles dashboard 
+      - name: Complete SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner end \
+            /d:sonar.token="$SONAR_TOKEN" \
+            2>&1 | tee ci-results/sonar-analysis.log
 
       # 7. Unit Tests with Code Coverage
       # Requires Microsoft.Testing.Platform and CodeCoverage extension.
