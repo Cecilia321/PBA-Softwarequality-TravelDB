@@ -85,7 +85,7 @@ export class TripDetailsComponent implements OnInit {
     this.error.set('');
     this.message.set('');
 
-    if (this.endDate <= this.startDate) {
+    if (this.startDate && this.endDate && this.endDate <= this.startDate) {
       this.error.set(
         'Slutdato skal være mindst en dag efter startdato.'
       );
@@ -97,8 +97,8 @@ export class TripDetailsComponent implements OnInit {
       tripId: this.tripId,
 
       updateTripRequest: {
-        startDate: this.startDate,
-        endDate: this.endDate,
+        startDate: this.startDate || undefined,
+        endDate: this.endDate || undefined,
         planNotes: this.planNotes.trim() || undefined,
         experienceNotes: this.experienceNotes.trim() || undefined,
         status: this.status

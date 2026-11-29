@@ -1,4 +1,4 @@
-﻿-- Trin A: Sæt felter der skal være NOT NULL
+-- Trin A: Sæt felter der skal være NOT NULL
 -- OBS. IDENTITY Id-kolonner er allerede NOT NULL i SQL Server.
 
 ALTER TABLE dbo.Continent ALTER COLUMN Name NVARCHAR(64) NOT NULL;

@@ -107,14 +107,25 @@
           </h4>
 
           <p class="text-secondary">
-            {{ trip.startDate | date:'dd/MM/yyyy' }}
-            –
-            {{ trip.endDate | date:'dd/MM/yyyy' }}
+            @if (trip.startDate && trip.endDate) {
+              {{ trip.startDate | date:'dd/MM/yyyy' }}
+              –
+              {{ trip.endDate | date:'dd/MM/yyyy' }}
+            } @else if (trip.startDate) {
+              Fra {{ trip.startDate | date:'dd/MM/yyyy' }}
+            } @else if (trip.endDate) {
+              Til {{ trip.endDate | date:'dd/MM/yyyy' }}
+            } @else {
+              Ingen datoer
+            }
           </p>
 
           <p>
-            {{ duration(trip.startDate, trip.endDate) }}
-            dages rejse
+            @if (trip.startDate && trip.endDate) {
+              {{ duration(trip.startDate, trip.endDate) }} dages rejse
+            } @else {
+              Ingen varighed
+            }
           </p>
 
           <h5>Mine oplevelser</h5>

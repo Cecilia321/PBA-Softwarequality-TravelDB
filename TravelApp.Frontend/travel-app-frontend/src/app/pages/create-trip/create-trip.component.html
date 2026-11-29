@@ -23,8 +23,7 @@
                class="form-control"
                name="startDate"
                [(ngModel)]="startDate"
-               [min]="today"
-               required>
+               [min]="today">
       </div>
 
       <div class="mb-3">
@@ -37,8 +36,23 @@
                class="form-control"
                name="endDate"
                [(ngModel)]="endDate"
-               [min]="startDate"
-               required>
+               [min]="startDate">
+      </div>
+
+      <div class="mb-3">
+        <label for="tripStatus" class="form-label">
+          Status
+        </label>
+
+        <select id="tripStatus"
+                class="form-select"
+                name="status"
+                [(ngModel)]="status"
+                required>
+          <option value="Planned">Planlagt</option>
+          <option value="Started">Startet</option>
+          <option value="Completed">Afsluttet</option>
+        </select>
       </div>
 
       <div class="mb-3">
