@@ -68,7 +68,7 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         };
 
         //P5
-        // Positive: 4, 5, 17, 29, 30
+        // valid partition: 4, 5, 17, 29, 30
         [Theory]
         [InlineData(4)]
         [InlineData(5)]
@@ -86,7 +86,7 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         }
 
         //P5
-        // Positive: whitespace only
+        // valid partition: whitespace only
         [Theory]
         [InlineData(4)]
         [InlineData(5)]
@@ -103,7 +103,7 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         }
 
         //P5
-        // Negative: 0, 1, 2, 3, 31, 32, 50
+        // invalid partition: 0, 1, 2, 3, 31, 32, 50
         [Theory]
         [InlineData(0)]
         [InlineData(1)]
@@ -122,7 +122,7 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         }
 
         //P5
-        // Negative: null and empty string
+        // invalid partition: null and empty string
         [Theory]
         [InlineData(null)]
         [InlineData("")]
@@ -135,8 +135,8 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
             _userAccounts.Verify(u => u.CreateAsync(It.IsAny<NewAccount>()), Times.Never);
         }
 
-        //P6
-        // P6-T01-P6-T05: All valid characters
+        // P6-T01-P6-T05:
+        // valid partition: All valid characters
         [Theory]
         [InlineData("abcdef")]
         [InlineData("ABCDEF")]
