@@ -28,17 +28,15 @@ public class LoginHandlerTests
         _loginHandler = new LoginHandler(_userAccounts.Object, Hasher);
     }
 
-    private static LoginRequest Request(string userName, string password) => new()
-    {
-        UserName = userName,
-        Password = password
-    };
-
     // P8-T01 (positive): existing user + correct password
     [Fact]
     public async Task LoginAsync_ValidCredentials_ReturnsUser()
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(Request(UserName, Password));
+        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        {
+            UserName = UserName,
+            Password = Password
+        });
 
         Assert.NotNull(response);
         Assert.Equal(7, response!.UserId);
@@ -53,7 +51,11 @@ public class LoginHandlerTests
     [InlineData("   ")]
     public async Task LoginAsync_InvalidUserName_ReturnsNull(string userName)
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(Request(userName, Password));
+        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        {
+            UserName = userName,
+            Password = Password
+        });
 
         Assert.Null(response);
     }
@@ -64,7 +66,11 @@ public class LoginHandlerTests
     [InlineData("")]
     public async Task LoginAsync_InvalidPassword_ReturnsNull(string password)
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(Request(UserName, password));
+        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        {
+            UserName = UserName,
+            Password = password
+        });
 
         Assert.Null(response);
     }

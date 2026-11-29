@@ -56,16 +56,6 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
             _registerHandler = new RegisterHandler(cities, _userAccounts.Object, _hasher, _clock);
         }
 
-        private static RegisterRequest RequestWithPassword(string password) => new()
-        {
-            FirstName = "Anna",
-            LastName = "Hansen",
-            Birthday = new DateOnly(1990, 1, 1),
-            UserName = "anna123",
-            ExternalCityId = CopenhagenId,
-            Password = password
-        };
-
         // P7-T01
         // valid partition: read the stored value and verify it is a hash of the password
         [Fact]
@@ -73,20 +63,36 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
         {
             const string password = "Abc123!";
 
-            await _registerHandler.RegisterAsync(RequestWithPassword(password));
+            await _registerHandler.RegisterAsync(new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password
+            });
 
             Assert.NotNull(_stored);
             Assert.True(_hasher.Verify(_stored.PasswordHash, password));
         }
 
         // P7-T02
-        // invalid partition: the stored value does not matches the password.
+        // invalid partition: the stored value does not match the password.
         [Fact]
         public async Task RegisterAsync_StoredValue_IsNotPlainTextPassword()
         {
             const string password = "Abc123!";
 
-            await _registerHandler.RegisterAsync(RequestWithPassword(password));
+            await _registerHandler.RegisterAsync(new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password
+            });
 
             Assert.NotNull(_stored);
             Assert.NotEqual(password, _stored.PasswordHash);

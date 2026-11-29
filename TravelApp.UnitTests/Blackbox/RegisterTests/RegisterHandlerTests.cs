@@ -57,16 +57,6 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
             _registerHandler = new RegisterHandler(cities, _userAccounts.Object, _passwords.Object, _clock);
         }
 
-        private static RegisterRequest RequestWithPassword(string? password) => new()
-        {
-            FirstName = "Anna",
-            LastName = "Hansen",
-            Birthday = new DateOnly(1990, 1, 1),
-            UserName = "anna123",
-            ExternalCityId = CopenhagenId,
-            Password = password!
-        };
-
         //P5
         // valid partition: 4, 5, 17, 29, 30
         [Theory]
@@ -77,7 +67,15 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(30)]
         public async Task RegisterAsync_PasswordLengthValid_ReturnsUserId(int length)
         {
-            var request = RequestWithPassword(new string('a', length));
+            var request = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string('a', length)
+            };
 
             int id = await _registerHandler.RegisterAsync(request);
 
@@ -95,7 +93,15 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(30)]
         public async Task RegisterAsync_WhitespaceOnlyPassword_ReturnsUserId(int length)
         {
-            var request = RequestWithPassword(new string(' ', length));
+            var request = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string(' ', length)
+            };
 
             int id = await _registerHandler.RegisterAsync(request);
 
@@ -114,7 +120,15 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(50)]
         public async Task RegisterAsync_PasswordLengthInvalid_ThrowsAndCreatesNoAccount(int length)
         {
-            var request = RequestWithPassword(new string('a', length));
+            var request = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string('a', length)
+            };
 
             await Assert.ThrowsAsync<TravelAppValidationException>(() => _registerHandler.RegisterAsync(request));
 
@@ -128,7 +142,15 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData("")]
         public async Task RegisterAsync_PasswordNullOrEmpty_ThrowsAndCreatesNoAccount(string? password)
         {
-            var request = RequestWithPassword(password);
+            var request = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password!
+            };
 
             await Assert.ThrowsAsync<TravelAppValidationException>(() => _registerHandler.RegisterAsync(request));
 
@@ -147,7 +169,15 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData("Abc123!")]
         public async Task RegisterAsync_PasswordWithAnyCharacterType_IsAccepted(string password)
         {
-            var request = RequestWithPassword(password);
+            var request = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password
+            };
 
             int id = await _registerHandler.RegisterAsync(request);
 
