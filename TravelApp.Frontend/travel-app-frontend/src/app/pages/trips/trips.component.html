@@ -96,14 +96,25 @@
         </h4>
 
         <p class="text-secondary">
-          {{ trip.startDate | date:'dd/MM/yyyy' }}
-          –
-          {{ trip.endDate | date:'dd/MM/yyyy' }}
+          @if (trip.startDate && trip.endDate) {
+            {{ trip.startDate | date:'dd/MM/yyyy' }}
+            –
+            {{ trip.endDate | date:'dd/MM/yyyy' }}
+          } @else if (trip.startDate) {
+            Fra {{ trip.startDate | date:'dd/MM/yyyy' }}
+          } @else if (trip.endDate) {
+            Til {{ trip.endDate | date:'dd/MM/yyyy' }}
+          } @else {
+            Ingen datoer
+          }
         </p>
 
         <p>
-          Varighed:
-          {{ duration(trip.startDate, trip.endDate) }} dage
+          @if (trip.startDate && trip.endDate) {
+            Varighed: {{ duration(trip.startDate, trip.endDate) }} dage
+          } @else {
+            Ingen varighed
+          }
         </p>
 
         <p class="notes">

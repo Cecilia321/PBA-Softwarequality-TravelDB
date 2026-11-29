@@ -24,39 +24,22 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
         /// <summary>Updates a trip from the request.</summary>
         /// <param name="request">The updated trip details.</param>
-        /// <exception cref="TravelAppValidationException">Thrown when no field is provided, the start date is after the end date, or the notes are empty.</exception>
+        /// <exception cref="TravelAppValidationException">Thrown when the status is missing, a provided start date is before today, or the end date is not at least one day after the start date.</exception>
         /// <exception cref="TravelAppNotFoundException">Thrown when the trip does not exist.</exception>
         /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot update the trip.</exception>
         public async Task UpdateTripAsync(int tripId, UpdateTripRequest request)
         {
-            if (request.StartDate is null
-                && request.EndDate is null
-                && request.IsCompleted is null
-                && request.Status is null
-                && request.PlanNotes is null
-                && request.ExperienceNotes is null)
+            if (request.Status is null)
             {
-                throw new TravelAppValidationException("Mindst ét felt skal udfyldes.");
+                throw new TravelAppValidationException("Rejsestatus skal udfyldes.");
             }
 
-            if (request.Status is not null)
-            {
-                TripRules.VerifyStatus(request.Status.Value);
-            }
+            TripStatus status = request.Status.Value;
+            TripRules.VerifyStatus(status);
 
             if (request.StartDate is not null)
             {
                 TripRules.VerifyStartDate(request.StartDate);
-            }
-
-            if (request.PlanNotes is not null && string.IsNullOrWhiteSpace(request.PlanNotes))
-            {
-                throw new TravelAppValidationException("Planlægningsnoterne må ikke være tomme.");
-            }
-
-            if (request.ExperienceNotes is not null && string.IsNullOrWhiteSpace(request.ExperienceNotes))
-            {
-                throw new TravelAppValidationException("Oplevelsesnoterne må ikke være tomme.");
             }
 
             int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
@@ -93,18 +76,14 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 }
             }
 
-            bool? isCompleted = request.Status is null
-                ? request.IsCompleted
-                : request.Status == TripStatus.Completed;
-
             UpdateTripDTO update = new UpdateTripDTO
             {
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                IsCompleted = isCompleted,
-                Status = request.Status,
-                PlanNotes = request.PlanNotes?.Trim(),
-                ExperienceNotes = request.ExperienceNotes?.Trim()
+                IsCompleted = status == TripStatus.Completed,
+                Status = status,
+                PlanNotes = string.IsNullOrWhiteSpace(request.PlanNotes) ? null : request.PlanNotes.Trim(),
+                ExperienceNotes = string.IsNullOrWhiteSpace(request.ExperienceNotes) ? null : request.ExperienceNotes.Trim()
             };
 
             await _trips.UpdateAsync(tripId, update);

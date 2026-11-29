@@ -32,25 +32,16 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         /// <summary>Creates a trip from the request.</summary>
         /// <param name="request">The trip details to create.</param>
         /// <returns>The created trip identifier.</returns>
-        /// <exception cref="TravelAppValidationException">Thrown when the start date is after the end date, the notes are empty, or the trip has more than 100 destinations.</exception>
+        /// <exception cref="TravelAppValidationException">Thrown when a provided start date is before today, the end date is not at least one day after the start date, or the trip has more than 100 destinations.</exception>
         /// <exception cref="TravelAppNotFoundException">Thrown when the current user does not exist.</exception>
         public async Task<CreateTripDTO> CreateTripAsync(CreateTripRequest request)
         {
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
+            TripStatus status = request.Status ?? TripStatus.Planned;
+            TripRules.VerifyStatus(status);
             TripRules.VerifyStartDate(request.StartDate);
             TripRules.VerifyEndDate(request.StartDate, request.EndDate);
-
-            if (request.PlanNotes is not null && string.IsNullOrWhiteSpace(request.PlanNotes))
-            {
-                throw new TravelAppValidationException("Planlægningsnoterne må ikke være tomme.");
-            }
-
-            if (request.ExperienceNotes is not null && string.IsNullOrWhiteSpace(request.ExperienceNotes))
-            {
-                throw new TravelAppValidationException("Oplevelsesnoterne må ikke være tomme.");
-            }
-
             TripRules.VerifyCount(externalCityIds.Count);
 
             bool userExists = await _users.UserExistsAsync(_currentUser.UserId);
@@ -63,10 +54,10 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
             {
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                PlanNotes = request.PlanNotes?.Trim(),
-                ExperienceNotes = request.ExperienceNotes?.Trim(),
-                IsCompleted = false,
-                Status = TripStatus.Planned
+                PlanNotes = string.IsNullOrWhiteSpace(request.PlanNotes) ? null : request.PlanNotes.Trim(),
+                ExperienceNotes = string.IsNullOrWhiteSpace(request.ExperienceNotes) ? null : request.ExperienceNotes.Trim(),
+                IsCompleted = status == TripStatus.Completed,
+                Status = status
             };
 
             List<ImportedCityDTO> destinations = new List<ImportedCityDTO>();

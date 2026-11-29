@@ -165,8 +165,7 @@
                  type="date"
                  class="form-control"
                  name="startDate"
-                 [(ngModel)]="startDate"
-                 required>
+                 [(ngModel)]="startDate">
         </div>
 
         <div class="col-md-6">
@@ -179,14 +178,17 @@
                  class="form-control"
                  name="endDate"
                  [(ngModel)]="endDate"
-                 [min]="startDate"
-                 required>
+                 [min]="startDate">
         </div>
 
       </div>
 
       <p>
-        Varighed: {{ duration(startDate, endDate) }} dage
+        @if (startDate && endDate) {
+          Varighed: {{ duration(startDate, endDate) }} dage
+        } @else {
+          Ingen varighed
+        }
       </p>
 
       <div class="mb-3">

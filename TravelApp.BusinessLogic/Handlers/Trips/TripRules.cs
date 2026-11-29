@@ -22,19 +22,17 @@ public static class TripRules
         }
     }
 
-    /// <summary>Throws when the start date is missing or before today in UTC.</summary>
+    /// <summary>Throws when a provided start date is before today in UTC. A missing start date is allowed.</summary>
     /// <param name="startDate">The trip start date.</param>
-    /// <exception cref="TravelAppValidationException">Thrown when the start date is missing or before today.</exception>
+    /// <exception cref="TravelAppValidationException">Thrown when the start date is before today.</exception>
     public static void VerifyStartDate(DateTime? startDate)
     {
-        bool startDateNotProvided = startDate is null;
-
-        if (startDateNotProvided)
+        if (startDate is null)
         {
-            throw new TravelAppValidationException("Startdatoen skal udfyldes.");
+            return;
         }
 
-        DateOnly startDay = DateOnly.FromDateTime(startDate!.Value);
+        DateOnly startDay = DateOnly.FromDateTime(startDate.Value);
         DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
         bool startDateIsBeforeToday = startDay < today;
 
@@ -44,24 +42,15 @@ public static class TripRules
         }
     }
 
-    /// <summary>Throws when the end date is missing or less than one day after the start date.</summary>
+    /// <summary>Throws when both dates are provided and the end date is less than one day after the start date. A missing date is allowed.</summary>
     /// <param name="startDate">The trip start date.</param>
     /// <param name="endDate">The trip end date.</param>
-    /// <exception cref="TravelAppValidationException">Thrown when the end date is missing or not at least one day after the start date.</exception>
+    /// <exception cref="TravelAppValidationException">Thrown when the end date is not at least one day after the start date.</exception>
     public static void VerifyEndDate(DateTime? startDate, DateTime? endDate)
     {
-        bool endDateNotProvided = endDate is null;
-
-        if (endDateNotProvided)
+        if (startDate is null || endDate is null)
         {
-            throw new TravelAppValidationException("Slutdatoen skal udfyldes.");
-        }
-
-        bool startDateNotProvided = startDate is null;
-
-        if (startDateNotProvided)
-        {
-            throw new TravelAppValidationException("Startdatoen skal udfyldes.");
+            return;
         }
 
         bool endDateIsNotAtLeastOneDayAfterStart = endDate < startDate.Value.AddDays(1);
