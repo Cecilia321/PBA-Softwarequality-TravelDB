@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId/home-city"
+  method: PUT
+  headers:
+    Accept: text/plain
+  pathVariables:
+    - key: userId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "externalCityId": 2756
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "type": "string",
+        "title": "string",
+        "status": 1989,
+        "detail": "string",
+        "instance": "string"
+      }
+order: 3000

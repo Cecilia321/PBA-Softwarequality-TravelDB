@@ -1,0 +1,22 @@
+$kind: http-request
+name: /api/users/:userId/home-city
+description: ""
+url: "{{baseUrl}}/api/users/:userId/home-city"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+pathVariables:
+  - key: userId
+    value: "3921"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "externalCityId": 2756
+    }
+settings: {}
+examples: ./.resources/-api-users-userId-home-city.resources/examples
+order: 8000
