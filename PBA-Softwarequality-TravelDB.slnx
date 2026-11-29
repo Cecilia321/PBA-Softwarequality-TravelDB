@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="TravelApp.EndToEndTests/TravelApp.EndToEndTests.csproj" Id="f2e89b68-89ba-4653-ba26-676a7f52a78f" />
+    <Project Path="TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj" Id="c171ff3d-62fd-4a9f-b25d-ffeff0a6382b" />
+    <Project Path="TravelApp.UnitTests/TravelApp.UnitTests.csproj" Id="c14e40bd-df45-494b-9f5a-39aa4ba9fec1" />
+  </Folder>
   <Project Path="TravelApp.API/TravelApp.API.csproj" />
   <Project Path="TravelApp.BusinessLogic/TravelApp.BusinessLogic.csproj" />
   <Project Path="TravelApp.DataAccess/TravelApp.DataAccess.csproj" />
