@@ -364,3 +364,7 @@ FodyWeavers.xsd
 
 # VS Code workspace settings
 .vscode/
+
+# Cursor stuff
+.cursor/
+docs/
