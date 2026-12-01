@@ -55,7 +55,7 @@ public class GetTripsHandlerTests
     {
         // Arrange
         List<TripSummaryDTO> storedTrips = new List<TripSummaryDTO>();
-        TripSummaryDTO trip = new TripSummaryDTO { Id = 1 };
+        TripSummaryDTO trip = new TripSummaryDTO { Id = 1, UserId = CurrentUserId };
         storedTrips.Add(trip);
 
         PagedResultDTO<TripSummaryDTO> storedPage = new PagedResultDTO<TripSummaryDTO>();
@@ -79,11 +79,11 @@ public class GetTripsHandlerTests
     {
         // Arrange
         List<TripSummaryDTO> storedTrips = new List<TripSummaryDTO>();
-        TripSummaryDTO trip1 = new TripSummaryDTO { Id = 1 };
-        TripSummaryDTO trip2 = new TripSummaryDTO { Id = 2 };
-        TripSummaryDTO trip3 = new TripSummaryDTO { Id = 3 };
-        TripSummaryDTO trip4 = new TripSummaryDTO { Id = 4 };
-        TripSummaryDTO trip5 = new TripSummaryDTO { Id = 5 };
+        TripSummaryDTO trip1 = new TripSummaryDTO { Id = 1, UserId = CurrentUserId };
+        TripSummaryDTO trip2 = new TripSummaryDTO { Id = 2, UserId = CurrentUserId };
+        TripSummaryDTO trip3 = new TripSummaryDTO { Id = 3, UserId = CurrentUserId };
+        TripSummaryDTO trip4 = new TripSummaryDTO { Id = 4, UserId = CurrentUserId };
+        TripSummaryDTO trip5 = new TripSummaryDTO { Id = 5, UserId = CurrentUserId };
         storedTrips.Add(trip1);
         storedTrips.Add(trip2);
         storedTrips.Add(trip3);
