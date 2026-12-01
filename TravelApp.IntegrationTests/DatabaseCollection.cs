@@ -1,0 +1,4 @@
+﻿namespace TravelApp.IntegrationTests;
+
+[CollectionDefinition("Database")]
+public class DatabaseCollection : ICollectionFixture<DatabaseFixture> { }
