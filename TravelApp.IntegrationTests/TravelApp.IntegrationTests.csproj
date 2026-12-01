@@ -11,15 +11,19 @@
 
 	<ItemGroup>
 		<PackageReference Include="FluentAssertions" Version="8.11.0" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
 		<PackageReference Include="Moq" Version="4.21.0" />
 
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+		<PackageReference Include="Respawn" Version="7.0.0" />
 		<PackageReference Include="xunit.v3" Version="4.0.3" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\TravelApp.API\TravelApp.API.csproj" />
+		<ProjectReference Include="..\TravelApp.BusinessLogic\TravelApp.BusinessLogic.csproj" />
 		<ProjectReference Include="..\TravelApp.DataAccess\TravelApp.DataAccess.csproj" />
+		<ProjectReference Include="..\TravelDB.Setup\TravelDB.Setup.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

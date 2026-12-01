@@ -21,9 +21,9 @@ public class GetTravelHistoryHandler
         _currentUser = currentUser;
     }
 
-    /// <summary>Returns the user's travel history, one row per destination visit.</summary>
+    /// <summary>Returns the user's travel history from completed trips, one row per destination visit.</summary>
     /// <param name="userId">The user identifier.</param>
-    /// <returns>The visits, newest end date first.</returns>
+    /// <returns>The completed visits, newest end date first.</returns>
     /// <exception cref="TravelAppNotFoundException">Thrown when the user does not exist.</exception>
     /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot view the history.</exception>
     public async Task<List<GetTravelHistoryResponse>> GetTravelHistoryAsync(int userId)
@@ -39,7 +39,7 @@ public class GetTravelHistoryHandler
 
         List<TravelHistoryDTO> visits = await _users.GetTravelHistoryAsync(userId);
 
-        return visits.Select(visit => new GetTravelHistoryResponse
+        List<GetTravelHistoryResponse> history = visits.Select(visit => new GetTravelHistoryResponse
         {
             City = visit.City,
             Country = visit.Country,
@@ -48,5 +48,7 @@ public class GetTravelHistoryHandler
             EndDate = visit.EndDate,
             DurationDays = TripRules.CountInclusiveDurationDays(visit.StartDate, visit.EndDate)
         }).ToList();
+
+        return history;
     }
 }

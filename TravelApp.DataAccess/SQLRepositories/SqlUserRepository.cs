@@ -66,7 +66,7 @@ namespace TravelApp.DataAccess.SQLRepositories
         {
             return await _context.Trips
                 .AsNoTracking()
-                .Where(trip => trip.UserId == userId && trip.IsCompleted)
+                .Where(trip => trip.UserId == userId && trip.Status == TripStatus.Completed)
                 .SelectMany(trip => trip.Cities, (trip, city) => new TravelHistoryDTO
                 {
                     City = city.Name,
