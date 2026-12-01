@@ -80,7 +80,8 @@ namespace TravelApp.DataAccess.SQLRepositories
         /// <summary>Retrieves trip summaries for a user with optional filtering by country and continent.</summary>
         public async Task<PagedResultDTO<TripSummaryDTO>> GetSummariesByUserAsync(int userId, int? countryId, int? continentId, int pageNumber, int pageSize)
         {
-            IQueryable<Trip> trips = _context.Trips.AsNoTracking().Where(trip => trip.UserId == userId);
+            IQueryable<Trip>? trips = _context.Trips.AsNoTracking().Where(trip => trip.UserId == userId);
+         
 
             if (countryId.HasValue)
             {
@@ -111,7 +112,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                     Status = trip.Status,
                     PlanNotes = trip.PlanNotes,
                     ExperienceNotes = trip.ExperienceNotes,
-
+                    UserId = trip.UserId,
                     Cities = trip.Cities
                     .Select(city => new TripCitySummaryDTO
                     {
