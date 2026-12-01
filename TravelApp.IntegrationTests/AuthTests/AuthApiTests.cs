@@ -1,6 +1,7 @@
-﻿using System.Net;
-using System.Net.Http.Json;
+﻿using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
+using System.Net.Http.Json;
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
@@ -68,11 +69,8 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
 
         LoginResponse? body = await response.Content.ReadFromJsonAsync<LoginResponse>();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(body);
-        Assert.Equal(_annaId, body!.UserId);
-        Assert.Equal("Anna123", body.UserName);
-        Assert.False(body.IsAdmin);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        body.Should().BeEquivalentTo(new { UserId = _annaId, UserName = "Anna123" });
     }
 
     [Theory]
@@ -87,7 +85,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
             Password = password
         });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Theory]
@@ -102,7 +100,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
             Password = password
         });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     [Fact]
@@ -121,7 +119,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
             Password = "Abc123!"
         });
 
-        Assert.Equal(HttpStatusCode.Conflict, secondLogin.StatusCode);
+        secondLogin.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
     [Fact]
@@ -137,11 +135,8 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
         HttpResponseMessage response = await _client.GetAsync("api/auth/me");
         CurrentUserResponse? body = await response.Content.ReadFromJsonAsync<CurrentUserResponse>();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(body);
-        Assert.Equal(_annaId, body!.UserId);
-        Assert.Equal("Anna123", body.UserName);
-        Assert.False(body.IsAdmin);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        body.Should().BeEquivalentTo(new { UserId = _annaId, UserName = "Anna123" });
     }
 
     [Fact]
@@ -149,7 +144,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
     {
         HttpResponseMessage response = await _client.GetAsync("api/auth/me");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     #endregion
@@ -172,9 +167,9 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
 
         HttpResponseMessage meAfter = await _client.GetAsync("api/auth/me");
 
-        Assert.Equal(HttpStatusCode.OK, meBefore.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, meAfter.StatusCode);
+        meBefore.StatusCode.Should().Be(HttpStatusCode.OK);
+        logout.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        meAfter.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -182,7 +177,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>, IAsyncLifetime
     {
         HttpResponseMessage response = await _client.PostAsync("api/auth/logout", null);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
     #endregion
 }

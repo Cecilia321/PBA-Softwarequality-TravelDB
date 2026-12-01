@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
@@ -97,7 +98,7 @@ public class LocationConstraintTests : IAsyncLifetime
         await using var verifyContext = _db.CreateContext();
         int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId);
 
-        Assert.Equal(1, storedCities);
+        storedCities.Should().Be(1);
     }
 
     // UX_Country_Alpha2Code: two cities in the same country share one country row
@@ -148,8 +149,8 @@ public class LocationConstraintTests : IAsyncLifetime
         int storedCities = await verifyContext.Cities.CountAsync();
         int storedCountries = await verifyContext.Countries.CountAsync(country => country.Alpha2Code == "DK");
 
-        Assert.Equal(2, storedCities);
-        Assert.Equal(1, storedCountries);
+        storedCities.Should().Be(2);
+        storedCountries.Should().Be(1);
     }
     #endregion
 }

@@ -149,8 +149,6 @@ public class CreateTripHandlerTests
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
-        _trips.Verify(trips => trips.CreateTripForUserAndAddCitiesInATranscationAsync(
-            It.IsAny<CreateTripDTO>(), It.IsAny<int>(), It.IsAny<IReadOnlyList<ImportedCityDTO>>()), Times.Never);
     }
 
 

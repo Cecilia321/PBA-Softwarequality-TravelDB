@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
@@ -86,12 +87,12 @@ public class AccountConstraintTests : IAsyncLifetime
         });
 
         // Assert
-        await Assert.ThrowsAsync<TravelAppConflictException>(act);
+        await act.Should().ThrowAsync<TravelAppConflictException>();
 
         await using var verifyContext = _db.CreateContext();
         int allAccounts = await verifyContext.UserAccounts.CountAsync();
 
-        Assert.Equal(1, allAccounts);
+        allAccounts.Should().Be(1);
     }
     #endregion
 }

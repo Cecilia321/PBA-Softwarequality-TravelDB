@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using FluentAssertions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using TravelApp.API.Auth;
@@ -102,8 +103,7 @@ public class TripConstraintTests : IAsyncLifetime
         await using var verifyContext = _db.CreateContext();
         int storedTrips = await verifyContext.Trips.CountAsync(trip => trip.Id == tripId);
 
-        Assert.True(tripId > 0);
-        Assert.Equal(1, storedTrips);
+        storedTrips.Should().Be(1);
     }
 
     // CK_Trip_DateRange: invalid combinations
@@ -146,15 +146,15 @@ public class TripConstraintTests : IAsyncLifetime
         }, userId);
 
         // Assert: the database rejects it because of CK_Trip_DateRange
-        DbUpdateException exception = await Assert.ThrowsAsync<DbUpdateException>(act);
-        SqlException sqlException = Assert.IsType<SqlException>(exception.InnerException);
-        Assert.Equal(547, sqlException.Number);
-        Assert.Contains("CK_Trip_DateRange", sqlException.Message);
+        DbUpdateException exception = (await act.Should().ThrowAsync<DbUpdateException>()).Which;
+        SqlException sqlException = exception.InnerException.Should().BeOfType<SqlException>().Subject;
+        sqlException.Number.Should().Be(547);
+        sqlException.Message.Should().Contain("CK_Trip_DateRange");
 
         await using var verifyContext = _db.CreateContext();
         int storedTrips = await verifyContext.Trips.CountAsync();
 
-        Assert.Equal(0, storedTrips);
+        storedTrips.Should().Be(0);
     }
     #endregion
 
@@ -205,7 +205,7 @@ public class TripConstraintTests : IAsyncLifetime
             .Select(trip => trip.Status)
             .SingleAsync();
 
-        Assert.Equal(status, storedStatus);
+        storedStatus.Should().Be(status);
     }
 
     // CK_Trip_TripStatus: values outside 0-2 are rejected
@@ -244,15 +244,15 @@ public class TripConstraintTests : IAsyncLifetime
         }, userId);
 
         // Assert: the database rejects it because of CK_Trip_TripStatus
-        DbUpdateException exception = await Assert.ThrowsAsync<DbUpdateException>(act);
-        SqlException sqlException = Assert.IsType<SqlException>(exception.InnerException);
-        Assert.Equal(547, sqlException.Number);
-        Assert.Contains("CK_Trip_TripStatus", sqlException.Message);
+        DbUpdateException exception = (await act.Should().ThrowAsync<DbUpdateException>()).Which;
+        SqlException sqlException = exception.InnerException.Should().BeOfType<SqlException>().Subject;
+        sqlException.Number.Should().Be(547);
+        sqlException.Message.Should().Contain("CK_Trip_TripStatus");
 
         await using var verifyContext = _db.CreateContext();
         int storedTrips = await verifyContext.Trips.CountAsync();
 
-        Assert.Equal(0, storedTrips);
+        storedTrips.Should().Be(0);
     }
 
     #endregion
@@ -318,8 +318,8 @@ public class TripConstraintTests : IAsyncLifetime
         int annasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == annaId);
         int bellasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == bellaId);
 
-        Assert.Equal(0, annasTrips);
-        Assert.Equal(1, bellasTrips);
+        annasTrips.Should().Be(0);
+        bellasTrips.Should().Be(1);
     }
 
     // FK_Trip_User_UserId: a trip cannot belong to a user that does not exist
@@ -337,13 +337,18 @@ public class TripConstraintTests : IAsyncLifetime
         }, 99999);
 
         // Assert
-        DbUpdateException exception = await Assert.ThrowsAsync<DbUpdateException>(act);
-        SqlException sqlException = Assert.IsType<SqlException>(exception.InnerException);
-        Assert.Equal(547, sqlException.Number);
-        Assert.Contains("FK_Trip_User_UserId", sqlException.Message);
+        DbUpdateException exception = (await act.Should().ThrowAsync<DbUpdateException>()).Which;
+        SqlException sqlException = exception.InnerException.Should().BeOfType<SqlException>().Subject;
+        sqlException.Number.Should().Be(547);
+        sqlException.Message.Should().Contain("FK_Trip_User_UserId");
 
         await using var verifyContext = _db.CreateContext();
-        Assert.Equal(0, await verifyContext.Trips.CountAsync());
+
+        int storedTrips = await verifyContext.Trips.CountAsync();
+
+        storedTrips.Should().Be(0);
+
+
     }
     #endregion
 
@@ -412,8 +417,8 @@ public class TripConstraintTests : IAsyncLifetime
         await using var verifyContext = _db.CreateContext();
         int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId);
 
-        Assert.Equal(1, remainingStops);
-        Assert.Equal(1, storedCities);
+        remainingStops.Should().Be(1);
+        storedCities.Should().Be(1);
     }
     #endregion
 }

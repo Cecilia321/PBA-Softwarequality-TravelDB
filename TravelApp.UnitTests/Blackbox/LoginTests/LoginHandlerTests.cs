@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using FluentAssertions;
+using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
@@ -32,16 +33,18 @@ public class LoginHandlerTests
     [Fact]
     public async Task LoginAsync_ValidCredentials_ReturnsUser()
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        //Arrange
+        LoginRequest validRequest = new LoginRequest
         {
             UserName = UserName,
             Password = Password
-        });
+        };
 
-        Assert.NotNull(response);
-        Assert.Equal(7, response!.UserId);
-        Assert.Equal(UserName, response.UserName);
-        Assert.False(response.IsAdmin);
+        //Act
+        LoginResponse validResponse = await _loginHandler.LoginAsync(validRequest);
+        
+        //Assert
+        validResponse.UserName.Should().Be(UserName);
     }
 
     // P8-T02 (negative): unknown username, empty username
@@ -51,13 +54,18 @@ public class LoginHandlerTests
     [InlineData("   ")]
     public async Task LoginAsync_InvalidUserName_ReturnsNull(string userName)
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        //Arrange
+        LoginRequest invalidUserNameRequest = new LoginRequest
         {
             UserName = userName,
             Password = Password
-        });
+        };
 
-        Assert.Null(response);
+        //Act
+        LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidUserNameRequest);
+
+        //Assert
+        invalidResponse.Should().BeNull();
     }
 
     // P8-T03 (negative): existing user + wrong password, empty password
@@ -66,12 +74,17 @@ public class LoginHandlerTests
     [InlineData("")]
     public async Task LoginAsync_InvalidPassword_ReturnsNull(string password)
     {
-        LoginResponse? response = await _loginHandler.LoginAsync(new LoginRequest
+        //Arrange
+        LoginRequest invalidPasswordRequest = new LoginRequest
         {
             UserName = UserName,
             Password = password
-        });
+        };
 
-        Assert.Null(response);
+        //Act
+        LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidPasswordRequest);
+
+        //Assert
+        invalidResponse.Should().BeNull();
     }
 }

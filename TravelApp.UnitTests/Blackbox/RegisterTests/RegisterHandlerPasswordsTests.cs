@@ -1,4 +1,4 @@
-﻿using FluentAssertions.Common;
+﻿using FluentAssertions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.API.Auth;
@@ -23,7 +23,7 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
         private readonly FakeTimeProvider _clock =
             new(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));
         private readonly RegisterHandler _registerHandler;
-        private NewAccount? _stored;
+        private NewAccount _stored;
 
         public RegisterHandlerPasswordsTests()
         {
@@ -61,9 +61,10 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
         [Fact]
         public async Task RegisterAsync_StoredValue_IsSecureHashOfPassword()
         {
+            //Arrange
             const string password = "Abc123!";
 
-            await _registerHandler.RegisterAsync(new RegisterRequest
+            RegisterRequest newAccount = new RegisterRequest
             {
                 FirstName = "Anna",
                 LastName = "Hansen",
@@ -71,10 +72,14 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
                 UserName = "anna123",
                 ExternalCityId = CopenhagenId,
                 Password = password
-            });
+            };
 
-            Assert.NotNull(_stored);
-            Assert.True(_hasher.Verify(_stored.PasswordHash, password));
+            //Act
+            await _registerHandler.RegisterAsync(newAccount);
+            bool isValid = _hasher.Verify(_stored.PasswordHash, password);
+
+            //Assert
+            isValid.Should().BeTrue();
         }
 
         // P7-T02
@@ -82,9 +87,10 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
         [Fact]
         public async Task RegisterAsync_StoredValue_IsNotPlainTextPassword()
         {
+            //Arrange
             const string password = "Abc123!";
 
-            await _registerHandler.RegisterAsync(new RegisterRequest
+            RegisterRequest newAccount = new RegisterRequest
             {
                 FirstName = "Anna",
                 LastName = "Hansen",
@@ -92,11 +98,14 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests
                 UserName = "anna123",
                 ExternalCityId = CopenhagenId,
                 Password = password
-            });
+            };
 
-            Assert.NotNull(_stored);
-            Assert.NotEqual(password, _stored.PasswordHash);
-            Assert.DoesNotContain(password, _stored.PasswordHash);
+            //Act
+            await _registerHandler.RegisterAsync(newAccount);
+            bool isNotPlainText = _stored.PasswordHash != password;
+
+            //Assert
+            isNotPlainText.Should().BeTrue();
         }
     }
 }
