@@ -1,6 +1,7 @@
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
+using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
@@ -45,7 +46,7 @@ public class GetTravelHistoryHandler
             TripId = visit.TripId,
             StartDate = visit.StartDate,
             EndDate = visit.EndDate,
-            DurationDays = visit.DurationDays
+            DurationDays = TripRules.CountInclusiveDurationDays(visit.StartDate, visit.EndDate)
         }).ToList();
     }
 }

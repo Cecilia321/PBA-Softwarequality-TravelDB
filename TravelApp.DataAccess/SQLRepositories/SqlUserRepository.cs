@@ -73,11 +73,7 @@ namespace TravelApp.DataAccess.SQLRepositories
                     Country = city.Country.Name,
                     TripId = trip.Id,
                     StartDate = trip.StartDate,
-                    EndDate = trip.EndDate,
-                    DurationDays = _context.VwTripOverviews
-                        .Where(overview => overview.TripId == trip.Id)
-                        .Select(overview => overview.DurationDays ?? 0)
-                        .FirstOrDefault()
+                    EndDate = trip.EndDate
                 })
                 .OrderByDescending(visit => visit.EndDate)
                 .ToListAsync();

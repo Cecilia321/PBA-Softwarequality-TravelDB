@@ -11,8 +11,6 @@ public partial class VwTripOverview
 
     public DateTime? EndDate { get; set; }
 
-    public int? DurationDays { get; set; }
-
     public string TripStatus { get; set; } = null!;
 
     public string? Cities { get; set; }

@@ -18,7 +18,6 @@ import {
 } from '../../api';
 
 import { apiError } from '../../shared/api-error';
-import { tripDuration } from '../../shared/trip-duration';
 import { tripStatusClass, tripStatusLabel } from '../../shared/trip-status-display-helper';
 
 @Component({
@@ -43,7 +42,6 @@ export class TripsComponent implements OnInit {
 
   error = signal('');
 
-  duration = tripDuration;
   statusLabel = tripStatusLabel;
   statusClass = tripStatusClass;
 
