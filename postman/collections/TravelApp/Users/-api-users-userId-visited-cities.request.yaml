@@ -1,0 +1,15 @@
+$kind: http-request
+name: /api/users/:userId/visited-cities
+description: ""
+url: "{{baseUrl}}/api/users/:userId/visited-cities"
+method: GET
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: userId
+    value: "3921"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-users-userId-visited-cities.resources/examples
+order: 5000

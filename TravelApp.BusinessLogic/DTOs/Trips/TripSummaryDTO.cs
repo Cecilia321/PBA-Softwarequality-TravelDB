@@ -28,6 +28,8 @@ namespace TravelApp.BusinessLogic.DTOs.Trips
         /// <summary>Gets or sets the experience notes.</summary>
         public string? ExperienceNotes { get; set; }
 
+        public int UserId { get; set; }
+
         /// <summary>Gets or sets the cities on the trip.</summary>
         public List<TripCitySummaryDTO> Cities { get; set; } = [];
 

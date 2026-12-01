@@ -86,7 +86,11 @@ jobs:
       - name: Install SonarScanner
         run: dotnet tool install --global dotnet-sonarscanner
 
-        # Begin static analysis
+      # RaportGenerator - generates code-coverage to HTML
+      - name: Install ReportGenerator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool
+
+      # Begin static analysis
       - name: Begin SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -96,6 +100,7 @@ jobs:
             /o:"cecilia321" \
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.vscoveragexml.reportsPaths="ci-results/unit/coverage.xml" \
             2>&1 | tee ci-results/sonar-begin.log
 
        # 6. Build solution
@@ -107,7 +112,20 @@ jobs:
             --no-incremental \
             2>&1 | tee ci-results/backend-build.log
 
-      # Complete static analysis - indsamler resultater og sender dem til fælles dashboard 
+      # 7. Unit Tests with Code Coverage
+      - name: Unit Tests with Code Coverage
+        run: |
+          dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj \
+            --configuration Release \
+            --no-build \
+            --coverage \
+            --coverage-output-format xml \
+            --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.xml" \
+            2>&1 | tee ci-results/unit/unit-tests.log
+
+          test -s ci-results/unit/coverage.xml
+
+      # 8. Complete static analysis
       - name: Complete SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -116,16 +134,13 @@ jobs:
             /d:sonar.token="$SONAR_TOKEN" \
             2>&1 | tee ci-results/sonar-analysis.log
 
-      # 7. Unit Tests with Code Coverage
-      # Requires Microsoft.Testing.Platform and CodeCoverage extension.
-      # - name: Unit Tests with Code Coverage
-      #   run: |
-      #     dotnet test --project tests/TravelApp.UnitTests/TravelApp.UnitTests.csproj \
-      #       --configuration Release --no-build \
-      #       --coverage \
-      #       --coverage-output-format cobertura \
-      #       --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.cobertura.xml" \
-      #       2>&1 | tee ci-results/unit/unit-tests.log
+      # Generate HTML coverage report
+      - name: Generate Code Coverage report
+        run: |
+          reportgenerator \
+            "-reports:ci-results/unit/coverage.xml" \
+            "-targetdir:ci-results/unit/coverage-report" \
+            "-reporttypes:Html;TextSummary"
 
       # 8. Static Code Analysis with .NET analyzers (optional)
       # This does not replace the required static testing tool.
@@ -316,6 +331,7 @@ jobs:
             ci-results/**/*.log
             ci-results/**/*.xml
             ci-results/**/*.trx
+            ci-results/unit/coverage-report/**
           if-no-files-found: warn
           retention-days: 30
 

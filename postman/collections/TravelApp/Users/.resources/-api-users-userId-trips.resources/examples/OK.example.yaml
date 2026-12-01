@@ -1,0 +1,74 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId/trips?countryId=3921&continentId=3921&pageNumber=1"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    countryId: "3921"
+    continentId: "3921"
+    pageNumber: "1"
+  pathVariables:
+    - key: userId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "items": [
+          {
+            "id": 1207,
+            "startDate": "2015-11-23T16:33:30.644Z",
+            "endDate": "1959-06-02T16:15:38.845Z",
+            "durationDays": 8539,
+            "isCompleted": false,
+            "status": "string",
+            "planNotes": "string",
+            "experienceNotes": "string",
+            "cities": [
+              {
+                "id": 3359,
+                "name": "string"
+              },
+              {
+                "id": 6203,
+                "name": "string"
+              }
+            ]
+          },
+          {
+            "id": 2207,
+            "startDate": "2003-06-25T23:44:40.059Z",
+            "endDate": "2016-10-19T09:01:05.145Z",
+            "durationDays": 4422,
+            "isCompleted": false,
+            "status": "string",
+            "planNotes": "string",
+            "experienceNotes": "string",
+            "cities": [
+              {
+                "id": 9982,
+                "name": "string"
+              },
+              {
+                "id": 9623,
+                "name": "string"
+              }
+            ]
+          }
+        ],
+        "totalCount": 4639,
+        "pageNumber": 1780,
+        "pageSize": 5961
+      }
+order: 1000

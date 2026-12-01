@@ -1,0 +1,19 @@
+$kind: http-request
+name: /api/trips/:tripId/cities/:externalCityId
+description: ""
+url: "{{baseUrl}}/api/trips/:tripId/cities/:externalCityId"
+method: POST
+headers:
+  Accept: text/plain
+pathVariables:
+  - key: tripId
+    value: "3921"
+    disabled: false
+    description: "(Required) "
+  - key: externalCityId
+    value: "3921"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/-api-trips-tripId-cities-externalCityId.resources/examples
+order: 6000

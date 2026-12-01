@@ -1,0 +1,30 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/users/:userId/trips?countryId=3921&continentId=3921&pageNumber=1"
+  method: GET
+  headers:
+    Accept: text/plain
+  queryParams:
+    countryId: "3921"
+    continentId: "3921"
+    pageNumber: "1"
+  pathVariables:
+    - key: userId
+      value: "3921"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "statusCode": 8859
+      }
+order: 2000
