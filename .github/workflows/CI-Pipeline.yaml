@@ -112,22 +112,6 @@ jobs:
             --no-incremental \
             2>&1 | tee ci-results/backend-build.log
 
-      # Complete static analysis - indsamler resultater og sender dem til fælles dashboard 
-      - name: Complete SonarQube analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          dotnet sonarscanner end \
-            /d:sonar.token="$SONAR_TOKEN" \
-            2>&1 | tee ci-results/sonar-analysis.log
-
-      - name: Generate Code Coverage report
-        run: |
-          reportgenerator \
-            "-reports:ci-results/unit/coverage.xml" \
-            "-targetdir:ci-results/unit/coverage-report" \
-            "-reporttypes:Html;TextSummary"
-
       # 7. Unit Tests with Code Coverage
       - name: Unit Tests with Code Coverage
         run: |
@@ -140,6 +124,23 @@ jobs:
             2>&1 | tee ci-results/unit/unit-tests.log
 
           test -s ci-results/unit/coverage.xml
+
+      # 8. Complete static analysis
+      - name: Complete SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner end \
+            /d:sonar.token="$SONAR_TOKEN" \
+            2>&1 | tee ci-results/sonar-analysis.log
+
+      # Generate HTML coverage report
+      - name: Generate Code Coverage report
+        run: |
+          reportgenerator \
+            "-reports:ci-results/unit/coverage.xml" \
+            "-targetdir:ci-results/unit/coverage-report" \
+            "-reporttypes:Html;TextSummary"
 
       # 8. Static Code Analysis with .NET analyzers (optional)
       # This does not replace the required static testing tool.
