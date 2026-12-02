@@ -1,4 +1,4 @@
-﻿-- Viser hver rejse med status, varighed og byer.
+﻿-- Viser hver rejse med status og byer.
 -- Test: SELECT * FROM dbo.vw_TripOverview;
 
 CREATE OR ALTER VIEW dbo.vw_TripOverview
@@ -7,7 +7,6 @@ SELECT
     t.Id AS TripId,
     t.StartDate,
     t.EndDate,
-    dbo.GetDurationOfTrip(t.Id) AS DurationDays,
 
     CASE t.TripStatus
         WHEN 0 THEN N'Planlagt'

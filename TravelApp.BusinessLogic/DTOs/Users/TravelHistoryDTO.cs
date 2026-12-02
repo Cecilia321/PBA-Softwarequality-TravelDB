@@ -17,7 +17,4 @@ public class TravelHistoryDTO
 
     /// <summary>Gets or sets the trip end date.</summary>
     public DateTime? EndDate { get; set; }
-
-    /// <summary>Gets or sets the trip duration in days.</summary>
-    public int DurationDays { get; set; }
 }

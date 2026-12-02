@@ -81,6 +81,24 @@ public static class TripRules
         }
     }
 
+    /// <summary>Counts the trip duration in days, including both the start day and the end day.</summary>
+    /// <param name="startDate">The trip start date.</param>
+    /// <param name="endDate">The trip end date.</param>
+    /// <returns>The number of inclusive days, or 0 when a date is missing.</returns>
+    public static int CountInclusiveDurationDays(DateTime? startDate, DateTime? endDate)
+    {
+        if (startDate is null || endDate is null)
+        {
+            return 0;
+        }
+
+        DateOnly startDay = DateOnly.FromDateTime(startDate.Value);
+        DateOnly endDay = DateOnly.FromDateTime(endDate.Value);
+        int durationDays = endDay.DayNumber - startDay.DayNumber + 1;
+
+        return durationDays;
+    }
+
     /// <summary>Throws when the status is not planned, started, or completed.</summary>
     /// <param name="status">The trip status.</param>
     /// <exception cref="TravelAppValidationException">Thrown when the status is unknown.</exception>
