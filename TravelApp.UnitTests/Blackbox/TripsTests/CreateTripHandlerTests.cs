@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P10, P16 and P18 (oprettelse af rejse, FR-13–FR-18)</summary>
+/// <summary>Black-box tests for P10, P16 and P18-T02–T06 (oprettelse af rejse, FR-13–FR-18). P18-T01 is an integration test.</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
@@ -153,39 +153,18 @@ public class CreateTripHandlerTests
             It.IsAny<CreateTripDTO>(), It.IsAny<int>(), It.IsAny<IReadOnlyList<ImportedCityDTO>>()), Times.Never);
     }
 
-
-    // P18-T01: gyldig ejer, datoer, destinationer og noter.
-    [Fact]
-    public async Task CreateTripAsync_WhenOwnerDatesDestinationsAndNotesAreValid_ShouldCreateTrip()
-    {
-        // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
-        List<int> externalCityIds = new List<int>();
-        externalCityIds.Add(CopenhagenId);
-        CreateTripRequest request = new()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = startDate.AddDays(5),
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await _handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
+    // P18-T01: ER EN INTEGRATION TEST
 
     // P18-T02: 0 destinationer, øvrige felter gyldige.
     [Fact]
     public async Task CreateTripAsync_WhenThereAreNoDestinations_ShouldCreateTrip()
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        int daysAfterStart = 10;
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(daysAfterStart);
+
         List<int> externalCityIds = new List<int>();
+
         CreateTripRequest request = new CreateTripRequest()
         {
             Status = TripStatus.Planned,
@@ -210,6 +189,7 @@ public class CreateTripHandlerTests
         // Arrange
         List<int> externalCityIds = new List<int>();
         externalCityIds.Add(CopenhagenId);
+
         CreateTripRequest request = new CreateTripRequest()
         {
             Status = TripStatus.Planned,
@@ -232,10 +212,15 @@ public class CreateTripHandlerTests
     public async Task CreateTripAsync_WhenOwnerIsMissing_ShouldRejectCreation()
     {
         // Arrange
+        const int missingUserId = 0;
         DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+
         List<int> externalCityIds = new List<int>();
         externalCityIds.Add(CopenhagenId);
-        _users.Setup(users => users.UserExistsAsync(OwnerId)).ReturnsAsync(false);
+
+        _currentUser.Setup(user => user.UserId).Returns(missingUserId);
+        _users.Setup(users => users.UserExistsAsync(missingUserId)).ReturnsAsync(false);
+
         CreateTripRequest request = new CreateTripRequest()
         {
             Status = TripStatus.Planned,
@@ -258,9 +243,12 @@ public class CreateTripHandlerTests
     public async Task CreateTripAsync_WhenExperienceNotesAreEmpty_ShouldCreateTrip()
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        int daysAfterStart = 10;
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(daysAfterStart);
+
         List<int> externalCityIds = new List<int>();
         externalCityIds.Add(CopenhagenId);
+        
         CreateTripRequest request = new CreateTripRequest()
         {
             Status = TripStatus.Planned,
@@ -283,9 +271,12 @@ public class CreateTripHandlerTests
     public async Task CreateTripAsync_WhenPlanNotesAreEmpty_ShouldCreateTrip()
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        int daysAfterStart = 10;
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(daysAfterStart);
+        
         List<int> externalCityIds = new List<int>();
         externalCityIds.Add(CopenhagenId);
+        
         CreateTripRequest request = new CreateTripRequest()
         {
             Status = TripStatus.Planned,
