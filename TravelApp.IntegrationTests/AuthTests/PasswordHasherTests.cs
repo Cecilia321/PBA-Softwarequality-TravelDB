@@ -110,7 +110,7 @@ namespace TravelApp.IntegrationTests.AuthTests
 
                 var userInfo = await userAccountRepository.FindAsync(newUser.UserName);
 
-                bool passwordHashed = _passwordHasher.Verify(userInfo.PasswordHash, password);
+                bool passwordHashed = _passwordHasher.Verify(userInfo!.PasswordHash, password);
 
                 // Assert
                 passwordHashed.Should().BeTrue();
@@ -162,7 +162,7 @@ namespace TravelApp.IntegrationTests.AuthTests
                 var userInfo = await userAccountRepository.FindAsync(newUser.UserName);
 
                 // Assert
-                userInfo.PasswordHash.Should().NotBe(password);
+                userInfo!.PasswordHash.Should().NotBe(password);
             }
         }
     }

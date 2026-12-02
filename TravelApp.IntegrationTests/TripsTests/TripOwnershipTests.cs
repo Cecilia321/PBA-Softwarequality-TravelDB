@@ -267,7 +267,7 @@ namespace TravelApp.IntegrationTests.TripTests
 
                 var actualTrip = await repository.GetDetailsAsync(tripId);
 
-                actualTrip.Status.Should().Be(TripStatus.Started);
+                actualTrip!.Status.Should().Be(TripStatus.Started);
             }
         }
 
@@ -566,7 +566,7 @@ namespace TravelApp.IntegrationTests.TripTests
 
                 var result = await repository.GetDetailsAsync(tripId);
 
-                result.Cities.Count.Should().Be(1);
+                result!.Cities.Count.Should().Be(1);
             }
         }
 

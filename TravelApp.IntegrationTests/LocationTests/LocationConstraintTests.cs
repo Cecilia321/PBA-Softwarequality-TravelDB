@@ -96,7 +96,7 @@ public class LocationConstraintTests : IAsyncLifetime
 
         // Assert
         await using var verifyContext = _db.CreateContext();
-        int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId);
+        int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId, TestContext.Current.CancellationToken);
 
         storedCities.Should().Be(1);
     }
@@ -146,8 +146,10 @@ public class LocationConstraintTests : IAsyncLifetime
 
         // Assert: two cities, but still one Denmark
         await using var verifyContext = _db.CreateContext();
-        int storedCities = await verifyContext.Cities.CountAsync();
-        int storedCountries = await verifyContext.Countries.CountAsync(country => country.Alpha2Code == "DK");
+        int storedCities = await verifyContext.Cities.CountAsync(TestContext.Current.CancellationToken);
+        int storedCountries = await verifyContext.Countries.CountAsync(
+            country => country.Alpha2Code == "DK",
+            TestContext.Current.CancellationToken);
 
         storedCities.Should().Be(2);
         storedCountries.Should().Be(1);
