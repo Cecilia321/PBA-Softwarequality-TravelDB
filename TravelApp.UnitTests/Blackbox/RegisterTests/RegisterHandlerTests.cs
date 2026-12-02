@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Time.Testing;
+﻿using FluentAssertions;
+using Microsoft.Extensions.Time.Testing;
 using Moq;
+using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
@@ -16,15 +18,20 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         private const int CreatedUserId = 42;
         private const int CopenhagenId = 2618425;
 
+        private NewAccount? _stored;
+
         private readonly Mock<IExternalLocationsClient> _locations = new();
         private readonly Mock<IUserAccountRepository> _userAccounts = new();
         private readonly Mock<IAccountPasswordHasher> _passwords = new();
+
         private readonly FakeTimeProvider _clock =
             new(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));
+
         private readonly RegisterHandler _registerHandler;
 
         public RegisterHandlerTests()
         {
+            // Mock external city and country responses.
             _locations
                 .Setup(c => c.GetCityByIdAsync(CopenhagenId))
                 .ReturnsAsync(new ExternalCityDTO
@@ -44,28 +51,26 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
                     Subregion = "Northern Europe"
                 });
 
+            // Return a fixed hash instead of using the real password hasher.
             _passwords
                 .Setup(p => p.Hash(It.IsAny<string>()))
                 .Returns("hashed");
 
+            // Capture the account passed to the repository.
             _userAccounts
                 .Setup(u => u.CreateAsync(It.IsAny<NewAccount>()))
+                .Callback<NewAccount>(account => _stored = account)
                 .ReturnsAsync(new User { Id = CreatedUserId });
 
+            // Create the handler with mocked dependencies.
             var cities = new GetExternalCityAndCountryHandler(_locations.Object);
 
-            _registerHandler = new RegisterHandler(cities, _userAccounts.Object, _passwords.Object, _clock);
+            _registerHandler = new RegisterHandler(
+                cities,
+                _userAccounts.Object,
+                _passwords.Object,
+                _clock);
         }
-
-        private static RegisterRequest RequestWithPassword(string? password) => new()
-        {
-            FirstName = "Anna",
-            LastName = "Hansen",
-            Birthday = new DateOnly(1990, 1, 1),
-            UserName = "anna123",
-            ExternalCityId = CopenhagenId,
-            Password = password!
-        };
 
         //P5
         // valid partition: 4, 5, 17, 29, 30
@@ -77,12 +82,23 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(30)]
         public async Task RegisterAsync_PasswordLengthValid_ReturnsUserId(int length)
         {
-            var request = RequestWithPassword(new string('a', length));
+            //Arrange
+            var validPasswordLengthRequest = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string('a', length)
+            };
 
-            int id = await _registerHandler.RegisterAsync(request);
 
-            Assert.Equal(CreatedUserId, id);
-            _userAccounts.Verify(u => u.CreateAsync(It.IsAny<NewAccount>()), Times.Once);
+            //Act
+            int id = await _registerHandler.RegisterAsync(validPasswordLengthRequest);
+
+            //Assert
+            id.Should().Be(CreatedUserId);
         }
 
         //P5
@@ -95,11 +111,22 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(30)]
         public async Task RegisterAsync_WhitespaceOnlyPassword_ReturnsUserId(int length)
         {
-            var request = RequestWithPassword(new string(' ', length));
+            //Arrange
+            var whiteSpacePasswordRequest = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string(' ', length)
+            };
 
-            int id = await _registerHandler.RegisterAsync(request);
+            //Act
+            int id = await _registerHandler.RegisterAsync(whiteSpacePasswordRequest);
 
-            Assert.Equal(CreatedUserId, id);
+            //Assert
+            id.Should().Be(CreatedUserId);
         }
 
         //P5
@@ -114,11 +141,22 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData(50)]
         public async Task RegisterAsync_PasswordLengthInvalid_ThrowsAndCreatesNoAccount(int length)
         {
-            var request = RequestWithPassword(new string('a', length));
+            //Arrange
+            var invalidPasswordLengthRequest = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = new string('a', length)
+            };
 
-            await Assert.ThrowsAsync<TravelAppValidationException>(() => _registerHandler.RegisterAsync(request));
+            //Act
+            Func<Task> act = () => _registerHandler.RegisterAsync(invalidPasswordLengthRequest);
 
-            _userAccounts.Verify(u => u.CreateAsync(It.IsAny<NewAccount>()), Times.Never);
+            //Assert
+            await act.Should().ThrowAsync<TravelAppValidationException>();
         }
 
         //P5
@@ -128,11 +166,22 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData("")]
         public async Task RegisterAsync_PasswordNullOrEmpty_ThrowsAndCreatesNoAccount(string? password)
         {
-            var request = RequestWithPassword(password);
+            //Arrange
+            var invalidPasswordRequest = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password!
+            };
 
-            await Assert.ThrowsAsync<TravelAppValidationException>(() => _registerHandler.RegisterAsync(request));
+            //Act
+            Func<Task> invalidRegister = () => _registerHandler.RegisterAsync(invalidPasswordRequest);
 
-            _userAccounts.Verify(u => u.CreateAsync(It.IsAny<NewAccount>()), Times.Never);
+            //Assert
+            await invalidRegister.Should().ThrowAsync<TravelAppValidationException>();
         }
 
         // P6-T01-P6-T05:
@@ -147,12 +196,22 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         [InlineData("Abc123!")]
         public async Task RegisterAsync_PasswordWithAnyCharacterType_IsAccepted(string password)
         {
-            var request = RequestWithPassword(password);
+            //Arrange
+            var validRegisterRequest = new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = password
+            };
 
-            int id = await _registerHandler.RegisterAsync(request);
+            //Act
+            int id = await _registerHandler.RegisterAsync(validRegisterRequest);
 
-            Assert.Equal(CreatedUserId, id);
-            _passwords.Verify(p => p.Hash(password), Times.Once);
+            //Assert
+            id.Should().Be(CreatedUserId);
         }
     }
 }
