@@ -2602,6 +2602,19 @@
       "CreateTripRequest": {
         "type": "object",
         "properties": {
+          "status": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/TripStatus"
+              }
+            ]
+          },
           "startDate": {
             "type": "string",
             "format": "date-time",
