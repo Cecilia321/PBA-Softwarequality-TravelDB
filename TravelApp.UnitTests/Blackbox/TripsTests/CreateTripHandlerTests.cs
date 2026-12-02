@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P10, P16 and P18 (oprettelse af rejse, FR-13, FR-14, FR-15-FR-18)</summary>
+/// <summary>Black-box tests for P10, P16 and P18 (oprettelse af rejse, FR-13–FR-18)</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
