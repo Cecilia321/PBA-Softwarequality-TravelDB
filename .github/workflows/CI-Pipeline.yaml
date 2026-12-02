@@ -26,13 +26,13 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: CI
 
-      ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
+      ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB_Test;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
 
       ExternalApi__CountriesDev: "https://countries.dev/"
 
       Postman__Enabled: "false"
 
-    # GitHub automatically starts and removes this container.
+    # GitHub starts this container and removes it when the job ends.
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -153,13 +153,13 @@ jobs:
       #       -p:EnforceCodeStyleInBuild=false \
       #       2>&1 | tee ci-results/static-analysis.log
 
-      # 9. Initialize SQL Server database
-      - name: Create TravelApp database
+      # 9. Initialize TravelAppDB_Test on the service container. The API and the integration tests both use it.
+      - name: Create TravelAppDB_Test database
         run: >-
           docker exec ${{ job.services.sqlserver.id }}
           /opt/mssql-tools18/bin/sqlcmd
           -S localhost -U sa -C -b
-          -Q "CREATE DATABASE [TravelAppDB];"
+          -Q "CREATE DATABASE [TravelAppDB_Test];"
 
       - name: Import database scripts
         run: |
@@ -176,7 +176,7 @@ jobs:
 
               /opt/mssql-tools18/bin/sqlcmd \
                 -S localhost -U sa -C -b -I \
-                -d TravelAppDB \
+                -d TravelAppDB_Test \
                 -i "$script"
             done
           ' 2>&1 | tee ci-results/database-setup.log
@@ -186,19 +186,20 @@ jobs:
           docker exec ${{ job.services.sqlserver.id }}
           /opt/mssql-tools18/bin/sqlcmd
           -S localhost -U sa -C -b
-          -d TravelAppDB
+          -d TravelAppDB_Test
           -Q "SELECT COUNT(*) AS CityCount FROM dbo.City;
           SELECT TOP (5) * FROM dbo.vw_UserProfile;"
 
       # 10. Integration Tests
-      # Enable when the integration test project exists.
-      # - name: Integration Tests
-      #   env:
-      #     TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
-      #   run: |
-      #     dotnet test --project tests/TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
-      #       --configuration Release --no-build \
-      #       2>&1 | tee ci-results/integration/integration-tests.log
+      # Same server, password, and database as ConnectionStrings__TravelDb above.
+      - name: Integration Tests
+        env:
+          TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
+        run: |
+          dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
+            --configuration Release \
+            --no-build \
+            2>&1 | tee ci-results/integration/integration-tests.log
 
       # 11. Complete SonarQube analysis
       # Enable together with Begin SonarQube analysis.

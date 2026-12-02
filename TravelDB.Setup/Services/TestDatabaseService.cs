@@ -1,48 +1,100 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace TravelDb.Setup.Services;
 
 /// <summary>Creates a fresh, migrated database for integration tests.</summary>
 public class TestDatabaseService
 {
-    public const string DatabaseName = "TravelAppDB_Test";
-    private const string Password = "TravelDB!2026Local";   // same as Program.cs
-
-    private static readonly string MasterConnectionString =
-        $"Server=localhost,14330;Database=master;User Id=sa;Password={Password};TrustServerCertificate=True;Encrypt=False;";
-
     /// <summary>Connection string for the test database.</summary>
-    public static string ConnectionString { get; } =
-        $"Server=localhost,14330;Database={DatabaseName};User Id=sa;Password={Password};TrustServerCertificate=True;Encrypt=False;";
-
-    /// <summary>Starts SQL Server, then drops and recreates the test database and runs all scripts.</summary>
-    public async Task RecreateAsync()
+    public static string ConnectionString
     {
-        await new DockerService().StartAsync();
+        get
+        {
+            // Pipelinen sætter denne variabel. Lokalt er den tom, og så bruges appsettings.json.
+            string? pipelineConnectionString = Environment.GetEnvironmentVariable("TRAVELAPP_TEST_CONNECTION_STRING");
 
-        var databaseService = new DatabaseService();
-        await databaseService.WaitUntilReadyAsync(MasterConnectionString);
+            if (string.IsNullOrWhiteSpace(pipelineConnectionString) is false)
+            {
+                return pipelineConnectionString;
+            }
 
-        await DropIfExistsAsync();
-        await databaseService.CreateDatabaseIfMissingAsync(MasterConnectionString, DatabaseName);
-
-        new MigrationService().Run(ConnectionString);
+            return GetAppSettingsConnectionString();
+        }
     }
 
-    private static async Task DropIfExistsAsync()
+    /// <summary>Drops and recreates the test database and runs all scripts. Starts the local SQL Server container only when no CI connection string is set.</summary>
+    public async Task RecreateAsync()
     {
-        await using var connection = new SqlConnection(MasterConnectionString);
+        string connectionStringForTests = ConnectionString;
+        string masterConnectionString = GetMasterConnectionString(connectionStringForTests);
+        string databaseName = GetDatabaseName(connectionStringForTests);
+
+        string? githubPipelineConnectionString = Environment.GetEnvironmentVariable("TRAVELAPP_TEST_CONNECTION_STRING");
+
+        // Lokalt starter Compose containeren. I pipelinen kører GitHubs service-container allerede.
+        if (string.IsNullOrWhiteSpace(githubPipelineConnectionString))
+        {
+            await new DockerService().StartAsync();
+        }
+
+        DatabaseService databaseService = new DatabaseService();
+        await databaseService.WaitUntilReadyAsync(masterConnectionString);
+
+        await DropIfExistsAsync(masterConnectionString, databaseName);
+        await databaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
+
+        new MigrationService().Run(connectionStringForTests);
+    }
+
+    private static string GetMasterConnectionString(string testConnectionString)
+    {
+        SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(testConnectionString);
+        builder.InitialCatalog = "master"; // InitialCatalog is SqlConnectionStringBuilder property for the database name.
+        return builder.ConnectionString;
+    }
+
+    private static string GetDatabaseName(string testConnectionString)
+    {
+        string databaseName = new SqlConnectionStringBuilder(testConnectionString).InitialCatalog; // InitialCatalog is SqlConnectionStringBuilder property for the database name.
+
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            throw new InvalidOperationException("The test connection string has no database name.");
+        }
+
+        return databaseName;
+    }
+    private static string GetAppSettingsConnectionString()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        using FileStream stream = File.OpenRead(path);
+        using JsonDocument document = JsonDocument.Parse(stream);
+        JsonElement connectionStrings = document.RootElement.GetProperty("ConnectionStrings");
+        string? localConnectionString = connectionStrings.GetProperty("TravelDbTest").GetString();
+
+        if (string.IsNullOrWhiteSpace(localConnectionString))
+        {
+            throw new InvalidOperationException("ConnectionStrings:TravelDbTest is empty in appsettings.json.");
+        }
+
+        return localConnectionString;
+    }
+
+    private static async Task DropIfExistsAsync(string masterConnectionString, string databaseName)
+    {
+        await using SqlConnection connection = new SqlConnection(masterConnectionString);
         await connection.OpenAsync();
 
         string sql = $"""
-            IF DB_ID('{DatabaseName}') IS NOT NULL
+            IF DB_ID('{databaseName}') IS NOT NULL
             BEGIN
-                ALTER DATABASE [{DatabaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                DROP DATABASE [{DatabaseName}];
+                ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                DROP DATABASE [{databaseName}];
             END
             """;
 
-        await using var command = new SqlCommand(sql, connection);
+        await using SqlCommand command = new SqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync();
     }
 }
