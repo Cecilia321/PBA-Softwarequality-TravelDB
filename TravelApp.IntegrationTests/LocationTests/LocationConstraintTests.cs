@@ -55,7 +55,7 @@ public class LocationConstraintTests : IAsyncLifetime
     [Fact]
     public async Task AddCityToTripAsync_WhenCityIsAlreadyStored_ReusesTheStoredCity()
     {
-        // Arrange: registering a user stores Copenhagen (and Denmark, Europe)
+        // Arrange: registering a user, stores Copenhagen (and Denmark, Europe)
         int userId;
         await using (var userContext = _db.CreateContext())
         {
