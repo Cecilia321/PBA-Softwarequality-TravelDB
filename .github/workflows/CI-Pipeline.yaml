@@ -259,13 +259,11 @@ jobs:
         if: matrix.suite == 'standard'
         run: |
           set -o pipefail
-          mkdir -p ci-results/postman
           postman collection run postman/collections/TravelApp \
             -i "Tests" \
             --env-var "baseUrl=https://localhost:5056" \
             --insecure \
             --no-report-events \
-            --output ci-results/postman \
             2>&1 | tee ci-results/postman-tests.log
 
       - name: Run Postman database failure test
@@ -275,7 +273,6 @@ jobs:
           API_BASE_URL: https://localhost:5056
         run: |
           set -euo pipefail
-          mkdir -p ci-results/postman
           status=$(curl --insecure --silent --show-error --max-time 15 \
             --output /dev/null --write-out '%{http_code}' \
             "$API_BASE_URL/api/locations/continents")
@@ -291,7 +288,6 @@ jobs:
             --timeout-request 120000 \
             --insecure \
             --no-report-events \
-            --output ci-results/postman \
             2>&1 | tee ci-results/postman-database-failure.log
 
           # Fail if the collection did not execute this case.
@@ -370,7 +366,6 @@ jobs:
             ci-results/**/*.xml
             ci-results/**/*.trx
             ci-results/unit/coverage-report/**
-            ci-results/postman/
           if-no-files-found: warn
           retention-days: 30
 
