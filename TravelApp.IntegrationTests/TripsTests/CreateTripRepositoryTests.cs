@@ -130,23 +130,32 @@ public class CreateTripRepositoryTests : IAsyncLifetime
             SqlTripRepository trips = new SqlTripRepository(queryContext);
 
             int? savedOwnerId = await trips.GetTripOwnerIdAsync(tripId);
-            TripDetailsDTO? savedTrip = await trips.GetDetailsAsync(tripId);
+            TripDetailsDTO savedTrip = (await trips.GetDetailsAsync(tripId))!;
+
+            DateOnly savedStartDate = DateOnly.FromDateTime(savedTrip.StartDate.Value);
+            DateOnly savedEndDate = DateOnly.FromDateTime(savedTrip.EndDate.Value);
+            string? savedPlanNotes = savedTrip.PlanNotes;
+            string? savedExperienceNotes = savedTrip.ExperienceNotes;
+            string savedDestination = savedTrip.Cities[0].City;
 
             var actualTrip = new
             {
                 OwnerId = savedOwnerId,
-                StartDate = savedTrip?.StartDate is null ? null : DateOnly.FromDateTime(savedTrip.StartDate.Value),
-                EndDate = savedTrip?.EndDate is null ? null : DateOnly.FromDateTime(savedTrip.EndDate.Value),
-                PlanNotes = savedTrip?.PlanNotes,
-                ExperienceNotes = savedTrip?.ExperienceNotes,
-                Destination = savedTrip?.Cities.FirstOrDefault()?.City
+                StartDate = savedStartDate,
+                EndDate = savedEndDate,
+                PlanNotes = savedPlanNotes,
+                ExperienceNotes = savedExperienceNotes,
+                Destination = savedDestination
             };
+
+            DateOnly expectedStartDate = new DateOnly(year, month, day);
+            DateOnly expectedEndDate = expectedStartDate.AddDays(daysAfterStart);
 
             var expectedTrip = new
             {
                 OwnerId = (int?)userId,
-                StartDate = (DateOnly?)new DateOnly(year, month, day),
-                EndDate = (DateOnly?)new DateOnly(year, month, day).AddDays(daysAfterStart),
+                StartDate = expectedStartDate,
+                EndDate = expectedEndDate,
                 PlanNotes = "Besøg Tivoli",
                 ExperienceNotes = "God mad",
                 Destination = "Copenhagen"
