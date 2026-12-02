@@ -16,6 +16,11 @@ permissions:
 
 jobs:
   test:
+    name: TravelApp (${{ matrix.suite }})
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [standard, database-failure]
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -246,27 +251,60 @@ jobs:
         with:
           node-version: '22'
 
-      # 15. Install and run Newman
-      # Enable when the Postman collection and environment exist.
-      # - name: Install Newman
-      #   run: npm install --global newman
+      # 15. Run the local Postman collection against the CI API.
+      - name: Install Postman CLI
+        run: npm install --global postman-cli@1.86.0
 
-      # - name: API Tests with Newman
-      #   run: |
-      #     newman run tests/Postman/TravelApp.postman_collection.json \
-      #       -e tests/Postman/TravelApp.postman_environment.json \
-      #       --env-var "baseUrl=https://localhost:5056" \
-      #       --insecure \
-      #       --reporters cli,junit \
-      #       --reporter-junit-export ci-results/postman-tests.xml \
-      #       2>&1 | tee ci-results/postman-tests.log
+      - name: Run TravelApp API tests
+        if: matrix.suite == 'standard'
+        run: |
+          set -o pipefail
+          mkdir -p ci-results/postman
+          postman collection run postman/collections/TravelApp \
+            -i "Tests" \
+            --env-var "baseUrl=https://localhost:5056" \
+            --insecure \
+            --no-report-events \
+            --output ci-results/postman \
+            2>&1 | tee ci-results/postman-tests.log
+
+      - name: Run Postman database failure test
+        if: matrix.suite == 'database-failure'
+        env:
+          SQL_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+          API_BASE_URL: https://localhost:5056
+        run: |
+          set -euo pipefail
+          mkdir -p ci-results/postman
+          status=$(curl --insecure --silent --show-error --max-time 15 \
+            --output /dev/null --write-out '%{http_code}' \
+            "$API_BASE_URL/api/locations/continents")
+          echo "Continents before stopping SQL Server: HTTP $status"
+          test "$status" = 200
+
+          docker stop "$SQL_CONTAINER_ID"
+
+          postman collection run postman/collections/TravelApp \
+            -i "Tests/Isolated failure cases/Locations" \
+            --env-var "faultBaseUrl=$API_BASE_URL" \
+            --env-var "faultCase=Getcontinents500" \
+            --timeout-request 120000 \
+            --insecure \
+            --no-report-events \
+            --output ci-results/postman \
+            2>&1 | tee ci-results/postman-database-failure.log
+
+          # Fail if the collection did not execute this case.
+          grep -Fq "Getcontinents_WhenSimulatedfailure_ShouldReturn500" ci-results/postman-database-failure.log
 
       # 16. Install Angular dependencies
       - name: Install Angular dependencies
+        if: matrix.suite == 'standard'
         run: npm ci --prefix TravelApp.Frontend/travel-app-frontend
 
       # 17. Build Angular frontend
       - name: Build Angular frontend
+        if: matrix.suite == 'standard'
         run: |
           npm --prefix TravelApp.Frontend/travel-app-frontend run build \
             2>&1 | tee ci-results/frontend-build.log
@@ -326,12 +364,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: travelapp-ci-results
+          name: travelapp-ci-results-${{ matrix.suite }}
           path: |
             ci-results/**/*.log
             ci-results/**/*.xml
             ci-results/**/*.trx
             ci-results/unit/coverage-report/**
+            ci-results/postman/
           if-no-files-found: warn
           retention-days: 30
 
