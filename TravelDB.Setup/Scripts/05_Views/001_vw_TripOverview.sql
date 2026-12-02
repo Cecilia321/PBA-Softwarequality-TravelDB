@@ -7,17 +7,7 @@ SELECT
     t.Id AS TripId,
     t.StartDate,
     t.EndDate,
-
-    CASE
-        WHEN t.StartDate IS NULL
-          OR t.EndDate IS NULL
-        THEN 0
-        ELSE DATEDIFF(
-            DAY,
-            t.StartDate,
-            t.EndDate
-        ) + 1
-    END AS DurationDays,
+    dbo.GetDurationOfTrip(t.Id) AS DurationDays,
 
     CASE t.TripStatus
         WHEN 0 THEN N'Planlagt'
