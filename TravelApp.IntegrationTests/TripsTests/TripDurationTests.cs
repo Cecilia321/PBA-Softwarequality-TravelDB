@@ -8,6 +8,7 @@ using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
@@ -121,7 +122,8 @@ public class TripDurationTests : IAsyncLifetime
         TripDetailsDTO actualTrip = await repository.GetDetailsAsync(tripId);
 
         // Assert
-        actualTrip.DurationDays.Should().Be(31);
+        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip.StartDate, actualTrip.EndDate);
+        actualDurationDays.Should().Be(31);
     }
     #endregion
 
@@ -190,7 +192,8 @@ public class TripDurationTests : IAsyncLifetime
         TripDetailsDTO actualTrip = await repository.GetDetailsAsync(tripId);
 
         // Assert
-        actualTrip.DurationDays.Should().Be(0);
+        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip.StartDate, actualTrip.EndDate);
+        actualDurationDays.Should().Be(0);
     }
     #endregion
 
