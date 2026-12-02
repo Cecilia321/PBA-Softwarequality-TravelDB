@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
@@ -17,15 +18,20 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
         private const int CreatedUserId = 42;
         private const int CopenhagenId = 2618425;
 
+        private NewAccount? _stored;
+
         private readonly Mock<IExternalLocationsClient> _locations = new();
         private readonly Mock<IUserAccountRepository> _userAccounts = new();
         private readonly Mock<IAccountPasswordHasher> _passwords = new();
+
         private readonly FakeTimeProvider _clock =
             new(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));
+
         private readonly RegisterHandler _registerHandler;
 
         public RegisterHandlerTests()
         {
+            // Mock external city and country responses.
             _locations
                 .Setup(c => c.GetCityByIdAsync(CopenhagenId))
                 .ReturnsAsync(new ExternalCityDTO
@@ -45,17 +51,25 @@ namespace TravelApp.UnitTests.Blackbox.AccountTests
                     Subregion = "Northern Europe"
                 });
 
+            // Return a fixed hash instead of using the real password hasher.
             _passwords
                 .Setup(p => p.Hash(It.IsAny<string>()))
                 .Returns("hashed");
 
+            // Capture the account passed to the repository.
             _userAccounts
                 .Setup(u => u.CreateAsync(It.IsAny<NewAccount>()))
+                .Callback<NewAccount>(account => _stored = account)
                 .ReturnsAsync(new User { Id = CreatedUserId });
 
+            // Create the handler with mocked dependencies.
             var cities = new GetExternalCityAndCountryHandler(_locations.Object);
 
-            _registerHandler = new RegisterHandler(cities, _userAccounts.Object, _passwords.Object, _clock);
+            _registerHandler = new RegisterHandler(
+                cities,
+                _userAccounts.Object,
+                _passwords.Object,
+                _clock);
         }
 
         //P5
