@@ -1,0 +1,27 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/auth/login"
+  method: POST
+  headers:
+    Accept: text/plain
+  body:
+    type: json
+    content: |-
+      {
+        "userName": "string",
+        "password": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "userId": 7549,
+        "userName": "string",
+        "isAdmin": false
+      }
+order: 1000

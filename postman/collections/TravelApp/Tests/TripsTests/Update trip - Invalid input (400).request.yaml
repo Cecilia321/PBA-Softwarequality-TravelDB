@@ -1,0 +1,93 @@
+$kind: http-request
+name: 'Update trip - Invalid input (400)'
+method: PUT
+url: '{{baseUrl}}/api/trips/{{tripId}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "Planned",
+      "planNotes": "{{longNotes}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      const password = pm.variables.get("testPassword") || "PostmanTest42!";
+
+      async function registerAccount() {
+          const userName = pm.variables.replaceIn("pm_{{$guid}}").replaceAll("-", "").slice(0, 27);
+          const response = await setup("POST", "/api/auth/register", [201], {
+              firstName: "Postman",
+              lastName: "Test",
+              birthday: "2000-05-15",
+              externalCityId: 2618425,
+              userName,
+              password
+          });
+          return { userName, userId: response.json().userId };
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      const { userName, userId } = await registerAccount();
+      pm.variables.set("userName", userName);
+      pm.variables.set("userId", String(userId));
+      pm.variables.set("effectivePassword", password);
+
+      await setup("POST", "/api/auth/login", [200], { userName, password });
+
+      const createdTrip = await setup("POST", "/api/trips", [201], {
+          status: "Planned",
+          startDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+          endDate: new Date(Date.now() + 10 * 86400000).toISOString(),
+          planNotes: "Postman fixture",
+          externalCityIds: []
+      });
+      const tripId = createdTrip.json().id;
+      pm.variables.set("tripId", String(tripId));
+
+      pm.variables.set("longNotes", "A".repeat(1025));
+  - type: afterResponse
+    code: |-
+      // Check that updating a trip rejects invalid input (HTTP 400).
+      pm.test("Updatetrip_WhenInvalidinput_ShouldReturn400", function () {
+          // Arrange
+          const expected = 400;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+
+      // Check that validation identifies the plan notes as too long.
+      pm.test("UpdateTrip_WhenPlanNotesAreTooLong_ShouldReportPlanNotes", function () {
+          // Arrange
+          const expected = "PlanNotes";
+
+          // Act
+          const actual = Object.keys(pm.response.json().errors ?? {});
+
+          // Assert
+          pm.expect(actual).to.include(expected);
+      });
+order: 41000
