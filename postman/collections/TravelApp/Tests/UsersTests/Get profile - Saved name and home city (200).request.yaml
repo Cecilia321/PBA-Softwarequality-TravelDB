@@ -1,0 +1,87 @@
+$kind: http-request
+name: 'Get profile - Saved name and home city (200)'
+method: GET
+url: '{{baseUrl}}/api/users/{{userId}}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      const password = pm.variables.get("testPassword") || "PostmanTest42!";
+
+      async function registerAccount() {
+          const userName = pm.variables.replaceIn("pm_{{$guid}}").replaceAll("-", "").slice(0, 27);
+          const response = await setup("POST", "/api/auth/register", [201], {
+              firstName: "Postman",
+              lastName: "Test",
+              birthday: "2000-05-15",
+              externalCityId: 2618425,
+              userName,
+              password
+          });
+          return { userName, userId: response.json().userId };
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      const { userName, userId } = await registerAccount();
+      pm.variables.set("userName", userName);
+      pm.variables.set("userId", String(userId));
+      pm.variables.set("effectivePassword", password);
+
+      await setup("POST", "/api/auth/login", [200], { userName, password });
+
+      await setup("PUT", `/api/users/${userId}`, [200], { firstName: "Opdateret" });
+
+      await setup("PUT", `/api/users/${userId}/home-city`, [204], { externalCityId: 2950159 });
+  - type: afterResponse
+    code: |-
+      // Check that reading a user profile succeeds (HTTP 200).
+      pm.test("Getprofile_WhenSuccess_ShouldReturn200", function () {
+          // Arrange
+          const expected = 200;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      // Check that a fresh profile request returns the saved home city.
+      pm.test("GetProfile_AfterUpdate_ShouldReturnNewHomeCity", function () {
+          // Arrange
+          const expected = "Berlin";
+      
+          // Act
+          const actual = pm.response.json().homeCity;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      
+      // Check that updating the profile leaves its existing last name in place.
+      pm.test("GetProfile_AfterUpdate_ShouldPreserveLastName", function () {
+          // Arrange
+          const expected = "Opdateret Test";
+      
+          // Act
+          const actual = pm.response.json().fullName;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 36000

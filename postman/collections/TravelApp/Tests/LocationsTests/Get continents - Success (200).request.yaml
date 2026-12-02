@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Get continents - Success (200)'
+method: GET
+url: '{{baseUrl}}/api/locations/continents'
+scripts:
+  - type: afterResponse
+    code: |-
+      // Check that listing continents succeeds (HTTP 200).
+      pm.test("Getcontinents_WhenSuccess_ShouldReturn200", function () {
+          // Arrange
+          const expected = 200;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      // Check that the continent list includes Europe.
+      pm.test("Continents_ShouldIncludeEurope", function () {
+          // Arrange
+          const expected = "Europe";
+      
+          // Act
+          const actual = pm.response.json().map(row => row.name);
+      
+          // Assert
+          pm.expect(actual).to.include(expected);
+      });
+order: 15000

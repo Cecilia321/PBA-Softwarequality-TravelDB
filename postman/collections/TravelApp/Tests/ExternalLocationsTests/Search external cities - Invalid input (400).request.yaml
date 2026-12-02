@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Search external cities - Invalid input (400)'
+method: GET
+url: '{{baseUrl}}/api/external-locations/cities?CityName=Copenhagen&CountryCode=DNK'
+queryParams:
+  - key: CityName
+    value: 'Copenhagen'
+  - key: CountryCode
+    value: 'DNK'
+scripts:
+  - type: afterResponse
+    code: |-
+      // Check that searching the external city catalogue rejects invalid input (HTTP 400).
+      pm.test("Searchexternalcities_WhenInvalidinput_ShouldReturn400", function () {
+          // Arrange
+          const expected = 400;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+
+      // Check that the 400 explains why the country code was rejected.
+      pm.test("ExternalCities_WhenCountryCodeIsTooLong_ShouldExplainValidationError", function () {
+          // Arrange
+          const expected = "Landekoden skal være på to bogstaver.";
+
+          // Act
+          const actual = pm.response.json().error;
+
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 13000

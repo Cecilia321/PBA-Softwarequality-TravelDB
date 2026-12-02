@@ -1,0 +1,7 @@
+name: TravelApp Local
+values:
+  - key: baseUrl
+    value: 'https://localhost:7189'
+    enabled: true
+    type: default
+    description: HTTPS URL of the local TravelApp API.

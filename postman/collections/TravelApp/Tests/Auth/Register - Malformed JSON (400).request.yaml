@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Register - Malformed JSON (400)'
+method: POST
+url: '{{baseUrl}}/api/auth/register'
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {"firstName":
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.variables.set("effectivePassword", pm.variables.get("testPassword") || "PostmanTest42!");
+      pm.variables.set("newUserName", `pmreg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`);
+  - type: afterResponse
+    code: |-
+      // Check that registering an account rejects malformed JSON (HTTP 400).
+      pm.test("Register_WhenMalformedJSON_ShouldReturn400", function () {
+          // Arrange
+          const expected = 400;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 103000
