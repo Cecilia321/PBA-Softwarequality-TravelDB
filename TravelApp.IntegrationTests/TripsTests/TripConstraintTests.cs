@@ -347,8 +347,6 @@ public class TripConstraintTests : IAsyncLifetime
         int storedTrips = await verifyContext.Trips.CountAsync();
 
         storedTrips.Should().Be(0);
-
-
     }
     #endregion
 

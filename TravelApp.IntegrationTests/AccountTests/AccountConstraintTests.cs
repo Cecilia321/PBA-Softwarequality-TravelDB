@@ -72,24 +72,31 @@ public class AccountConstraintTests : IAsyncLifetime
         }
 
         // Act: the second registration uses the same username (and a different password)
-        await using var secondContext = _db.CreateContext();
-        var secondHandler = new RegisterHandler(
-            _cities, new SqlUserAccountRepository(secondContext), new AspNetPasswordHasher(), TimeProvider.System);
-
-        Func<Task> act = () => secondHandler.RegisterAsync(new RegisterRequest
+        await using (var secondContext = _db.CreateContext())
         {
-            FirstName = "Anna",
-            LastName = "Hansen",
-            Birthday = new DateOnly(1990, 1, 1),
-            UserName = "anna123",
-            ExternalCityId = CopenhagenId,
-            Password = "Other456!"
-        });
+            var secondHandler = new RegisterHandler(
+                _cities,
+                new SqlUserAccountRepository(secondContext),
+                new AspNetPasswordHasher(),
+                TimeProvider.System);
 
-        // Assert
-        await act.Should().ThrowAsync<TravelAppConflictException>();
+            Func<Task> act = () => secondHandler.RegisterAsync(new RegisterRequest
+            {
+                FirstName = "Anna",
+                LastName = "Hansen",
+                Birthday = new DateOnly(1990, 1, 1),
+                UserName = "anna123",
+                ExternalCityId = CopenhagenId,
+                Password = "Other456!"
+            });
 
+            // Assert
+            await act.Should().ThrowAsync<TravelAppConflictException>();
+        }
+
+        // Verify that only one account was stored.
         await using var verifyContext = _db.CreateContext();
+
         int allAccounts = await verifyContext.UserAccounts.CountAsync();
 
         allAccounts.Should().Be(1);
