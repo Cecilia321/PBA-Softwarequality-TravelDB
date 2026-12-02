@@ -119,10 +119,10 @@ public class TripDurationTests : IAsyncLifetime
 
         SqlTripRepository repository = new SqlTripRepository(queryContext);
 
-        TripDetailsDTO actualTrip = await repository.GetDetailsAsync(tripId);
+        TripDetailsDTO? actualTrip = await repository.GetDetailsAsync(tripId);
 
         // Assert
-        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip.StartDate, actualTrip.EndDate);
+        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip!.StartDate, actualTrip.EndDate);
         actualDurationDays.Should().Be(31);
     }
     #endregion
@@ -133,7 +133,7 @@ public class TripDurationTests : IAsyncLifetime
     [InlineData(null, "2027-07-31")]
     [InlineData("2027-07-01", null)]
     [InlineData(null, null)]
-    public async Task GetDetailsAsync_NullDates_ReturnsDurationOf0(string startDate, string endDate)
+    public async Task GetDetailsAsync_NullDates_ReturnsDurationOf0(string? startDate, string? endDate)
     {
         // Arrange
         // - Create a new user - Anna
@@ -189,10 +189,10 @@ public class TripDurationTests : IAsyncLifetime
 
         SqlTripRepository repository = new SqlTripRepository(queryContext);
 
-        TripDetailsDTO actualTrip = await repository.GetDetailsAsync(tripId);
+        TripDetailsDTO? actualTrip = await repository.GetDetailsAsync(tripId);
 
         // Assert
-        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip.StartDate, actualTrip.EndDate);
+        int actualDurationDays = TripRules.CountInclusiveDurationDays(actualTrip!.StartDate, actualTrip.EndDate);
         actualDurationDays.Should().Be(0);
     }
     #endregion
@@ -232,8 +232,6 @@ public class TripDurationTests : IAsyncLifetime
         // - Create a trip lasting 30 days
         DateTime startDate = DateTime.Parse("2027-07-31");
         DateTime endDate = DateTime.Parse("2027-07-01");
-
-        int tripId;
 
         // Arrange
         await using var tripContext = _db.CreateContext();

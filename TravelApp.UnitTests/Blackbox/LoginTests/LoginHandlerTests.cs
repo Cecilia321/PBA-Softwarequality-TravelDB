@@ -41,10 +41,10 @@ public class LoginHandlerTests
         };
 
         //Act
-        LoginResponse validResponse = await _loginHandler.LoginAsync(validRequest);
-        
+        LoginResponse? validResponse = await _loginHandler.LoginAsync(validRequest);
+
         //Assert
-        validResponse.UserName.Should().Be(UserName);
+        validResponse!.UserName.Should().Be(UserName);
     }
 
     // P8-T02 (negative): unknown username, empty username

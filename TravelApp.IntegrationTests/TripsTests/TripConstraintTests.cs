@@ -101,7 +101,7 @@ public class TripConstraintTests : IAsyncLifetime
 
         // Assert
         await using var verifyContext = _db.CreateContext();
-        int storedTrips = await verifyContext.Trips.CountAsync(trip => trip.Id == tripId);
+        int storedTrips = await verifyContext.Trips.CountAsync(trip => trip.Id == tripId, TestContext.Current.CancellationToken);
 
         storedTrips.Should().Be(1);
     }
@@ -152,7 +152,7 @@ public class TripConstraintTests : IAsyncLifetime
         sqlException.Message.Should().Contain("CK_Trip_DateRange");
 
         await using var verifyContext = _db.CreateContext();
-        int storedTrips = await verifyContext.Trips.CountAsync();
+        int storedTrips = await verifyContext.Trips.CountAsync(TestContext.Current.CancellationToken);
 
         storedTrips.Should().Be(0);
     }
@@ -203,7 +203,7 @@ public class TripConstraintTests : IAsyncLifetime
         TripStatus storedStatus = await verifyContext.Trips
             .Where(trip => trip.Id == tripId)
             .Select(trip => trip.Status)
-            .SingleAsync();
+            .SingleAsync(TestContext.Current.CancellationToken);
 
         storedStatus.Should().Be(status);
     }
@@ -250,7 +250,7 @@ public class TripConstraintTests : IAsyncLifetime
         sqlException.Message.Should().Contain("CK_Trip_TripStatus");
 
         await using var verifyContext = _db.CreateContext();
-        int storedTrips = await verifyContext.Trips.CountAsync();
+        int storedTrips = await verifyContext.Trips.CountAsync(TestContext.Current.CancellationToken);
 
         storedTrips.Should().Be(0);
     }
@@ -310,13 +310,13 @@ public class TripConstraintTests : IAsyncLifetime
         // Act: delete Anna's user row
         await using (var deleteContext = _db.CreateContext())
         {
-            await deleteContext.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM dbo.[User] WHERE Id = {annaId}");
+            await deleteContext.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM dbo.[User] WHERE Id = {annaId}", TestContext.Current.CancellationToken);
         }
 
         // Assert: Anna's trips are gone, Bella's trip is untouched
         await using var verifyContext = _db.CreateContext();
-        int annasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == annaId);
-        int bellasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == bellaId);
+        int annasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == annaId, TestContext.Current.CancellationToken);
+        int bellasTrips = await verifyContext.Trips.CountAsync(trip => trip.UserId == bellaId, TestContext.Current.CancellationToken);
 
         annasTrips.Should().Be(0);
         bellasTrips.Should().Be(1);
@@ -344,7 +344,7 @@ public class TripConstraintTests : IAsyncLifetime
 
         await using var verifyContext = _db.CreateContext();
 
-        int storedTrips = await verifyContext.Trips.CountAsync();
+        int storedTrips = await verifyContext.Trips.CountAsync(TestContext.Current.CancellationToken);
 
         storedTrips.Should().Be(0);
     }
@@ -408,12 +408,12 @@ public class TripConstraintTests : IAsyncLifetime
 
         // Assert: only the other trip's stop is left, and the city itself is still stored
         await using var connection = new SqlConnection(_db.ConnectionString);
-        await connection.OpenAsync();
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new SqlCommand("SELECT COUNT(*) FROM dbo.TripStop", connection);
-        int remainingStops = (int)(await command.ExecuteScalarAsync())!;
+        int remainingStops = (int)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
 
         await using var verifyContext = _db.CreateContext();
-        int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId);
+        int storedCities = await verifyContext.Cities.CountAsync(city => city.ExternalCityId == CopenhagenId, TestContext.Current.CancellationToken);
 
         remainingStops.Should().Be(1);
         storedCities.Should().Be(1);

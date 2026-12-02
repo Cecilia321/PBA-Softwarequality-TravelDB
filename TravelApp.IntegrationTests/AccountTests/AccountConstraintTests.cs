@@ -97,7 +97,7 @@ public class AccountConstraintTests : IAsyncLifetime
         // Verify that only one account was stored.
         await using var verifyContext = _db.CreateContext();
 
-        int allAccounts = await verifyContext.UserAccounts.CountAsync();
+        int allAccounts = await verifyContext.UserAccounts.CountAsync(TestContext.Current.CancellationToken);
 
         allAccounts.Should().Be(1);
     }
