@@ -1,0 +1,46 @@
+$kind: http-request
+name: 'Update profile - No session (401)'
+method: PUT
+url: '{{baseUrl}}/api/users/{{userId}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {"firstName": "Opdateret"}
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      pm.variables.set("userId", "2147483647");
+  - type: afterResponse
+    code: |-
+      // Check that updating a user profile requires an authenticated session (HTTP 401).
+      pm.test("Updateprofile_WhenNosession_ShouldReturn401", function () {
+          // Arrange
+          const expected = 401;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 89000

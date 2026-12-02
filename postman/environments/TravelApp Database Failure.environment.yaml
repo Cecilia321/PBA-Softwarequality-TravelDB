@@ -1,0 +1,12 @@
+name: TravelApp Database Failure
+values:
+  - key: faultBaseUrl
+    value: 'https://localhost:7190'
+    enabled: true
+    type: default
+    description: HTTPS address of the isolated local API instance.
+  - key: faultCase
+    value: 'Getcontinents500'
+    enabled: true
+    type: default
+    description: Enables the continents database failure request.

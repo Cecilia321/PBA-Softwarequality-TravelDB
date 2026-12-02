@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'Get countries - Invalid continent ID (400)'
+method: GET
+url: '{{baseUrl}}/api/locations/countries?continentId=abc'
+queryParams:
+  - key: continentId
+    value: 'abc'
+scripts:
+  - type: afterResponse
+    code: |-
+      // Check that a non-numeric continent ID is rejected.
+      pm.test("GetCountries_WhenContinentIdIsNotNumeric_ShouldReturn400", function () {
+          // Arrange
+          const expected = 400;
+
+          // Act
+          const actual = pm.response.code;
+
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+
+      // Check that the response identifies the invalid query parameter.
+      pm.test("GetCountries_WhenContinentIdIsNotNumeric_ShouldIdentifyInvalidField", function () {
+          // Arrange
+          const expected = "continentId";
+
+          // Act
+          const actual = Object.keys(pm.response.json().errors ?? {});
+
+          // Assert
+          pm.expect(actual).to.include(expected);
+      });
+order: 17500

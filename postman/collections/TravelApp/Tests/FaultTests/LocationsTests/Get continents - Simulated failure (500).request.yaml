@@ -1,0 +1,38 @@
+$kind: http-request
+name: 'Get continents - Simulated failure (500)'
+method: GET
+url: '{{faultBaseUrl}}/api/locations/continents'
+description: 'Use an isolated API with faultBaseUrl and faultCase=Getcontinents500. Stop the isolated SQL Server after confirming HTTP 200 from this endpoint.'
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (pm.variables.get("faultCase") !== "Getcontinents500" || !pm.variables.get("faultBaseUrl")) {
+          pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    code: |-
+      // Check that listing continents reports the simulated server failure (HTTP 500).
+      pm.test("Getcontinents_WhenSimulatedfailure_ShouldReturn500", function () {
+          // Arrange
+          const expected = 500;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+
+      // Check that the JSON response contains a non-empty error message.
+      pm.test("GetContinents_WhenDatabaseIsUnavailable_ShouldIncludeError", function () {
+          // Arrange
+          const expected = true;
+
+          // Act
+          const error = pm.response.json().error;
+          const actual = typeof error === "string" && error.trim().length > 0;
+
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 16000

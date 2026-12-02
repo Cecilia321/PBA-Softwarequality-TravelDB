@@ -1,0 +1,87 @@
+$kind: http-request
+name: 'Create trip - Success (201)'
+method: POST
+url: '{{baseUrl}}/api/trips'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "Planned",
+      "startDate": "{{tripStartDate}}",
+      "endDate": "{{tripEndDate}}",
+      "planNotes": "CI trip",
+      "externalCityIds": []
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      const password = pm.variables.get("testPassword") || "PostmanTest42!";
+
+      async function registerAccount() {
+          const userName = pm.variables.replaceIn("pm_{{$guid}}").replaceAll("-", "").slice(0, 27);
+          const response = await setup("POST", "/api/auth/register", [201], {
+              firstName: "Postman",
+              lastName: "Test",
+              birthday: "2000-05-15",
+              externalCityId: 2618425,
+              userName,
+              password
+          });
+          return { userName, userId: response.json().userId };
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      const { userName, userId } = await registerAccount();
+      pm.variables.set("userName", userName);
+      pm.variables.set("userId", String(userId));
+      pm.variables.set("effectivePassword", password);
+
+      await setup("POST", "/api/auth/login", [200], { userName, password });
+
+      pm.variables.set("tripStartDate", new Date(Date.now() + 7 * 86400000).toISOString());
+      pm.variables.set("tripEndDate", new Date(Date.now() + 10 * 86400000).toISOString());
+  - type: afterResponse
+    code: |-
+      // Check that creating a trip succeeds (HTTP 201).
+      pm.test("Createtrip_WhenSuccess_ShouldReturn201", function () {
+          // Arrange
+          const expected = 201;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      // Check that the new trip has a positive ID.
+      pm.test("CreateTrip_ShouldReturnPositiveId", function () {
+          // Arrange
+          const expected = true;
+      
+          // Act
+          const actual = Number.isInteger(pm.response.json().id) && pm.response.json().id > 0;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      
+order: 34000

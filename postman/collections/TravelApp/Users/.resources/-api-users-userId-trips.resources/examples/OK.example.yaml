@@ -28,8 +28,8 @@ response:
         "items": [
           {
             "id": 1207,
-            "startDate": "2015-11-23T16:33:30.644Z",
-            "endDate": "1959-06-02T16:15:38.845Z",
+            "startDate": "2015-11-26T16:23:54.411Z",
+            "endDate": "1959-06-05T16:06:02.612Z",
             "durationDays": 8539,
             "isCompleted": false,
             "status": "string",
@@ -48,8 +48,8 @@ response:
           },
           {
             "id": 2207,
-            "startDate": "2003-06-25T23:44:40.059Z",
-            "endDate": "2016-10-19T09:01:05.145Z",
+            "startDate": "2003-06-28T23:35:03.827Z",
+            "endDate": "2016-10-22T08:51:28.913Z",
             "durationDays": 4422,
             "isCompleted": false,
             "status": "string",

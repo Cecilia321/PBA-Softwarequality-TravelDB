@@ -1,0 +1,71 @@
+$kind: http-request
+name: 'Get visited countries - Success (200)'
+method: GET
+url: '{{baseUrl}}/api/users/{{userId}}/visited-countries'
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      const password = pm.variables.get("testPassword") || "PostmanTest42!";
+
+      async function registerAccount() {
+          const userName = pm.variables.replaceIn("pm_{{$guid}}").replaceAll("-", "").slice(0, 27);
+          const response = await setup("POST", "/api/auth/register", [201], {
+              firstName: "Postman",
+              lastName: "Test",
+              birthday: "2000-05-15",
+              externalCityId: 2618425,
+              userName,
+              password
+          });
+          return { userName, userId: response.json().userId };
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      const { userName, userId } = await registerAccount();
+      pm.variables.set("userName", userName);
+      pm.variables.set("userId", String(userId));
+      pm.variables.set("effectivePassword", password);
+
+      await setup("POST", "/api/auth/login", [200], { userName, password });
+  - type: afterResponse
+    code: |-
+      // Check that listing visited countries succeeds (HTTP 200).
+      pm.test("Getvisitedcountries_WhenSuccess_ShouldReturn200", function () {
+          // Arrange
+          const expected = 200;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+      // Check that a user with no completed trips has no visited countries.
+      pm.test("VisitedCountries_WithoutCompletedTrips_ShouldBeEmpty", function () {
+          // Arrange
+          const expected = [];
+      
+          // Act
+          const actual = pm.response.json();
+      
+          // Assert
+          pm.expect(actual).to.deep.equal(expected);
+      });
+order: 69000

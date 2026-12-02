@@ -1,0 +1,54 @@
+$kind: http-request
+url: "{{baseUrl}}/api/personal-data/persons?count=100"
+method: GET
+queryParams:
+  count: "100"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"GetPersons_WhenCountIs100_ShouldReturnArray\", function () {\r
+
+      \    // Arrange\r
+
+      \    const responseBody = pm.response.json();\r
+
+      \    const persons = responseBody;\r
+
+      \r
+
+      \    // Act\r
+
+      \    const isArray = Array.isArray(persons);\r
+
+      \r
+
+      \    // Assert\r
+
+      \    pm.expect(isArray).to.be.true;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"GetPersons_WhenCountIs100_ShouldReturn100Persons\", function () {\r
+
+      \    // Arrange\r
+
+      \    const responseBody = pm.response.json();\r
+
+      \    const expectedCount = 100;\r
+
+      \r
+
+      \    // Act\r
+
+      \    const actualCount = responseBody.length;\r
+
+      \r
+
+      \    // Assert\r
+
+      \    pm.expect(actualCount).to.equal(expectedCount);\r
+
+      });"
+    language: text/javascript
+order: 3000
