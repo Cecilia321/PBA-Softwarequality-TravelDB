@@ -39,7 +39,16 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
             AccessRules.RequireCurrentUserIsOwnerOrAdmin(_currentUser, tripOwnerId, "Du kan ikke se en anden brugers rejser.");
 
             PagedResultDTO<TripSummaryDTO> trips = await _trips.GetSummariesByUserAsync(tripOwnerId, countryId, continentId, pageNumber, pageSize);
-
+            if (trips.Items.Any(trip => trip.UserId == tripOwnerId) is false)
+            {
+                return new PagedResultDTO<GetTripsResponse>
+                {
+                    Items = new List<GetTripsResponse>(),
+                    TotalCount = 0,
+                    PageNumber = pageNumber,
+                    PageSize = pageSize
+                };
+            }
             return new PagedResultDTO<GetTripsResponse>
             {
                 Items = trips.Items.Select(trip => new GetTripsResponse

@@ -75,38 +75,72 @@ jobs:
       - name: Restore NuGet packages
         run: dotnet restore PBA-Softwarequality-TravelDB.slnx
 
+      # 5. Install Java
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
       # 5. SonarQube
-      # - name: Install SonarScanner
-      #   run: dotnet tool install --global dotnet-sonarscanner
+      - name: Install SonarScanner
+        run: dotnet tool install --global dotnet-sonarscanner
 
-      # - name: Begin SonarQube analysis
-      #   env:
-      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      #     SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-      #   run: >-
-      #     dotnet sonarscanner begin
-      #     /k:"TravelApp"
-      #     /d:sonar.host.url="$SONAR_HOST_URL"
-      #     /d:sonar.token="$SONAR_TOKEN"
-      #     /d:sonar.qualitygate.wait=true
+      # RaportGenerator - generates code-coverage to HTML
+      - name: Install ReportGenerator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool
 
-      # 6. Build solution
+      # Begin static analysis
+      - name: Begin SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin \
+            /k:"Cecilia321_PBA-Softwarequality-TravelDB" \
+            /o:"cecilia321" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.vscoveragexml.reportsPaths="ci-results/unit/coverage.xml" \
+            2>&1 | tee ci-results/sonar-begin.log
+
+       # 6. Build solution
       - name: Build backend
         run: |
           dotnet build PBA-Softwarequality-TravelDB.slnx \
-            --configuration Release --no-restore \
+            --configuration Release \
+            --no-restore \
+            --no-incremental \
             2>&1 | tee ci-results/backend-build.log
 
       # 7. Unit Tests with Code Coverage
-      # Requires Microsoft.Testing.Platform and CodeCoverage extension.
-      # - name: Unit Tests with Code Coverage
-      #   run: |
-      #     dotnet test --project tests/TravelApp.UnitTests/TravelApp.UnitTests.csproj \
-      #       --configuration Release --no-build \
-      #       --coverage \
-      #       --coverage-output-format cobertura \
-      #       --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.cobertura.xml" \
-      #       2>&1 | tee ci-results/unit/unit-tests.log
+      - name: Unit Tests with Code Coverage
+        run: |
+          dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj \
+            --configuration Release \
+            --no-build \
+            --coverage \
+            --coverage-output-format xml \
+            --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.xml" \
+            2>&1 | tee ci-results/unit/unit-tests.log
+
+          test -s ci-results/unit/coverage.xml
+
+      # 8. Complete static analysis
+      - name: Complete SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner end \
+            /d:sonar.token="$SONAR_TOKEN" \
+            2>&1 | tee ci-results/sonar-analysis.log
+
+      # Generate HTML coverage report
+      - name: Generate Code Coverage report
+        run: |
+          reportgenerator \
+            "-reports:ci-results/unit/coverage.xml" \
+            "-targetdir:ci-results/unit/coverage-report" \
+            "-reporttypes:Html;TextSummary"
 
       # 8. Static Code Analysis with .NET analyzers (optional)
       # This does not replace the required static testing tool.
@@ -297,6 +331,7 @@ jobs:
             ci-results/**/*.log
             ci-results/**/*.xml
             ci-results/**/*.trx
+            ci-results/unit/coverage-report/**
           if-no-files-found: warn
           retention-days: 30
 
