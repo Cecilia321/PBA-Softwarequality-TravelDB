@@ -1,0 +1,24 @@
+<section class="card p-4 mb-4" aria-labelledby="trip-destinations-heading">
+  <h3 id="trip-destinations-heading">Destinationer</h3>
+  <p class="text-secondary">{{ cities().length }} / {{ maximumDestinations }} destinationer</p>
+  <div class="list-group mb-4">
+    @for (city of cities(); track city.id) {
+      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <a [routerLink]="['/destinations', city.id]"><strong>{{ city.city }}</strong></a>
+          <div class="text-secondary">{{ city.country }}, {{ city.continent }}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="removeCity(city.id)">Fjern</button>
+      </div>
+    } @empty {
+      <p>Der er endnu ikke tilføjet destinationer.</p>
+    }
+  </div>
+  <h4>Tilføj en destination</h4>
+  @if (cities().length >= maximumDestinations) {
+    <p class="text-secondary">En rejse kan maksimalt indeholde 100 destinationer.</p>
+  }
+  <app-external-city-search prefix="trip" cityInputId="tripCitySearch" countryInputId="tripCountryCode" selectionLabel="+ Tilføj"
+                            [disabled]="busy() || cities().length >= maximumDestinations"
+                            (citySelected)="addCity($event)" />
+</section>

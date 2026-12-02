@@ -1,0 +1,93 @@
+<div class="form-page">
+
+  <h1 class="page-heading">Rediger profil</h1>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (message()) {
+    <div class="alert alert-success" role="status">
+      {{ message() }}
+    </div>
+  }
+
+  <div class="card p-4 mb-4">
+
+    <h3>Rediger navn</h3>
+
+    <p class="text-secondary">
+      Udfyld kun de felter, du ønsker at ændre.
+    </p>
+
+    <form (ngSubmit)="saveProfile()">
+
+      <div class="mb-3">
+        <label class="form-label" for="editFirstName">
+          Fornavn
+        </label>
+
+        <input id="editFirstName"
+               class="form-control"
+               name="firstName"
+               [(ngModel)]="firstName"
+               maxlength="128">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="editLastName">
+          Efternavn
+        </label>
+
+        <input id="editLastName"
+               class="form-control"
+               name="lastName"
+               [(ngModel)]="lastName"
+               maxlength="128">
+      </div>
+
+      <button class="btn btn-primary"
+              type="submit"
+              [disabled]="saving() || (!firstName.trim() && !lastName.trim())">
+        Gem ændringer
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="card p-4 mb-4">
+
+    <h3>Skift hjemby</h3>
+
+    <app-external-city-search prefix="edit-profile" cityInputId="homeCity" countryInputId="homeCountryCode" [disabled]="saving()"
+                              (citySelected)="setHomeCity($event)" />
+
+  </div>
+
+  <div class="card p-4 border-danger">
+
+    <h3 class="text-danger">
+      Slet profil
+    </h3>
+
+    <p>
+      Hvis du sletter din profil,
+      slettes alle dine rejser også.
+    </p>
+
+    <button class="btn btn-outline-danger"
+            type="button" [disabled]="saving()" (click)="deleteProfile()">
+      Slet min profil
+    </button>
+
+  </div>
+
+  <a routerLink="/profile"
+     class="btn btn-outline-primary mt-3">
+    Tilbage til profil
+  </a>
+
+</div>

@@ -1,0 +1,65 @@
+<a class="btn btn-outline-primary mb-4"
+   routerLink="/destinations">
+  ← Tilbage til destinationer
+</a>
+
+@if (error()) {
+  <div class="alert alert-danger" role="alert">
+    {{ error() }}
+  </div>
+}
+
+@if (city(); as destination) {
+
+  <div class="card p-4">
+
+    <h1>{{ destination.name }}</h1>
+
+    @let statsState = stats();
+    @if (statsState.status === 'loading') {
+      <p role="status">Indlæser statistik...</p>
+    } @else if (statsState.status === 'error') {
+      <p class="text-danger" role="alert">{{ statsState.message }}</p>
+    } @else {
+      @let statistics = statsState.data;
+
+      <p class="lead text-secondary">
+        {{ statistics.country }},
+        {{ statistics.continent }}
+      </p>
+
+      <div class="row g-3 my-3">
+
+        <div class="col-md-6">
+          <div class="stat-card">
+
+            <h2>{{ statistics.tripCount }}</h2>
+            Registrerede rejser
+
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="stat-card">
+
+            <h2>{{ statistics.completedTripCount }}</h2>
+            Afsluttede rejser
+
+          </div>
+        </div>
+
+      </div>
+
+      <p class="text-secondary">
+        Statistik baseret på rejser registreret i TravelApp.
+      </p>
+
+    }
+
+  </div>
+
+} @else if (!error()) {
+
+  <p>Indlæser destination...</p>
+
+}

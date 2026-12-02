@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { NavbarComponent } from './components/navbar/navbar.component';
-import { AuthService } from './services/auth.service';
+import { NavbarComponent } from './core/layout/navbar/navbar.component';
+import { AuthService } from './core/auth/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +11,7 @@ import { AuthService } from './services/auth.service';
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
-  private auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
 
   ngOnInit() {
     this.auth.loadCurrentUser().subscribe();
