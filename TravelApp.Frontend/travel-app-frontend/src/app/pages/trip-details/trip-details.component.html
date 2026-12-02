@@ -184,8 +184,8 @@
       </div>
 
       <p>
-        @if (startDate && endDate) {
-          Varighed: {{ duration(startDate, endDate) }} dage
+        @if (trip()?.durationDays) {
+          Varighed: {{ trip()?.durationDays }} dage
         } @else {
           Ingen varighed
         }

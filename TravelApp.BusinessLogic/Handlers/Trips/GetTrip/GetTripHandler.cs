@@ -42,12 +42,14 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
                 throw new TravelAppNotFoundException($"Rejse {tripId} blev ikke fundet.");
             }
 
+            int durationDays = TripRules.CountInclusiveDurationDays(trip.StartDate, trip.EndDate);
+
             return new GetTripResponse
             {
                 Id = trip.Id,
                 StartDate = trip.StartDate,
                 EndDate = trip.EndDate,
-                DurationDays = trip.DurationDays,
+                DurationDays = durationDays,
                 IsCompleted = trip.IsCompleted,
                 Status = trip.Status,
                 PlanNotes = trip.PlanNotes,

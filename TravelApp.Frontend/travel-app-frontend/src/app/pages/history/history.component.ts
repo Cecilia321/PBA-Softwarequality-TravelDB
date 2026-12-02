@@ -22,7 +22,6 @@ import {
 
 import { AuthService } from '../../services/auth.service';
 import { apiError } from '../../shared/api-error';
-import { tripDuration } from '../../shared/trip-duration';
 
 @Component({
   selector: 'app-history',
@@ -41,8 +40,6 @@ export class HistoryComponent implements OnInit {
 
   loading = signal(true);
   error = signal('');
-
-  duration = tripDuration;
 
   cityLabel(city: GetVisitedCitiesResponse): string {
     const cityName = city.name ?? '';
