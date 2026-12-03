@@ -59,8 +59,9 @@ public class LocationConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {
@@ -109,8 +110,9 @@ public class LocationConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {

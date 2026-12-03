@@ -66,8 +66,9 @@ public class TripConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {
@@ -117,8 +118,9 @@ public class TripConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {
@@ -171,8 +173,9 @@ public class TripConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {
@@ -219,8 +222,9 @@ public class TripConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {
@@ -267,8 +271,9 @@ public class TripConstraintTests : IAsyncLifetime
         int bellaId;
         await using (var annaContext = _db.CreateContext())
         {
-            var annaHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(annaContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository annaAccountRepository = new SqlUserAccountRepository(annaContext);
+            AspNetPasswordHasher annaPasswordHasher = new AspNetPasswordHasher();
+            RegisterHandler annaHandler = new RegisterHandler(_cities, annaAccountRepository, annaPasswordHasher, TimeProvider.System);
 
             annaId = await annaHandler.RegisterAsync(new RegisterRequest
             {
@@ -283,8 +288,9 @@ public class TripConstraintTests : IAsyncLifetime
 
         await using (var bellaContext = _db.CreateContext())
         {
-            var bellaHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(bellaContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository bellaAccountRepository = new SqlUserAccountRepository(bellaContext);
+            AspNetPasswordHasher bellaPasswordHasher = new AspNetPasswordHasher();
+            RegisterHandler bellaHandler = new RegisterHandler(_cities, bellaAccountRepository, bellaPasswordHasher, TimeProvider.System);
 
             bellaId = await bellaHandler.RegisterAsync(new RegisterRequest
             {
@@ -359,8 +365,9 @@ public class TripConstraintTests : IAsyncLifetime
         int userId;
         await using (var userContext = _db.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(userContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+            AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
             userId = await registerHandler.RegisterAsync(new RegisterRequest
             {

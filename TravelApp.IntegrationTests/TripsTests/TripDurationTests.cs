@@ -74,11 +74,7 @@ public class TripDurationTests : IAsyncLifetime
         {
             SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
 
-            RegisterHandler registerHandler = new RegisterHandler(
-                _cities,
-                userAccountRepository,
-                _passwordHasher,
-                TimeProvider.System);
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, _passwordHasher, TimeProvider.System);
 
             RegisterRequest newUser = new RegisterRequest
             {
@@ -143,11 +139,7 @@ public class TripDurationTests : IAsyncLifetime
         {
             SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
 
-            RegisterHandler registerHandler = new RegisterHandler(
-                _cities,
-                userAccountRepository,
-                _passwordHasher,
-                TimeProvider.System);
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, _passwordHasher, TimeProvider.System);
 
             RegisterRequest newUser = new RegisterRequest
             {
@@ -210,11 +202,7 @@ public class TripDurationTests : IAsyncLifetime
         {
             SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
 
-            RegisterHandler registerHandler = new RegisterHandler(
-                _cities,
-                userAccountRepository,
-                _passwordHasher,
-                TimeProvider.System);
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, _passwordHasher, TimeProvider.System);
 
             RegisterRequest newUser = new RegisterRequest
             {

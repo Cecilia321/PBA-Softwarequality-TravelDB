@@ -12,14 +12,17 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
     {
         private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _clock;
 
         /// <summary>Initializes a new instance of the <see cref="UpdateTripHandler"/> class.</summary>
         /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
-        public UpdateTripHandler(ITripRepository trips, ICurrentUser currentUser)
+        /// <param name="clock">The clock used to decide what "today" is in UTC.</param>
+        public UpdateTripHandler(ITripRepository trips, ICurrentUser currentUser, TimeProvider clock)
         {
             _trips = trips;
             _currentUser = currentUser;
+            _clock = clock;
         }
 
         /// <summary>Updates a trip from the request.</summary>
@@ -36,9 +39,11 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 isCompleted = request.Status == TripStatus.Completed;
             }
 
+            DateOnly today = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+
             if (request.StartDate is not null)
             {
-                TripRules.VerifyStartDate(request.StartDate);
+                TripRules.VerifyStartDate(request.StartDate, today);
             }
 
             int? ownerId = await _trips.GetTripOwnerIdAsync(tripId);
@@ -63,7 +68,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
                 if (notesAreChanging)
                 {
-                    TripRules.RejectNoteChangesOnStartedTrip(existingTrip.StartDate);
+                    TripRules.RejectNoteChangesOnStartedTrip(existingTrip.StartDate, today);
                 }
 
                 if (tripDateIsChanging)

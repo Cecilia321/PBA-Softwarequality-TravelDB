@@ -57,8 +57,9 @@ public class AccountConstraintTests : IAsyncLifetime
         // Arrange: the first registration succeeds
         await using (var firstContext = _db.CreateContext())
         {
-            var firstHandler = new RegisterHandler(
-                _cities, new SqlUserAccountRepository(firstContext), new AspNetPasswordHasher(), TimeProvider.System);
+            SqlUserAccountRepository firstAccountRepository = new SqlUserAccountRepository(firstContext);
+            AspNetPasswordHasher firstPasswordHasher = new AspNetPasswordHasher();
+            RegisterHandler firstHandler = new RegisterHandler(_cities, firstAccountRepository, firstPasswordHasher, TimeProvider.System);
 
             await firstHandler.RegisterAsync(new RegisterRequest
             {
@@ -74,11 +75,9 @@ public class AccountConstraintTests : IAsyncLifetime
         // Act: the second registration uses the same username (and a different password)
         await using (var secondContext = _db.CreateContext())
         {
-            var secondHandler = new RegisterHandler(
-                _cities,
-                new SqlUserAccountRepository(secondContext),
-                new AspNetPasswordHasher(),
-                TimeProvider.System);
+            SqlUserAccountRepository secondAccountRepository = new SqlUserAccountRepository(secondContext);
+            AspNetPasswordHasher secondPasswordHasher = new AspNetPasswordHasher();
+            RegisterHandler secondHandler = new RegisterHandler(_cities, secondAccountRepository, secondPasswordHasher, TimeProvider.System);
 
             Func<Task> act = () => secondHandler.RegisterAsync(new RegisterRequest
             {
