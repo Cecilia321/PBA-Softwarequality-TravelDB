@@ -15,32 +15,35 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
         private readonly GetExternalCityAndCountryHandler _cities;
+        private readonly TimeProvider _clock;
 
         /// <summary>Initializes a new instance of the <see cref="CreateTripHandler"/> class.</summary>
         /// <param name="users">The users repository.</param>
         /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
         /// <param name="cities">Resolves destinations from the external catalogue.</param>
-        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler cities)
+        /// <param name="clock">The clock used to decide what "today" is in UTC.</param>
+        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler cities, TimeProvider clock)
         {
             _users = users;
             _trips = trips;
             _currentUser = currentUser;
             _cities = cities;
+            _clock = clock;
         }
 
         /// <summary>Creates a trip from the request.</summary>
         /// <param name="request">The trip details to create.</param>
         /// <returns>The created trip identifier.</returns>
-        /// <exception cref="TravelAppValidationException">Thrown when a provided start date is before today, the end date is not at least one day after the start date, or the trip has more than 100 destinations.</exception>
+        /// <exception cref="TravelAppValidationException">Thrown when the status is unknown, a provided start date is before today, the end date is not at least one day after the start date, or the trip has more than 100 destinations.</exception>
         /// <exception cref="TravelAppNotFoundException">Thrown when the current user does not exist.</exception>
         public async Task<CreateTripDTO> CreateTripAsync(CreateTripRequest request)
         {
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
-            TripStatus status = request.Status ?? TripStatus.Planned;
-            TripRules.VerifyStatus(status);
-            TripRules.VerifyStartDate(request.StartDate);
+            TripStatus status = TripRules.StatusForCreate(request.Status);
+            DateOnly today = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+            TripRules.VerifyStartDate(request.StartDate, today);
             TripRules.VerifyEndDate(request.StartDate, request.EndDate);
             TripRules.VerifyCount(externalCityIds.Count);
 

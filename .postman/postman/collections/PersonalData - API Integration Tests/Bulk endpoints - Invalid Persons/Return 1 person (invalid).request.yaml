@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/personal-data/persons?count=1"
+method: GET
+queryParams:
+  count: "1"
+order: 1000

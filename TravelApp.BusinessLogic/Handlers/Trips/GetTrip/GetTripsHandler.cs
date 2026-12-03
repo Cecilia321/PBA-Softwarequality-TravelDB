@@ -56,7 +56,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.GetTrip
                     Id = trip.Id,
                     StartDate = trip.StartDate,
                     EndDate = trip.EndDate,
-                    DurationDays = trip.DurationDays,
+                    DurationDays = TripRules.CountInclusiveDurationDays(trip.StartDate, trip.EndDate),
                     IsCompleted = trip.IsCompleted,
                     Status = trip.Status,
                     PlanNotes = trip.PlanNotes,

@@ -10,7 +10,7 @@ request:
       {
         "firstName": "string",
         "lastName": "string",
-        "birthday": "1998-05-12",
+        "birthday": "1998-05-16",
         "userName": "string",
         "password": "string",
         "externalCityId": 2068443120

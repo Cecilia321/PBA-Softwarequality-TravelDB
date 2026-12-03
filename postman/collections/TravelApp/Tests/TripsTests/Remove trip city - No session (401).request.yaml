@@ -1,0 +1,42 @@
+$kind: http-request
+name: 'Remove trip city - No session (401)'
+method: DELETE
+url: '{{baseUrl}}/api/trips/{{tripId}}/cities/{{tripCityId}}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Arrange the fixtures for this request.
+      const baseUrl = pm.variables.get("baseUrl").replace(/\/$/, "");
+
+      async function setup(method, path, expected, data) {
+          const request = { method, url: baseUrl + path };
+          if (data !== undefined) {
+              request.header = { "Content-Type": "application/json" };
+              request.body = { mode: "raw", raw: JSON.stringify(data) };
+          }
+          const response = await pm.sendRequest(request);
+          if (!expected.includes(response.code)) {
+              throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);
+          }
+          return response;
+      }
+
+      await setup("POST", "/api/auth/logout", [204, 401]);
+
+      pm.variables.set("tripId", "2147483647");
+
+      pm.variables.set("tripCityId", "2147483647");
+  - type: afterResponse
+    code: |-
+      // Check that removing a city from a trip requires an authenticated session (HTTP 401).
+      pm.test("Removetripcity_WhenNosession_ShouldReturn401", function () {
+          // Arrange
+          const expected = 401;
+      
+          // Act
+          const actual = pm.response.code;
+      
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+order: 59000

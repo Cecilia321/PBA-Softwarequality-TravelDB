@@ -10,10 +10,20 @@
 
 
 export interface CreateTripRequest { 
+    status?: CreateTripRequest.StatusEnum | null;
     startDate?: string | null;
     endDate?: string | null;
     planNotes?: string | null;
     experienceNotes?: string | null;
     externalCityIds?: Array<number>;
 }
+export namespace CreateTripRequest {
+    export const StatusEnum = {
+        Planned: 'Planned',
+        Started: 'Started',
+        Completed: 'Completed',
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+}
+
 

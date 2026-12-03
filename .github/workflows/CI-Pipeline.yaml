@@ -16,6 +16,11 @@ permissions:
 
 jobs:
   test:
+    name: TravelApp (${{ matrix.suite }})
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [standard, database-failure]
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -26,13 +31,13 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: CI
 
-      ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
+      ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB_Test;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
 
       ExternalApi__CountriesDev: "https://countries.dev/"
 
       Postman__Enabled: "false"
 
-    # GitHub automatically starts and removes this container.
+    # GitHub starts this container and removes it when the job ends.
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -153,13 +158,13 @@ jobs:
       #       -p:EnforceCodeStyleInBuild=false \
       #       2>&1 | tee ci-results/static-analysis.log
 
-      # 9. Initialize SQL Server database
-      - name: Create TravelApp database
+      # 9. Initialize TravelAppDB_Test on the service container. The API and the integration tests both use it.
+      - name: Create TravelAppDB_Test database
         run: >-
           docker exec ${{ job.services.sqlserver.id }}
           /opt/mssql-tools18/bin/sqlcmd
           -S localhost -U sa -C -b
-          -Q "CREATE DATABASE [TravelAppDB];"
+          -Q "CREATE DATABASE [TravelAppDB_Test];"
 
       - name: Import database scripts
         run: |
@@ -176,7 +181,7 @@ jobs:
 
               /opt/mssql-tools18/bin/sqlcmd \
                 -S localhost -U sa -C -b -I \
-                -d TravelAppDB \
+                -d TravelAppDB_Test \
                 -i "$script"
             done
           ' 2>&1 | tee ci-results/database-setup.log
@@ -186,19 +191,20 @@ jobs:
           docker exec ${{ job.services.sqlserver.id }}
           /opt/mssql-tools18/bin/sqlcmd
           -S localhost -U sa -C -b
-          -d TravelAppDB
+          -d TravelAppDB_Test
           -Q "SELECT COUNT(*) AS CityCount FROM dbo.City;
           SELECT TOP (5) * FROM dbo.vw_UserProfile;"
 
       # 10. Integration Tests
-      # Enable when the integration test project exists.
-      # - name: Integration Tests
-      #   env:
-      #     TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
-      #   run: |
-      #     dotnet test --project tests/TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
-      #       --configuration Release --no-build \
-      #       2>&1 | tee ci-results/integration/integration-tests.log
+      # Same server, password, and database as ConnectionStrings__TravelDb above.
+      - name: Integration Tests
+        env:
+          TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
+        run: |
+          dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
+            --configuration Release \
+            --no-build \
+            2>&1 | tee ci-results/integration/integration-tests.log
 
       # 11. Complete SonarQube analysis
       # Enable together with Begin SonarQube analysis.
@@ -246,27 +252,56 @@ jobs:
         with:
           node-version: '22'
 
-      # 15. Install and run Newman
-      # Enable when the Postman collection and environment exist.
-      # - name: Install Newman
-      #   run: npm install --global newman
+      # 15. Run the local Postman collection against the CI API.
+      - name: Install Postman CLI
+        run: npm install --global postman-cli@1.86.0
 
-      # - name: API Tests with Newman
-      #   run: |
-      #     newman run tests/Postman/TravelApp.postman_collection.json \
-      #       -e tests/Postman/TravelApp.postman_environment.json \
-      #       --env-var "baseUrl=https://localhost:5056" \
-      #       --insecure \
-      #       --reporters cli,junit \
-      #       --reporter-junit-export ci-results/postman-tests.xml \
-      #       2>&1 | tee ci-results/postman-tests.log
+      - name: Run TravelApp API tests
+        if: matrix.suite == 'standard'
+        run: |
+          set -o pipefail
+          postman collection run postman/collections/TravelApp \
+            -i "Tests" \
+            --env-var "baseUrl=https://localhost:5056" \
+            --insecure \
+            --no-report-events \
+            2>&1 | tee ci-results/postman-tests.log
+
+      - name: Run Postman database failure test
+        if: matrix.suite == 'database-failure'
+        env:
+          SQL_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+          API_BASE_URL: https://localhost:5056
+        run: |
+          set -euo pipefail
+          status=$(curl --insecure --silent --show-error --max-time 15 \
+            --output /dev/null --write-out '%{http_code}' \
+            "$API_BASE_URL/api/locations/continents")
+          echo "Continents before stopping SQL Server: HTTP $status"
+          test "$status" = 200
+
+          docker stop "$SQL_CONTAINER_ID"
+
+          postman collection run postman/collections/TravelApp \
+            -i "Tests/Isolated failure cases/Locations" \
+            --env-var "faultBaseUrl=$API_BASE_URL" \
+            --env-var "faultCase=Getcontinents500" \
+            --timeout-request 120000 \
+            --insecure \
+            --no-report-events \
+            2>&1 | tee ci-results/postman-database-failure.log
+
+          # Fail if the collection did not execute this case.
+          grep -Fq "Getcontinents_WhenSimulatedfailure_ShouldReturn500" ci-results/postman-database-failure.log
 
       # 16. Install Angular dependencies
       - name: Install Angular dependencies
+        if: matrix.suite == 'standard'
         run: npm ci --prefix TravelApp.Frontend/travel-app-frontend
 
       # 17. Build Angular frontend
       - name: Build Angular frontend
+        if: matrix.suite == 'standard'
         run: |
           npm --prefix TravelApp.Frontend/travel-app-frontend run build \
             2>&1 | tee ci-results/frontend-build.log
@@ -326,7 +361,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: travelapp-ci-results
+          name: travelapp-ci-results-${{ matrix.suite }}
           path: |
             ci-results/**/*.log
             ci-results/**/*.xml

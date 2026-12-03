@@ -1,0 +1,31 @@
+<article class="card p-4 h-100">
+  @if (!history()) {
+    <div class="mb-2"><span [class]="statusClass(trip().status)">{{ statusLabel(trip().status) }}</span></div>
+  }
+  <h4>{{ title() }}</h4>
+  <p class="text-secondary">
+    @if (trip().startDate && trip().endDate) {
+      {{ trip().startDate | date:'dd/MM/yyyy':'UTC' }} – {{ trip().endDate | date:'dd/MM/yyyy':'UTC' }}
+    } @else if (trip().startDate) {
+      Fra {{ trip().startDate | date:'dd/MM/yyyy':'UTC' }}
+    } @else if (trip().endDate) {
+      Til {{ trip().endDate | date:'dd/MM/yyyy':'UTC' }}
+    } @else {
+      Ingen datoer
+    }
+  </p>
+  <p>
+    @if (trip().durationDays) {
+      Varighed: {{ trip().durationDays }} dage
+    } @else {
+      Ingen varighed
+    }
+  </p>
+  @if (history()) {
+    <h5>Mine oplevelser</h5>
+    <p class="notes">{{ trip().experienceNotes || 'Ingen oplevelsesnoter' }}</p>
+  } @else {
+    <p class="notes">{{ trip().planNotes || 'Ingen planlægningsnoter' }}</p>
+  }
+  <a class="btn btn-primary mt-auto" [routerLink]="['/trips', trip().id]">Se rejse</a>
+</article>

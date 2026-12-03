@@ -11,8 +11,8 @@ body:
   content: |-
     {
       "status": {},
-      "startDate": "1978-07-17T20:02:29.938Z",
-      "endDate": "2006-02-09T14:23:54.584Z",
+      "startDate": "1978-07-21T23:23:13.507Z",
+      "endDate": "2006-02-13T17:44:38.153Z",
       "planNotes": "string",
       "experienceNotes": "string",
       "externalCityIds": [

@@ -1,0 +1,50 @@
+$kind: http-request
+name: Register - Success (201)
+method: POST
+url: "{{baseUrl}}/api/auth/register"
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "Postman",
+      "lastName": "Test",
+      "birthday": "2000-05-15",
+      "externalCityId": 2618425,
+      "userName": "{{newUserName}}",
+      "password": "{{effectivePassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.variables.set("effectivePassword", pm.variables.get("testPassword") || "PostmanTest42!");
+      pm.variables.set("newUserName", `pmreg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`);
+  - type: afterResponse
+    code: |-
+      // Check that registering an account succeeds (HTTP 201).
+      pm.test("Register_WhenSuccess_ShouldReturn201", function () {
+          // Arrange
+          const expected = 201;
+
+          // Act
+          const actual = pm.response.code;
+
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+
+      // Check that registration returns a user ID as isInteger.
+      pm.test("Register_ShouldReturnUserId", function () {
+          // Arrange
+          const expected = true;
+
+          // Act
+          const actual = Number.isInteger(pm.response.json().userId);
+
+          // Assert
+          pm.expect(actual).to.equal(expected);
+      });
+    language: text/javascript
+
+order: 1000

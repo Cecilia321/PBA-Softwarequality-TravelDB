@@ -1,0 +1,110 @@
+<div class="form-page">
+
+  <h1 class="page-heading">Opret en ny rejse</h1>
+
+  <div class="card p-4">
+
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">
+        {{ error() }}
+      </div>
+    }
+
+    <form #tripForm="ngForm"
+          (ngSubmit)="createTrip()">
+
+      <div class="mb-3">
+        <label for="startDate" class="form-label">
+          Startdato
+        </label>
+
+        <input id="startDate"
+               type="date"
+               class="form-control"
+               name="startDate"
+               [(ngModel)]="startDate"
+               [min]="today">
+      </div>
+
+      <div class="mb-3">
+        <label for="endDate" class="form-label">
+          Slutdato
+        </label>
+
+        <input id="endDate"
+               type="date"
+               class="form-control"
+               name="endDate"
+               [(ngModel)]="endDate"
+               [min]="startDate">
+      </div>
+
+      <div class="mb-3">
+        <label for="tripStatus" class="form-label">
+          Status
+        </label>
+
+        <select id="tripStatus"
+                class="form-select"
+                name="status"
+                [(ngModel)]="status"
+                required>
+          <option value="Planned">Planlagt</option>
+          <option value="Started">Startet</option>
+          <option value="Completed">Afsluttet</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="planNotes" class="form-label">
+          Planlægningsnoter
+        </label>
+
+        <textarea id="planNotes"
+                  class="form-control"
+                  name="planNotes"
+                  [(ngModel)]="planNotes"
+                  maxlength="1024"
+                  rows="5"
+                  placeholder="Hvad vil du opleve på rejsen?">
+        </textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="createExperienceNotes" class="form-label">Oplevelsesnoter</label>
+        <textarea id="createExperienceNotes" class="form-control" name="experienceNotes"
+                  [(ngModel)]="experienceNotes" maxlength="1024" rows="4"></textarea>
+      </div>
+      <div class="mb-4">
+        <h3 class="h5">Destinationer</h3>
+        <p class="text-secondary">{{ selectedCities().length }} / 100 destinationer</p>
+        <div class="list-group mb-3">
+          @for (city of selectedCities(); track city.externalCityId) {
+            <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span>{{ city.name }} – {{ city.countryCode }}</span>
+              <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="saving()" (click)="removeCity(city)">Fjern</button>
+            </div>
+          }
+        </div>
+        <app-external-city-search prefix="create-trip" selectionLabel="+ Tilføj"
+                                  [disabled]="saving() || selectedCities().length >= 100" (citySelected)="addCity($event)" />
+      </div>
+
+      <div class="d-flex gap-2">
+
+        <button class="btn btn-primary"
+                type="submit"
+                [disabled]="tripForm.invalid || saving()">
+          Opret rejse
+        </button>
+
+        <a class="btn btn-outline-primary"
+           routerLink="/trips">
+          Tilbage
+        </a>
+
+      </div>
+
+    </form>
+  </div>
+</div>

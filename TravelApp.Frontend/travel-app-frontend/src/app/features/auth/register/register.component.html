@@ -1,0 +1,128 @@
+<div class="form-page">
+  <div class="card p-4">
+
+    <h2 class="text-center mb-4">
+      Opret din profil
+    </h2>
+
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">
+        {{ error() }}
+      </div>
+    }
+
+    <form [formGroup]="form"
+          (ngSubmit)="register()">
+
+      <div class="row">
+
+        <div class="col-md-6 mb-3">
+          <label for="firstName" class="form-label">
+            Fornavn
+          </label>
+
+          <input id="firstName"
+                 class="form-control"
+                 name="firstName"
+                 formControlName="firstName"
+                 maxlength="128"
+                 required>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label for="lastName" class="form-label">
+            Efternavn
+          </label>
+
+          <input id="lastName"
+                 class="form-control"
+                 name="lastName"
+                 formControlName="lastName"
+                 maxlength="128"
+                 required>
+        </div>
+
+      </div>
+
+      <div class="mb-3">
+        <label for="birthday" class="form-label">
+          Fødselsdato
+        </label>
+
+        <input id="birthday"
+               type="date"
+               class="form-control"
+               name="birthday"
+               formControlName="birthday"
+               required>
+      </div>
+
+      <div class="mb-3">
+        <p class="form-label">Hjemby</p>
+        <app-external-city-search prefix="register" cityInputId="homeCity" countryInputId="homeCountryCode" [disabled]="saving()"
+                                  (citySelected)="selectCity($event)" />
+        @if (selectedCity(); as city) {
+          <p class="mt-2 mb-0">Valgt hjemby: {{ city.name }} – {{ city.countryCode }}</p>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="registerUsername" class="form-label">
+          Brugernavn
+        </label>
+
+        <input id="registerUsername"
+               class="form-control"
+               name="userName"
+               formControlName="userName"
+               minlength="4"
+               maxlength="30"
+               required>
+
+        <div class="form-text">
+          4-30 tegn. Bogstaver, tal og underscore.
+          @if (form.controls.userName.touched && form.controls.userName.invalid) {
+            <span class="text-danger d-block">Indtast et gyldigt brugernavn.</span>
+          }
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="registerPassword" class="form-label">
+          Adgangskode
+        </label>
+
+        <input id="registerPassword"
+               type="password"
+               class="form-control"
+               name="password"
+               autocomplete="new-password"
+               formControlName="password"
+               minlength="4"
+               maxlength="30"
+               required>
+        <div class="form-text">4-30 tegn.
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="text-danger d-block">Indtast en gyldig adgangskode.</span>
+          }
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-100"
+              type="submit"
+              [disabled]="form.invalid || !selectedCity() || saving()">
+        Opret profil
+      </button>
+
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      Har du allerede en profil?
+
+      <a routerLink="/login">
+        Log ind
+      </a>
+    </p>
+
+  </div>
+</div>

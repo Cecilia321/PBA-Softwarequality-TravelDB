@@ -1,0 +1,24 @@
+$kind: collection
+scripts:
+  - type: http:afterResponse
+    code: "pm.test(\"Response_WhenRequested_ShouldReturn400\", function () {\r
+
+      \    // Arrange\r
+
+      \    const expectedStatusCode = 400;\r
+
+      \r
+
+      \    // Act\r
+
+      \    const actualStatusCode = pm.response.code;\r
+
+      \r
+
+      \    // Assert\r
+
+      \    pm.expect(actualStatusCode).to.equal(expectedStatusCode);\r
+
+      });"
+    language: text/javascript
+order: 3000
