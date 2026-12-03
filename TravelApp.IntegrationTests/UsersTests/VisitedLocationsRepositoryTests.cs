@@ -14,70 +14,6 @@ namespace TravelApp.IntegrationTests.UsersTests;
 public class VisitedLocationsRepositoryTests : IAsyncLifetime
 {
     private readonly DatabaseFixture _databaseFixture;
-    private int _userId;
-
-    private static readonly ImportedCityDTO Copenhagen = new()
-    {
-        ExternalCityId = 900001,
-        CityName = "Copenhagen",
-        CountryCode = "DK",
-        CountryName = "Denmark",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO Aarhus = new()
-    {
-        ExternalCityId = 900002,
-        CityName = "Aarhus",
-        CountryCode = "DK",
-        CountryName = "Denmark",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO Odense = new()
-    {
-        ExternalCityId = 900003,
-        CityName = "Odense",
-        CountryCode = "DK",
-        CountryName = "Denmark",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO Stockholm = new()
-    {
-        ExternalCityId = 900004,
-        CityName = "Stockholm",
-        CountryCode = "SE",
-        CountryName = "Sweden",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO Rome = new()
-    {
-        ExternalCityId = 900005,
-        CityName = "Rome",
-        CountryCode = "IT",
-        CountryName = "Italy",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO ParisFrance = new()
-    {
-        ExternalCityId = 900006,
-        CityName = "Paris",
-        CountryCode = "FR",
-        CountryName = "France",
-        ContinentName = "Europe"
-    };
-
-    private static readonly ImportedCityDTO ParisUnitedStates = new()
-    {
-        ExternalCityId = 900007,
-        CityName = "Paris",
-        CountryCode = "US",
-        CountryName = "United States",
-        ContinentName = "North America"
-    };
 
     public VisitedLocationsRepositoryTests(DatabaseFixture databaseFixture)
     {
@@ -87,24 +23,6 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _databaseFixture.ResetAsync();
-
-        // Create the user without any trips before each test.
-        await using TravelDbContext context = _databaseFixture.CreateContext();
-        var accounts = new SqlUserAccountRepository(context);
-        var passwordHasher = new AspNetPasswordHasher();
-
-        var account = new NewAccount(
-            FirstName: "Anna",
-            LastName: "Hansen",
-            Birthday: new DateOnly(1990, 1, 1),
-            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            HomeCity: Copenhagen,
-            UserName: "anna_visited",
-            NormalizedUserName: "ANNA_VISITED",
-            PasswordHash: passwordHasher.Hash("TravelTest42!"));
-
-        var user = await accounts.CreateAsync(account);
-        _userId = user.Id;
     }
 
     public ValueTask DisposeAsync()
@@ -117,11 +35,36 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCountriesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
     {
         // Arrange
+        var homeCity = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: homeCity,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var actualCountries = await repository.GetVisitedCountriesAsync(_userId);
+        var actualCountries = await repository.GetVisitedCountriesAsync(user.Id);
 
         // Assert
         actualCountries.Should().BeEmpty();
@@ -132,26 +75,51 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCountriesAsync_WhenUserVisitsDenmark_ShouldReturnDenmark()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
-        string[] expectedCountries = ["Denmark"];
+        string[] expectedCountryNames = new string[] { "Denmark" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var countries = await repository.GetVisitedCountriesAsync(_userId);
-        var actualCountries = countries.Select(country => country.Name);
+        var countries = await repository.GetVisitedCountriesAsync(user.Id);
+        var actualCountryNames = countries.Select(country => country.Name);
 
         // Assert
-        actualCountries.Should().BeEquivalentTo(expectedCountries);
+        actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
     // P21-T03: Besøg i Danmark, Sverige og Italien viser alle tre lande.
@@ -159,26 +127,69 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCountriesAsync_WhenUserVisitsThreeCountries_ShouldReturnAllThree()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var stockholm = new ImportedCityDTO
+        {
+            ExternalCityId = 900004,
+            CityName = "Stockholm",
+            CountryCode = "SE",
+            CountryName = "Sweden",
+            ContinentName = "Europe"
+        };
+
+        var rome = new ImportedCityDTO
+        {
+            ExternalCityId = 900005,
+            CityName = "Rome",
+            CountryCode = "IT",
+            CountryName = "Italy",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Stockholm, Rome]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, stockholm, rome });
 
-        string[] expectedCountries = ["Denmark", "Sweden", "Italy"];
+        string[] expectedCountryNames = new string[] { "Denmark", "Sweden", "Italy" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var countries = await repository.GetVisitedCountriesAsync(_userId);
-        var actualCountries = countries.Select(country => country.Name);
+        var countries = await repository.GetVisitedCountriesAsync(user.Id);
+        var actualCountryNames = countries.Select(country => country.Name);
 
         // Assert
-        actualCountries.Should().BeEquivalentTo(expectedCountries);
+        actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
     // P21-T04: To afsluttede rejser til Danmark viser Danmark én gang.
@@ -186,27 +197,53 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCountriesAsync_WhenUserVisitsSameCountryTwice_ShouldReturnItOnce()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        // Save two separate trips with Copenhagen as the destination.
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
-        string[] expectedCountries = ["Denmark"];
+        string[] expectedCountryNames = new string[] { "Denmark" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var countries = await repository.GetVisitedCountriesAsync(_userId);
-        var actualCountries = countries.Select(country => country.Name);
+        var countries = await repository.GetVisitedCountriesAsync(user.Id);
+        var actualCountryNames = countries.Select(country => country.Name);
 
         // Assert
-        actualCountries.Should().BeEquivalentTo(expectedCountries);
+        actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
     // P21-T05: To besøg i Danmark og ét i Sverige viser hvert land én gang.
@@ -214,27 +251,61 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCountriesAsync_WhenSomeCountriesRepeat_ShouldReturnEachCountryOnce()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var stockholm = new ImportedCityDTO
+        {
+            ExternalCityId = 900004,
+            CityName = "Stockholm",
+            CountryCode = "SE",
+            CountryName = "Sweden",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Stockholm]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, stockholm });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
-        string[] expectedCountries = ["Denmark", "Sweden"];
+        string[] expectedCountryNames = new string[] { "Denmark", "Sweden" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var countries = await repository.GetVisitedCountriesAsync(_userId);
-        var actualCountries = countries.Select(country => country.Name);
+        var countries = await repository.GetVisitedCountriesAsync(user.Id);
+        var actualCountryNames = countries.Select(country => country.Name);
 
         // Assert
-        actualCountries.Should().BeEquivalentTo(expectedCountries);
+        actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
     // P22-T01: Ingen rejser giver en tom oversigt over besøgte byer.
@@ -242,11 +313,36 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCitiesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
     {
         // Arrange
+        var homeCity = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: homeCity,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var actualCities = await repository.GetVisitedCitiesAsync(_userId);
+        var actualCities = await repository.GetVisitedCitiesAsync(user.Id);
 
         // Assert
         actualCities.Should().BeEmpty();
@@ -257,22 +353,47 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCitiesAsync_WhenUserVisitsCopenhagen_ShouldReturnCopenhagen()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
-        string[] expectedCities = ["Copenhagen (Denmark)"];
+        string[] expectedCities = new string[] { "Copenhagen (Denmark)" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var cities = await repository.GetVisitedCitiesAsync(_userId);
+        var cities = await repository.GetVisitedCitiesAsync(user.Id);
         var actualCities = cities.Select(city => $"{city.Name} ({city.Country})");
 
         // Assert
@@ -284,22 +405,56 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCitiesAsync_WhenUserVisitsTwoCities_ShouldReturnBoth()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var rome = new ImportedCityDTO
+        {
+            ExternalCityId = 900005,
+            CityName = "Rome",
+            CountryCode = "IT",
+            CountryName = "Italy",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Rome]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome });
 
-        string[] expectedCities = ["Copenhagen (Denmark)", "Rome (Italy)"];
+        string[] expectedCities = new string[] { "Copenhagen (Denmark)", "Rome (Italy)" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var cities = await repository.GetVisitedCitiesAsync(_userId);
+        var cities = await repository.GetVisitedCitiesAsync(user.Id);
         var actualCities = cities.Select(city => $"{city.Name} ({city.Country})");
 
         // Assert
@@ -311,23 +466,48 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCitiesAsync_WhenUserVisitsSameCityTwice_ShouldReturnItOnce()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
-        string[] expectedCities = ["Copenhagen (Denmark)"];
+        string[] expectedCities = new string[] { "Copenhagen (Denmark)" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var cities = await repository.GetVisitedCitiesAsync(_userId);
+        var cities = await repository.GetVisitedCitiesAsync(user.Id);
         var actualCities = cities.Select(city => $"{city.Name} ({city.Country})");
 
         // Assert
@@ -339,22 +519,65 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetVisitedCitiesAsync_WhenTwoCitiesShareName_ShouldReturnBoth()
     {
         // Arrange
+        var homeCity = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var parisFrance = new ImportedCityDTO
+        {
+            ExternalCityId = 900006,
+            CityName = "Paris",
+            CountryCode = "FR",
+            CountryName = "France",
+            ContinentName = "Europe"
+        };
+
+        var parisUnitedStates = new ImportedCityDTO
+        {
+            ExternalCityId = 900007,
+            CityName = "Paris",
+            CountryCode = "US",
+            CountryName = "United States",
+            ContinentName = "North America"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: homeCity,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [ParisFrance, ParisUnitedStates]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { parisFrance, parisUnitedStates });
 
-        string[] expectedCities = ["Paris (France)", "Paris (United States)"];
+        string[] expectedCities = new string[] { "Paris (France)", "Paris (United States)" };
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var cities = await repository.GetVisitedCitiesAsync(_userId);
+        var cities = await repository.GetVisitedCitiesAsync(user.Id);
         var actualCities = cities.Select(city => $"{city.Name} ({city.Country})");
 
         // Assert
@@ -366,12 +589,37 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenUserHasNoTrips_ShouldCountZeroCountries()
     {
         // Arrange
+        var homeCity = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: homeCity,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
         const int expectedCountryCount = 0;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -383,22 +631,47 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenUserVisitsOneCountry_ShouldCountOneCountry()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
         const int expectedCountryCount = 1;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -410,22 +683,65 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenOneTripVisitsThreeCountries_ShouldCountThreeCountries()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var rome = new ImportedCityDTO
+        {
+            ExternalCityId = 900005,
+            CityName = "Rome",
+            CountryCode = "IT",
+            CountryName = "Italy",
+            ContinentName = "Europe"
+        };
+
+        var stockholm = new ImportedCityDTO
+        {
+            ExternalCityId = 900004,
+            CityName = "Stockholm",
+            CountryCode = "SE",
+            CountryName = "Sweden",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Rome, Stockholm]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome, stockholm });
 
         const int expectedCountryCount = 3;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -437,24 +753,49 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenUserVisitsSameCountryThreeTimes_ShouldCountOneCountry()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
         const int expectedCountryCount = 1;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -466,23 +807,57 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenSomeCountriesRepeat_ShouldCountEachCountryOnce()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var rome = new ImportedCityDTO
+        {
+            ExternalCityId = 900005,
+            CityName = "Rome",
+            CountryCode = "IT",
+            CountryName = "Italy",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Rome]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
 
         const int expectedCountryCount = 2;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -494,22 +869,65 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenUserVisitsThreeCitiesInDenmark_ShouldCountOneCountry()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var aarhus = new ImportedCityDTO
+        {
+            ExternalCityId = 900002,
+            CityName = "Aarhus",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var odense = new ImportedCityDTO
+        {
+            ExternalCityId = 900003,
+            CityName = "Odense",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen, Aarhus, Odense]);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, aarhus, odense });
 
         const int expectedCountryCount = 1;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
@@ -521,24 +939,68 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     public async Task GetProfileAsync_WhenSeparateTripsVisitThreeCountries_ShouldCountThreeCountries()
     {
         // Arrange
+        var copenhagen = new ImportedCityDTO
+        {
+            ExternalCityId = 900001,
+            CityName = "Copenhagen",
+            CountryCode = "DK",
+            CountryName = "Denmark",
+            ContinentName = "Europe"
+        };
+
+        var rome = new ImportedCityDTO
+        {
+            ExternalCityId = 900005,
+            CityName = "Rome",
+            CountryCode = "IT",
+            CountryName = "Italy",
+            ContinentName = "Europe"
+        };
+
+        var stockholm = new ImportedCityDTO
+        {
+            ExternalCityId = 900004,
+            CityName = "Stockholm",
+            CountryCode = "SE",
+            CountryName = "Sweden",
+            ContinentName = "Europe"
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
+        var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
+        var passwordHasher = new AspNetPasswordHasher();
+
+        var account = new NewAccount(
+            FirstName: "Anna",
+            LastName: "Hansen",
+            Birthday: new DateOnly(1990, 1, 1),
+            CreatedAt: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            HomeCity: copenhagen,
+            UserName: "anna_visited",
+            NormalizedUserName: "ANNA_VISITED",
+            PasswordHash: passwordHasher.Hash("TravelTest42!"));
+
+        var user = await accounts.CreateAsync(account);
+
         var completedTrip = new CreateTripDTO
         {
             Status = TripStatus.Completed,
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Copenhagen]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Rome]);
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, _userId, [Stockholm]);
+        // Save each destination on a separate trip.
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { rome });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { stockholm });
 
         const int expectedCountryCount = 3;
+
         await using TravelDbContext queryContext = _databaseFixture.CreateContext();
         var repository = new SqlUserRepository(queryContext);
 
         // Act
-        var profile = await repository.GetProfileAsync(_userId);
+        var profile = await repository.GetProfileAsync(user.Id);
         int? actualCountryCount = profile?.VisitedCountryCount;
 
         // Assert
