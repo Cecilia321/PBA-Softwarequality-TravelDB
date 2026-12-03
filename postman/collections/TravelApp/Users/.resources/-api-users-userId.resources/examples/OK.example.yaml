@@ -26,7 +26,7 @@ response:
         "age": 879,
         "homeCity": "string",
         "homeCountry": "string",
-        "memberSince": "1976-02-03T10:40:35.624Z",
+        "memberSince": "1976-02-03T12:01:04.051Z",
         "completedTrips": 6056,
         "plannedTrips": 458,
         "visitedCountryCount": 1197
