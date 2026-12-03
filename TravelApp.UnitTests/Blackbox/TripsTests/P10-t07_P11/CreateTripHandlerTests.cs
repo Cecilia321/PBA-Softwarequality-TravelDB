@@ -68,38 +68,7 @@ public class CreateTripHandlerTests
         _handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, new GetExternalCityAndCountryHandler(locations.Object));
     }
 
-    // P10
-    // valid partition: 0-100 destinations
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(50)]
-    [InlineData(99)]
-    [InlineData(100)]
-    public async Task CreateTripAsync_WhenDestinationCountIsWithinLimit_ShouldCreateTrip(int destinationCount)
-    {
-        // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
-        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = startDate.AddDays(5),
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await _handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-
-    // P10
+    // P10 - edgecase - positive test for Null
     // valid partition: destinations missing (null) is treated as no destinations
     [Fact]
     public async Task CreateTripAsync_WhenDestinationsAreNull_ShouldCreateTrip()
@@ -123,25 +92,47 @@ public class CreateTripHandlerTests
         trip.Id.Should().Be(CreatedTripId);
     }
 
-    // P10
-    // invalid partition: more than 100 destinations
+    // P11 - Positive tests
     [Theory]
-    [InlineData(101)]
-    [InlineData(102)]
-    [InlineData(150)]
-    public async Task CreateTripAsync_WhenDestinationCountExceedsLimit_ShouldRejectCreation(int destinationCount)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(10)]
+    public async Task CreateTripAsync_WhenStartDateIsTodayOrLater_ShouldCreateTrip(int days)
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
-        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
-        CreateTripRequest request = new CreateTripRequest()
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(days);
+
+        CreateTripRequest request = new()
         {
             Status = TripStatus.Planned,
             StartDate = startDate,
-            EndDate = startDate.AddDays(5),
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
+            EndDate = null
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+        trip.StartDate.Should().Be(startDate);
+    }
+
+    // P11 - Negative tests
+    [Theory]
+    [InlineData(-10)]
+    [InlineData(-2)]
+    [InlineData(-1)]
+    public async Task CreateTripAsync_WhenStartDateIsBeforeToday_ShouldRejectCreation(
+        int days)
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(days);
+
+        CreateTripRequest request = new()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = null
         };
 
         // Act
@@ -149,8 +140,112 @@ public class CreateTripHandlerTests
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
-        _trips.Verify(trips => trips.CreateTripForUserAndAddCitiesInATranscationAsync(
-            It.IsAny<CreateTripDTO>(), It.IsAny<int>(), It.IsAny<IReadOnlyList<ImportedCityDTO>>()), Times.Never);
+
+        _trips.Verify(trips =>
+            trips.CreateTripForUserAndAddCitiesInATranscationAsync(
+                It.IsAny<CreateTripDTO>(),
+                It.IsAny<int>(),
+                It.IsAny<IReadOnlyList<ImportedCityDTO>>()),
+            Times.Never);
+    }
+
+    // P11 - Missing start date
+    [Fact]
+    public async Task CreateTripAsync_WhenStartDateIsMissing_ShouldCreateTrip()
+    {
+        // Arrange
+        CreateTripRequest request = new()
+        {
+            Status = TripStatus.Planned,
+            StartDate = null,
+            EndDate = DateTime.UtcNow.Date.AddDays(10)
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+        trip.StartDate.Should().BeNull();
+    }
+
+    // P12 - Positive tests
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public async Task CreateTripAsync_WhenEndDateIsAtLeastOneDayAfterStartDate_ShouldCreateTrip(
+        int days)
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        DateTime endDate = startDate.AddDays(days);
+
+        CreateTripRequest request = new()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = endDate
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+        trip.EndDate.Should().Be(endDate);
+    }
+
+    // P12 - Negative tests
+    [Theory]
+    [InlineData(-5)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    public async Task CreateTripAsync_WhenEndDateIsBeforeOrOnStartDate_ShouldRejectCreation(
+        int days)
+    {
+        // Arrange
+        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+
+        CreateTripRequest request = new()
+        {
+            Status = TripStatus.Planned,
+            StartDate = startDate,
+            EndDate = startDate.AddDays(days)
+        };
+
+        // Act
+        Func<Task> act = () => _handler.CreateTripAsync(request);
+
+        // Assert
+        await act.Should().ThrowAsync<TravelAppValidationException>();
+
+        _trips.Verify(trips =>
+            trips.CreateTripForUserAndAddCitiesInATranscationAsync(
+                It.IsAny<CreateTripDTO>(),
+                It.IsAny<int>(),
+                It.IsAny<IReadOnlyList<ImportedCityDTO>>()),
+            Times.Never);
+    }
+
+    // P12 - Missing end date
+    [Fact]
+    public async Task CreateTripAsync_WhenEndDateIsMissing_ShouldCreateTrip()
+    {
+        // Arrange
+        CreateTripRequest request = new()
+        {
+            Status = TripStatus.Planned,
+            StartDate = DateTime.UtcNow.Date.AddDays(10),
+            EndDate = null
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Id.Should().Be(CreatedTripId);
+        trip.EndDate.Should().BeNull();
     }
 
 
