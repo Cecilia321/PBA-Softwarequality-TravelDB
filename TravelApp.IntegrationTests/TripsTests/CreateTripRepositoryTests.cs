@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
@@ -24,10 +25,17 @@ public class CreateTripRepositoryTests : IAsyncLifetime
 
     private readonly DatabaseFixture _databaseFixture;
     private readonly GetExternalCityAndCountryHandler _cities;
+    private readonly FakeTimeProvider _clock;
 
     public CreateTripRepositoryTests(DatabaseFixture databaseFixture)
     {
         _databaseFixture = databaseFixture;
+
+        int clockYear = 2026;
+        int clockMonth = 12;
+        int clockDay = 3;
+        DateTimeOffset clockTime = new DateTimeOffset(clockYear, clockMonth, clockDay, 0, 0, 0, TimeSpan.Zero);
+        _clock = new FakeTimeProvider(clockTime);
 
         ExternalCityDTO copenhagen = new ExternalCityDTO
         {
@@ -72,13 +80,18 @@ public class CreateTripRepositoryTests : IAsyncLifetime
         {
             SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
             AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
-            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
+            RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
+
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
 
             RegisterRequest newUser = new RegisterRequest
             {
                 FirstName = "Anna",
                 LastName = "Korikova",
-                Birthday = new DateOnly(1990, 1, 1),
+                Birthday = birthday,
                 UserName = "anna123",
                 ExternalCityId = _copenhagenExternalCityId,
                 Password = "Abc123!"
@@ -88,17 +101,15 @@ public class CreateTripRepositoryTests : IAsyncLifetime
         }
 
         // - Create Anna's trip with a valid owner, dates, one destination and both notes
-        int year = 2027;
-        int month = 7;
-        int day = 1;
-        int hour = 0;
-        int minute = 0;
-        int second = 0;
-        int daysAfterStart = 5;
-        DateTimeKind kind = DateTimeKind.Utc;
+        int startYear = 2027;
+        int startMonth = 7;
+        int startDay = 1;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
 
-        DateTime startDate = new DateTime(year, month, day, hour, minute, second, kind);
-        DateTime endDate = startDate.AddDays(daysAfterStart);
+        int endYear = 2027;
+        int endMonth = 7;
+        int endDay = 6;
+        DateTime endDate = new DateTime(endYear, endMonth, endDay);
 
         int tripId;
         await using (TravelDbContext createTripContext = _databaseFixture.CreateContext())
@@ -108,7 +119,7 @@ public class CreateTripRepositoryTests : IAsyncLifetime
             Mock<ICurrentUser> currentUser = new Mock<ICurrentUser>();
             currentUser.Setup(user => user.UserId).Returns(userId);
 
-            CreateTripHandler handler = new CreateTripHandler(users, trips, currentUser.Object, _cities);
+            CreateTripHandler handler = new CreateTripHandler(users, trips, currentUser.Object, _cities, _clock);
 
             CreateTripRequest request = new CreateTripRequest
             {

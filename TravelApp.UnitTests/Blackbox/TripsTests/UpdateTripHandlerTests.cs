@@ -1,4 +1,5 @@
 ﻿using FluentAssertions;
+using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Trips;
@@ -18,14 +19,18 @@ public class UpdateTripHandlerTests
 
     private readonly Mock<ITripRepository> _trips = new();
     private readonly Mock<ICurrentUser> _currentUser = new();
-    private readonly UpdateTripHandler _handler;
+    private readonly FakeTimeProvider _clock;
 
     public UpdateTripHandlerTests()
     {
+        int clockYear = 2026;
+        int clockMonth = 12;
+        int clockDay = 3;
+        DateTimeOffset clockTime = new DateTimeOffset(clockYear, clockMonth, clockDay, 0, 0, 0, TimeSpan.Zero);
+        _clock = new FakeTimeProvider(clockTime);
+
         _currentUser.Setup(user => user.UserId).Returns(OwnerId);
         _trips.Setup(repo => repo.GetTripOwnerIdAsync(TripId)).ReturnsAsync((int?)OwnerId);
-
-        _handler = new UpdateTripHandler(_trips.Object, _currentUser.Object);
     }
 
     // P19-T01: Ejeren ændrer noterne på en planlagt rejse.
@@ -34,8 +39,17 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenOwnerChangesValidDetails_ShouldPassUpdateToRepository()
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
-        DateTime endDate = startDate.AddDays(1);
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        int startYear = 2026;
+        int startMonth = 12;
+        int startDay = 13;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+
+        int endYear = 2026;
+        int endMonth = 12;
+        int endDay = 14;
+        DateTime endDate = new DateTime(endYear, endMonth, endDay);
 
         _trips.Setup(repo => repo.GetDetailsAsync(TripId)).ReturnsAsync(new TripDetailsDTO
             {
@@ -67,7 +81,7 @@ public class UpdateTripHandlerTests
         };
 
         // Act
-        await _handler.UpdateTripAsync(TripId, request);
+        await handler.UpdateTripAsync(TripId, request);
 
         // Assert
         updates.Should().BeEquivalentTo(new[] { expected });
@@ -80,12 +94,13 @@ public class UpdateTripHandlerTests
     {
         // Arrange
         const int cityId = 42;
-        var locations = new Mock<IExternalLocationsClient>();
-        var removals = new List<(int TripId, int CityId)>();
+        Mock<IExternalLocationsClient> locations = new Mock<IExternalLocationsClient>();
+        List<(int TripId, int CityId)> removals = new List<(int TripId, int CityId)>();
 
         _trips.Setup(repo => repo.RemoveCityFromTripAsync(TripId, cityId)).Callback<int, int>((trip, city) => removals.Add((trip, city))).Returns(Task.CompletedTask);
 
-        var tripCityHandler = new TripCityHandler(_trips.Object, _currentUser.Object, new GetExternalCityAndCountryHandler(locations.Object));
+        GetExternalCityAndCountryHandler cities = new GetExternalCityAndCountryHandler(locations.Object);
+        TripCityHandler tripCityHandler = new TripCityHandler(_trips.Object, _currentUser.Object, cities);
 
         // Act
         await tripCityHandler.RemoveCityAsync(TripId, cityId);
@@ -100,7 +115,13 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenEndDateEqualsStartDate_ShouldRejectUpdate()
     {
         // Arrange
-        DateTime startDate = DateTime.UtcNow.Date.AddDays(10);
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        int startYear = 2026;
+        int startMonth = 12;
+        int startDay = 13;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+
         _trips.Setup(repo => repo.GetDetailsAsync(TripId)).ReturnsAsync(new TripDetailsDTO { Id = TripId, StartDate = startDate });
 
         var request = new UpdateTripRequest
@@ -110,7 +131,7 @@ public class UpdateTripHandlerTests
         };
 
         // Act
-        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
@@ -122,14 +143,21 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenNewStartDateIsInThePast_ShouldRejectUpdate()
     {
         // Arrange
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        int startYear = 2026;
+        int startMonth = 12;
+        int startDay = 2;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+
         var request = new UpdateTripRequest
         {
             Status = TripStatus.Planned,
-            StartDate = DateTime.UtcNow.Date.AddDays(-1)
+            StartDate = startDate
         };
 
         // Act
-        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
@@ -141,13 +169,15 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenTripDoesNotExist_ShouldThrowNotFound()
     {
         // Arrange
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
         const int unknownTripId = 999;
         _trips.Setup(repo => repo.GetTripOwnerIdAsync(unknownTripId)).ReturnsAsync((int?)null);
 
         var request = new UpdateTripRequest { Status = TripStatus.Planned };
 
         // Act
-        Func<Task> act = () => _handler.UpdateTripAsync(unknownTripId, request);
+        Func<Task> act = () => handler.UpdateTripAsync(unknownTripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppNotFoundException>();
@@ -159,12 +189,14 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenUserIsNeitherOwnerNorAdmin_ShouldThrowForbidden()
     {
         // Arrange
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
         _currentUser.Setup(user => user.UserId).Returns(OwnerId + 1);
         _currentUser.Setup(user => user.IsAdmin).Returns(false);
         var request = new UpdateTripRequest { Status = TripStatus.Planned };
 
         // Act
-        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppForbiddenException>();

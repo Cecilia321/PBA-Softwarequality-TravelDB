@@ -22,10 +22,11 @@ public static class TripRules
         }
     }
 
-    /// <summary>Throws when a provided start date is before today in UTC. A missing start date is allowed.</summary>
+    /// <summary>Throws when a provided start date is before today. A missing start date is allowed.</summary>
     /// <param name="startDate">The trip start date.</param>
+    /// <param name="today">Today's date, supplied by the caller.</param>
     /// <exception cref="TravelAppValidationException">Thrown when the start date is before today.</exception>
-    public static void VerifyStartDate(DateTime? startDate)
+    public static void VerifyStartDate(DateTime? startDate, DateOnly today)
     {
         if (startDate is null)
         {
@@ -33,7 +34,6 @@ public static class TripRules
         }
 
         DateOnly startDay = DateOnly.FromDateTime(startDate.Value);
-        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
         bool startDateIsBeforeToday = startDay < today;
 
         if (startDateIsBeforeToday)
@@ -63,8 +63,9 @@ public static class TripRules
 
     /// <summary>Throws when notes are changed on a trip whose start date is already in the past.</summary>
     /// <param name="startDate">The trip start date already stored.</param>
+    /// <param name="today">Today's date, supplied by the caller.</param>
     /// <exception cref="TravelAppValidationException">Thrown when the trip has already started.</exception>
-    public static void RejectNoteChangesOnStartedTrip(DateTime? startDate)
+    public static void RejectNoteChangesOnStartedTrip(DateTime? startDate, DateOnly today)
     {
         if (startDate is null)
         {
@@ -72,7 +73,6 @@ public static class TripRules
         }
 
         DateOnly startDay = DateOnly.FromDateTime(startDate.Value);
-        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
         bool tripHasAlreadyStarted = startDay < today;
 
         if (tripHasAlreadyStarted)
@@ -120,7 +120,7 @@ public static class TripRules
     {
         TripStatus createdStatus = status ?? TripStatus.Planned;
         VerifyStatus(createdStatus);
-        
+
         return createdStatus;
     }
 }

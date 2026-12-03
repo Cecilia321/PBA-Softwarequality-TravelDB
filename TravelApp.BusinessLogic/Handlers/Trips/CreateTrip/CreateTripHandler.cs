@@ -15,18 +15,21 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         private readonly ITripRepository _trips;
         private readonly ICurrentUser _currentUser;
         private readonly GetExternalCityAndCountryHandler _cities;
+        private readonly TimeProvider _clock;
 
         /// <summary>Initializes a new instance of the <see cref="CreateTripHandler"/> class.</summary>
         /// <param name="users">The users repository.</param>
         /// <param name="trips">The trips repository.</param>
         /// <param name="currentUser">The current logged-in user.</param>
         /// <param name="cities">Resolves destinations from the external catalogue.</param>
-        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler cities)
+        /// <param name="clock">The clock used to decide what "today" is in UTC.</param>
+        public CreateTripHandler(IUserRepository users, ITripRepository trips, ICurrentUser currentUser, GetExternalCityAndCountryHandler cities, TimeProvider clock)
         {
             _users = users;
             _trips = trips;
             _currentUser = currentUser;
             _cities = cities;
+            _clock = clock;
         }
 
         /// <summary>Creates a trip from the request.</summary>
@@ -39,7 +42,8 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
             TripStatus status = TripRules.StatusForCreate(request.Status);
-            TripRules.VerifyStartDate(request.StartDate);
+            DateOnly today = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+            TripRules.VerifyStartDate(request.StartDate, today);
             TripRules.VerifyEndDate(request.StartDate, request.EndDate);
             TripRules.VerifyCount(externalCityIds.Count);
 

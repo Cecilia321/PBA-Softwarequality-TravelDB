@@ -92,11 +92,7 @@ namespace TravelApp.IntegrationTests.AuthTests
 
                 AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
 
-                RegisterHandler registerHandler = new RegisterHandler(
-                    _cities,
-                    userAccountRepository,
-                    passwordHasher,
-                    TimeProvider.System);
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
                 // Act
                 userId = await registerHandler.RegisterAsync(newUser);
@@ -143,11 +139,7 @@ namespace TravelApp.IntegrationTests.AuthTests
 
                 AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
 
-                RegisterHandler registerHandler = new RegisterHandler(
-                    _cities,
-                    userAccountRepository,
-                    passwordHasher,
-                    TimeProvider.System);
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
                 // Act
                 userId = await registerHandler.RegisterAsync(newUser);

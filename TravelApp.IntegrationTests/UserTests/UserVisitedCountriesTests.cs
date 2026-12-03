@@ -68,11 +68,9 @@ namespace TravelApp.IntegrationTests.UserTests
             // Arrange - Create user
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
                 _currentUserId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
@@ -136,11 +134,9 @@ namespace TravelApp.IntegrationTests.UserTests
             // Arrange - Create user
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, TimeProvider.System);
 
                 _currentUserId = await registerHandler.RegisterAsync(new RegisterRequest
                 {

@@ -17,14 +17,9 @@ public class TripRulesTests
     [InlineData(2028, 2, 28, 2028, 3, 1, 3)]    // P14-T05: 2028-02-28 to 2028-03-01, is 3 days (leap year)
     public void CountInclusiveDurationDays_WhenStartAndEndDatesAreProvided_ShouldCountBothDays(int startYear, int startMonth, int startDay, int endYear, int endMonth, int endDay, int expectedDurationDays)
     {
-        int hour = 0;
-        int minute = 0;
-        int second = 0;
-        DateTimeKind kind = DateTimeKind.Utc;
-
         // Arrange
-        DateTime startDate = new DateTime(startYear, startMonth, startDay, hour, minute, second, kind);
-        DateTime endDate = new DateTime(endYear, endMonth, endDay, hour, minute, second, kind);
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+        DateTime endDate = new DateTime(endYear, endMonth, endDay);
 
         // Act
         int actualDurationDays = TripRules.CountInclusiveDurationDays(startDate, endDate);
@@ -56,6 +51,48 @@ public class TripRulesTests
 
         // Act
         Action act = () => TripRules.VerifyStatus(unknownStatus);
+
+        // Assert
+        act.Should().Throw<TravelAppValidationException>();
+    }
+
+    [Fact]
+    public void VerifyStartDate_WhenStartDateIsToday_ShouldAcceptDate()
+    {
+        // Arrange
+        int todayYear = 2026;
+        int todayMonth = 12;
+        int todayDay = 3;
+        DateOnly today = new DateOnly(todayYear, todayMonth, todayDay);
+
+        int startYear = 2026;
+        int startMonth = 12;
+        int startDay = 3;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+
+        // Act
+        Action act = () => TripRules.VerifyStartDate(startDate, today);
+
+        // Assert
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void VerifyStartDate_WhenStartDateIsBeforeToday_ShouldRejectDate()
+    {
+        // Arrange
+        int todayYear = 2026;
+        int todayMonth = 12;
+        int todayDay = 3;
+        DateOnly today = new DateOnly(todayYear, todayMonth, todayDay);
+
+        int startYear = 2026;
+        int startMonth = 12;
+        int startDay = 2;
+        DateTime startDate = new DateTime(startYear, startMonth, startDay);
+
+        // Act
+        Action act = () => TripRules.VerifyStartDate(startDate, today);
 
         // Assert
         act.Should().Throw<TravelAppValidationException>();

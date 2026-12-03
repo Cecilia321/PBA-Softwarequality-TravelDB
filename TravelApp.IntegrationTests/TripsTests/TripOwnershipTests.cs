@@ -1,4 +1,5 @@
 ﻿using FluentAssertions;
+using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
@@ -25,10 +26,17 @@ namespace TravelApp.IntegrationTests.TripTests
         private readonly DatabaseFixture _db;
         private readonly GetExternalCityAndCountryHandler _cities;
         private readonly Mock<ICurrentUser> _currentUser = new();
+        private readonly FakeTimeProvider _clock;
 
         public TripOwnershipTests(DatabaseFixture db)
         {
             _db = db;
+
+            int clockYear = 2026;
+            int clockMonth = 12;
+            int clockDay = 3;
+            DateTimeOffset clockTime = new DateTimeOffset(clockYear, clockMonth, clockDay, 0, 0, 0, TimeSpan.Zero);
+            _clock = new FakeTimeProvider(clockTime);
 
             // Mock external locations API
             Mock<IExternalLocationsClient> locations =
@@ -67,21 +75,24 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task GetTripAsync_WhenUserOwnsTrip_ReturnsTrip()
         {
             // Arrange - Create user
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
             int userId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 userId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -127,22 +138,30 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task GetTripAsync_WhenUserDoesNotOwnTrip_ThrowsException()
         {
             // Arrange - Create two users
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+            int otherBirthdayYear = 1992;
+            int otherBirthdayMonth = 1;
+            int otherBirthdayDay = 1;
+            DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
+
             int ownerId;
             int otherUserId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 ownerId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -152,7 +171,7 @@ namespace TravelApp.IntegrationTests.TripTests
                 {
                     FirstName = "Peter",
                     LastName = "Jensen",
-                    Birthday = new DateOnly(1992, 1, 1),
+                    Birthday = otherBirthday,
                     UserName = "peter123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -202,21 +221,24 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task UpdateTripAsync_WhenUserOwnsTrip_UpdatesTrip()
         {
             // Arrange - Create user
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
             int userId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 userId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -250,9 +272,7 @@ namespace TravelApp.IntegrationTests.TripTests
             {
                 var tripRepository = new SqlTripRepository(updateContext);
 
-                var handler = new UpdateTripHandler(
-                    tripRepository,
-                    _currentUser.Object);
+                UpdateTripHandler handler = new UpdateTripHandler(tripRepository, _currentUser.Object, _clock);
 
                 await handler.UpdateTripAsync(tripId, new UpdateTripRequest
                 {
@@ -275,22 +295,30 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task UpdateTripAsync_WhenUserDoesNotOwnTrip_ThrowsException()
         {
             // Arrange - Create two users
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+            int otherBirthdayYear = 1992;
+            int otherBirthdayMonth = 1;
+            int otherBirthdayDay = 1;
+            DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
+
             int ownerId;
             int otherUserId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 ownerId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -300,7 +328,7 @@ namespace TravelApp.IntegrationTests.TripTests
                 {
                     FirstName = "Peter",
                     LastName = "Jensen",
-                    Birthday = new DateOnly(1992, 1, 1),
+                    Birthday = otherBirthday,
                     UserName = "peter123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -334,9 +362,7 @@ namespace TravelApp.IntegrationTests.TripTests
             {
                 var tripRepository = new SqlTripRepository(updateContext);
 
-                var handler = new UpdateTripHandler(
-                    tripRepository,
-                    _currentUser.Object);
+                UpdateTripHandler handler = new UpdateTripHandler(tripRepository, _currentUser.Object, _clock);
 
                 Func<Task> act = () => handler.UpdateTripAsync(tripId, new UpdateTripRequest
                 {
@@ -357,21 +383,24 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task DeleteTripAsync_WhenUserOwnsTrip_DeletesTrip()
         {
             // Arrange - Create user
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
             int userId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 userId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -405,9 +434,7 @@ namespace TravelApp.IntegrationTests.TripTests
             {
                 var tripRepository = new SqlTripRepository(deleteContext);
 
-                var handler = new DeleteTripHandler(
-                    tripRepository,
-                    _currentUser.Object);
+                DeleteTripHandler handler = new DeleteTripHandler(tripRepository, _currentUser.Object);
 
                 await handler.DeleteTripAsync(tripId);
             }
@@ -427,22 +454,30 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task DeleteTripAsync_WhenUserDoesNotOwnTrip_ThrowsException()
         {
             // Arrange - Create two users
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+            int otherBirthdayYear = 1992;
+            int otherBirthdayMonth = 1;
+            int otherBirthdayDay = 1;
+            DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
+
             int ownerId;
             int otherUserId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 ownerId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -452,7 +487,7 @@ namespace TravelApp.IntegrationTests.TripTests
                 {
                     FirstName = "Peter",
                     LastName = "Jensen",
-                    Birthday = new DateOnly(1992, 1, 1),
+                    Birthday = otherBirthday,
                     UserName = "peter123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -486,9 +521,7 @@ namespace TravelApp.IntegrationTests.TripTests
             {
                 var tripRepository = new SqlTripRepository(deleteContext);
 
-                var handler = new DeleteTripHandler(
-                    tripRepository,
-                    _currentUser.Object);
+                DeleteTripHandler handler = new DeleteTripHandler(tripRepository, _currentUser.Object);
 
                 Func<Task> act = () => handler.DeleteTripAsync(tripId);
 
@@ -506,21 +539,24 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task AddCityToTripAsync_WhenUserOwnsTrip_AddsCity()
         {
             // Arrange - Create user
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
             int userId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 userId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -574,22 +610,30 @@ namespace TravelApp.IntegrationTests.TripTests
         public async Task AddCityToTripAsync_WhenUserDoesNotOwnTrip_ThrowsExceptionAndDoesNotAddCity()
         {
             // Arrange - Create two users
+            int birthdayYear = 1990;
+            int birthdayMonth = 1;
+            int birthdayDay = 1;
+            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+            int otherBirthdayYear = 1992;
+            int otherBirthdayMonth = 1;
+            int otherBirthdayDay = 1;
+            DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
+
             int ownerId;
             int otherUserId;
 
             await using (var userContext = _db.CreateContext())
             {
-                var registerHandler = new RegisterHandler(
-                    _cities,
-                    new SqlUserAccountRepository(userContext),
-                    new AspNetPasswordHasher(),
-                    TimeProvider.System);
+                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
+                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
+                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
 
                 ownerId = await registerHandler.RegisterAsync(new RegisterRequest
                 {
                     FirstName = "Anna",
                     LastName = "Hansen",
-                    Birthday = new DateOnly(1990, 1, 1),
+                    Birthday = birthday,
                     UserName = "anna123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
@@ -599,7 +643,7 @@ namespace TravelApp.IntegrationTests.TripTests
                 {
                     FirstName = "Peter",
                     LastName = "Jensen",
-                    Birthday = new DateOnly(1992, 1, 1),
+                    Birthday = otherBirthday,
                     UserName = "peter123",
                     ExternalCityId = CopenhagenId,
                     Password = "Abc123!"
