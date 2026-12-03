@@ -99,16 +99,22 @@ public static class TripRules
         return durationDays;
     }
 
-    /// <summary>Throws when the status is not planned, started, or completed.</summary>
-    /// <param name="status">The trip status.</param>
+    /// <summary>
+    /// Returns planned when status is missing; throws when the status is not planned, started, or completed.
+    /// </summary>
+    /// <param name="status">The trip status, or null when it was not provided.</param>
+    /// <returns>The given status, or planned when it is missing.</returns>
     /// <exception cref="TravelAppValidationException">Thrown when the status is unknown.</exception>
-    public static void VerifyStatus(TripStatus status)
+    public static TripStatus VerifyStatus(TripStatus? status)
     {
-        bool statusIsUnknown = Enum.IsDefined(status) is false;
+        TripStatus resolved = status ?? TripStatus.Planned;
+        bool statusIsUnknown = Enum.IsDefined(resolved) is false;
 
         if (statusIsUnknown)
         {
             throw new TravelAppValidationException("Rejsestatus skal være planlagt, startet eller gennemført.");
         }
+
+        return resolved;
     }
 }

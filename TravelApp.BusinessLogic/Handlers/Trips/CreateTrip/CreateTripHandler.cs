@@ -32,14 +32,13 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         /// <summary>Creates a trip from the request.</summary>
         /// <param name="request">The trip details to create.</param>
         /// <returns>The created trip identifier.</returns>
-        /// <exception cref="TravelAppValidationException">Thrown when a provided start date is before today, the end date is not at least one day after the start date, or the trip has more than 100 destinations.</exception>
+        /// <exception cref="TravelAppValidationException">Thrown when the status is unknown, a provided start date is before today, the end date is not at least one day after the start date, or the trip has more than 100 destinations.</exception>
         /// <exception cref="TravelAppNotFoundException">Thrown when the current user does not exist.</exception>
         public async Task<CreateTripDTO> CreateTripAsync(CreateTripRequest request)
         {
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
-            TripStatus status = request.Status ?? TripStatus.Planned;
-            TripRules.VerifyStatus(status);
+            TripStatus status = TripRules.VerifyStatus(request.Status);
             TripRules.VerifyStartDate(request.StartDate);
             TripRules.VerifyEndDate(request.StartDate, request.EndDate);
             TripRules.VerifyCount(externalCityIds.Count);
