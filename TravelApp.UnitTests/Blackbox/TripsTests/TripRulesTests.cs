@@ -38,29 +38,13 @@ public class TripRulesTests
     [InlineData(TripStatus.Planned)]
     [InlineData(TripStatus.Started)]
     [InlineData(TripStatus.Completed)]
-    public void VerifyStatus_WhenStatusIsKnown_ShouldReturnThatStatus(TripStatus status)
+    public void VerifyStatus_WhenStatusIsKnown_ShouldAcceptStatus(TripStatus status)
     {
-        // Arrage - InlineData
-
         // Act
-        TripStatus actual = TripRules.VerifyStatus(status);
+        Action act = () => TripRules.VerifyStatus(status);
 
         // Assert
-        actual.Should().Be(status);
-    }
-
-    // P16-T04: manglende status bliver planlagt.
-    [Fact]
-    public void VerifyStatus_WhenStatusIsMissing_ShouldReturnPlanned()
-    {
-        // Arrage
-        TripStatus? status = null;
-
-        // Act
-        TripStatus actual = TripRules.VerifyStatus(status);
-
-        // Assert
-        actual.Should().Be(TripStatus.Planned);
+        act.Should().NotThrow();
     }
 
     // P16-T05: ukendt status afvises.

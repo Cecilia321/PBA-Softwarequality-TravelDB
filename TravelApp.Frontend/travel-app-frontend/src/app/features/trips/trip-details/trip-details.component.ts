@@ -52,7 +52,10 @@ export class TripDetailsComponent implements OnInit {
     const original = state.trip;
     const originalStart = original.startDate?.slice(0, 10) ?? '';
     const originalEnd = original.endDate?.slice(0, 10) ?? '';
-    const request: UpdateTripRequest = { status: this.status };
+    const request: UpdateTripRequest = {};
+    if (this.status !== (original.status ?? TripStatus.Planned)) {
+      request.status = this.status;
+    }
     if (this.startDate !== originalStart) {
       request.startDate = this.startDate || undefined;
     }

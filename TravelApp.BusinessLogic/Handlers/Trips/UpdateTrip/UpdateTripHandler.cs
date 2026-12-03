@@ -24,17 +24,17 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 
         /// <summary>Updates a trip from the request.</summary>
         /// <param name="request">The updated trip details.</param>
-        /// <exception cref="TravelAppValidationException">Thrown when the status is missing, a provided start date is before today, or the end date is not at least one day after the start date.</exception>
+        /// <exception cref="TravelAppValidationException">Thrown when a provided status is unknown, a provided start date is before today, or the end date is not at least one day after the start date.</exception>
         /// <exception cref="TravelAppNotFoundException">Thrown when the trip does not exist.</exception>
         /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot update the trip.</exception>
         public async Task UpdateTripAsync(int tripId, UpdateTripRequest request)
         {
-            if (request.Status is null)
+            bool? isCompleted = null;
+            if (request.Status is not null)
             {
-                throw new TravelAppValidationException("Rejsestatus skal udfyldes.");
+                TripRules.VerifyStatus(request.Status.Value);
+                isCompleted = request.Status == TripStatus.Completed;
             }
-
-            TripStatus status = TripRules.VerifyStatus(request.Status);
 
             if (request.StartDate is not null)
             {
@@ -79,8 +79,8 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
             {
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                IsCompleted = status == TripStatus.Completed,
-                Status = status,
+                IsCompleted = isCompleted,
+                Status = request.Status,
                 PlanNotes = string.IsNullOrWhiteSpace(request.PlanNotes) ? null : request.PlanNotes.Trim(),
                 ExperienceNotes = string.IsNullOrWhiteSpace(request.ExperienceNotes) ? null : request.ExperienceNotes.Trim()
             };

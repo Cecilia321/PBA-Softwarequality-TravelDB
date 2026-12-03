@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P10 and P18-T02–T06 (oprettelse af rejse, FR-13–FR-18). P16 lives in <see cref="TripRulesTests"/>. P18-T01 is an integration test.</summary>
+/// <summary>Black-box tests for P10, P16-T04 and P18-T02–T06 (oprettelse af rejse, FR-13–FR-18). P16-T01–T03 and P16-T05 live in <see cref="TripRulesTests"/>. P18-T01 is an integration test.</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
@@ -290,5 +290,22 @@ public class CreateTripHandlerTests
 
         // Assert
         trip.Id.Should().Be(CreatedTripId);
+    }
+
+    // P16-T04: manglende status bliver planlagt ved oprettelse.
+    [Fact]
+    public async Task CreateTripAsync_WhenStatusIsMissing_ShouldMarkTripAsPlanned()
+    {
+        // Arrange
+        CreateTripRequest request = new CreateTripRequest
+        {
+            Status = null
+        };
+
+        // Act
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
+
+        // Assert
+        trip.Status.Should().Be(TripStatus.Planned);
     }
 }

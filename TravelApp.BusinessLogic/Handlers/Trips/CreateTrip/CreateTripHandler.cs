@@ -38,7 +38,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.CreateTrip
         {
             List<int> externalCityIds = request.ExternalCityIds ?? new List<int>();
 
-            TripStatus status = TripRules.VerifyStatus(request.Status);
+            TripStatus status = TripRules.StatusForCreate(request.Status);
             TripRules.VerifyStartDate(request.StartDate);
             TripRules.VerifyEndDate(request.StartDate, request.EndDate);
             TripRules.VerifyCount(externalCityIds.Count);
