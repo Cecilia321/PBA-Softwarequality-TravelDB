@@ -40,6 +40,8 @@ public class TripRulesTests
     [InlineData(TripStatus.Completed)]
     public void VerifyStatus_WhenStatusIsKnown_ShouldReturnThatStatus(TripStatus status)
     {
+        // Arrage - InlineData
+
         // Act
         TripStatus actual = TripRules.VerifyStatus(status);
 
@@ -51,8 +53,11 @@ public class TripRulesTests
     [Fact]
     public void VerifyStatus_WhenStatusIsMissing_ShouldReturnPlanned()
     {
+        // Arrage
+        TripStatus? status = null;
+
         // Act
-        TripStatus actual = TripRules.VerifyStatus(null);
+        TripStatus actual = TripRules.VerifyStatus(status);
 
         // Assert
         actual.Should().Be(TripStatus.Planned);
