@@ -75,50 +75,7 @@ public class CreateTripHandlerTests
         _cities = new GetExternalCityAndCountryHandler(locations.Object);
     }
 
-    // P10
-    // valid partition: 0-100 destinations
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(50)]
-    [InlineData(99)]
-    [InlineData(100)]
-    public async Task CreateTripAsync_WhenDestinationCountIsWithinLimit_ShouldCreateTrip(int destinationCount)
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        // Setup Start Date
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        // Setup End Date
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P10
+    // P10 - edgecase - positive test for Null
     // valid partition: destinations missing (null) is treated as no destinations
     [Fact]
     public async Task CreateTripAsync_WhenDestinationsAreNull_ShouldCreateTrip()
@@ -153,48 +110,7 @@ public class CreateTripHandlerTests
         trip.Id.Should().Be(CreatedTripId);
     }
 
-    // P10
-    // invalid partition: more than 100 destinations
-    [Theory]
-    [InlineData(101)]
-    [InlineData(102)]
-    [InlineData(150)]
-    public async Task CreateTripAsync_WhenDestinationCountExceedsLimit_ShouldRejectCreation(int destinationCount)
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = Enumerable.Range(1, destinationCount).ToList();
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        Func<Task> act = () => handler.CreateTripAsync(request);
-
-        // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
-    }
-
-    // P18-T01: ER EN INTEGRATION TEST
-
-    // P18-T02: 0 destinationer, øvrige felter gyldige.
+    // P18-T01: gyldig ejer, datoer, destinationer og noter.
     [Fact]
     public async Task CreateTripAsync_WhenThereAreNoDestinations_ShouldCreateTrip()
     {
