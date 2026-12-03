@@ -1,9 +1,11 @@
 using FluentAssertions;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips;
+using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P14 (beregning af rejsevarighed, FR-08, FR-18).</summary>
+/// <summary>Black-box tests for P14 (beregning af rejsevarighed, FR-08, FR-18) and P16 (gyldige rejsestatusser, FR-14).</summary>
 public class TripRulesTests
 {
     // Inlcusive start and end dates, e.g. 10th to 15th is 6 days, not 5.
@@ -29,5 +31,44 @@ public class TripRulesTests
 
         // Assert
         actualDurationDays.Should().Be(expectedDurationDays);
+    }
+
+    // P16-T01, P16-T02, P16-T03: planlagt, startet og afsluttet.
+    [Theory]
+    [InlineData(TripStatus.Planned)]
+    [InlineData(TripStatus.Started)]
+    [InlineData(TripStatus.Completed)]
+    public void VerifyStatus_WhenStatusIsKnown_ShouldReturnThatStatus(TripStatus status)
+    {
+        // Act
+        TripStatus actual = TripRules.VerifyStatus(status);
+
+        // Assert
+        actual.Should().Be(status);
+    }
+
+    // P16-T04: manglende status bliver planlagt.
+    [Fact]
+    public void VerifyStatus_WhenStatusIsMissing_ShouldReturnPlanned()
+    {
+        // Act
+        TripStatus actual = TripRules.VerifyStatus(null);
+
+        // Assert
+        actual.Should().Be(TripStatus.Planned);
+    }
+
+    // P16-T05: ukendt status afvises.
+    [Fact]
+    public void VerifyStatus_WhenStatusIsUnknown_ShouldRejectStatus()
+    {
+        // Arrange
+        TripStatus unknownStatus = (TripStatus)99;
+
+        // Act
+        Action act = () => TripRules.VerifyStatus(unknownStatus);
+
+        // Assert
+        act.Should().Throw<TravelAppValidationException>();
     }
 }

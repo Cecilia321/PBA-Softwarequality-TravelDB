@@ -34,8 +34,7 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
                 throw new TravelAppValidationException("Rejsestatus skal udfyldes.");
             }
 
-            TripStatus status = request.Status.Value;
-            TripRules.VerifyStatus(status);
+            TripStatus status = TripRules.VerifyStatus(request.Status);
 
             if (request.StartDate is not null)
             {
