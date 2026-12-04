@@ -28,7 +28,7 @@ public class TripRulesTests
 
         // Act
         Action act = () => TripRules.VerifyCount(destinationCount);
-       
+
         // Assert
         act.Should().NotThrow();
     }
@@ -45,7 +45,7 @@ public class TripRulesTests
 
         // Act
         Action act = () => TripRules.VerifyCount(destinationCount);
-      
+
         // Assert
         act.Should().Throw<TravelAppValidationException>();
     }
@@ -62,7 +62,7 @@ public class TripRulesTests
 
         // Act
         Action act = () => TripRules.VerifyStartDate(startDate);
-        
+
         // Assert
         act.Should().NotThrow();
     }
