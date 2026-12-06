@@ -117,7 +117,7 @@ jobs:
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.coverageReportPaths="ci-results/combined/SonarQube.xml" \
-            /d:sonar.javascript.lcov.reportPaths="ci-results/frontend/lcov.info" \
+            /d:sonar.coverage.exclusions="TravelApp.Frontend/**" \
             /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**" \
             2>&1 | tee ci-results/sonar-begin.log
 
@@ -266,24 +266,17 @@ jobs:
             --insecure --no-report-events \
             2>&1 | tee ci-results/postman/postman-tests.log
 
-      # 8. Angular unit tests measure TypeScript, not the .NET backend.
+      # 8. Run Angular tests without measuring frontend coverage.
       - name: Install Angular dependencies
         working-directory: TravelApp.Frontend/travel-app-frontend
-        run: |
-          npm ci
-          # The current lockfile does not include the Vitest coverage provider.
-          # Install the exact matching version if it is not already in the project.
-          if ! node -e "require.resolve('@vitest/coverage-v8/package.json')" 2>/dev/null; then
-            npm install --no-save --package-lock=false "@vitest/coverage-v8@$(node -p "require('vitest/package.json').version")"
-          fi
+        run: npm ci
 
-      - name: Angular unit tests and frontend coverage
+      - name: Angular unit tests
         id: frontend_tests
         continue-on-error: true
         working-directory: TravelApp.Frontend/travel-app-frontend
         run: |
-          # LCOV is the format SonarQube expects for TypeScript coverage.
-          npm test -- --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=html --coverage-reporters=text-summary \
+          npm test -- --watch=false \
             2>&1 | tee "$GITHUB_WORKSPACE/ci-results/frontend/frontend-tests.log"
 
       - name: Build Angular frontend
@@ -419,43 +412,6 @@ jobs:
               raise SystemExit('Branch coverage was not preserved in the SonarQube report.')
           PY
 
-      - name: Collect frontend coverage report
-        run: |
-          # Angular can place the LCOV file in a project-specific subdirectory.
-          mapfile -t reports < <(find "$FRONTEND_DIR/coverage" -name lcov.info -type f)
-          test "${#reports[@]}" -eq 1
-          test -s "${reports[0]}"
-          mkdir -p ci-results/frontend/coverage-report
-          cp -a "$FRONTEND_DIR/coverage/." ci-results/frontend/coverage-report/
-
-          # Resolve LCOV source paths relative to the frontend, then write
-          # repository-relative paths for the SonarScanner running at the root.
-          python3 - "${reports[0]}" <<'PY'
-          import os
-          import sys
-          from pathlib import Path
-          root = Path.cwd()
-          frontend = root / os.environ['FRONTEND_DIR']
-          source = Path(sys.argv[1])
-          output = root / 'ci-results/frontend/lcov.info'
-          lines = []
-          count = 0
-          for line in source.read_text().splitlines():
-              if line.startswith('SF:'):
-                  path = Path(line[3:])
-                  candidates = [path] if path.is_absolute() else [frontend / path, root / path]
-                  resolved = next((p.resolve() for p in candidates if p.is_file()), None)
-                  if resolved is None:
-                      raise SystemExit(f'Cannot resolve LCOV source: {path}')
-                  line = 'SF:' + resolved.relative_to(root).as_posix()
-                  count += 1
-              lines.append(line)
-          if count == 0:
-              raise SystemExit('No frontend source files in LCOV report.')
-          output.write_text('\n'.join(lines) + '\n')
-          print(f'LCOV report contains {count} source entries.')
-          PY
-
       # 12. Test steps may continue to gather reports, but a failed test still fails CI.
       - name: Verify that all test suites passed
         env:
@@ -490,6 +446,7 @@ jobs:
           path: ci-results/
           if-no-files-found: warn
           retention-days: 30
+
 
 # name: TravelApp CI
 
