@@ -18,10 +18,14 @@ namespace TravelApp.IntegrationTests.TripsTests.P13;
 public class GetTripsHandlerTests : IAsyncLifetime
 {
     private readonly DatabaseFixture _databaseFixture;
+    private readonly Mock<ICurrentUser> _currentUser;
 
     public GetTripsHandlerTests(DatabaseFixture databaseFixture)
     {
         _databaseFixture = databaseFixture;
+
+        _currentUser = new Mock<ICurrentUser>();
+        _currentUser.Setup(user => user.IsAdmin).Returns(false);
     }
 
     public async ValueTask InitializeAsync()
@@ -41,6 +45,16 @@ public class GetTripsHandlerTests : IAsyncLifetime
         // Arrange
         int userId;
 
+        int birthdayYear = 2000;
+        int birthdayMonth = 5;
+        int birthdayDay = 10;
+        DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+        int createdYear = 2026;
+        int createdMonth = 12;
+        int createdDay = 3;
+        DateTime createdAt = new DateTime(createdYear, createdMonth, createdDay);
+
         ImportedCityDTO homeCity = new ImportedCityDTO
         {
             ExternalCityId = 2618425,
@@ -58,8 +72,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             NewAccount account = new NewAccount(
                 FirstName: "Anna",
                 LastName: "Jensen",
-                Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                Birthday: birthday,
+                CreatedAt: createdAt,
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -70,19 +84,19 @@ public class GetTripsHandlerTests : IAsyncLifetime
             userId = user.Id;
         }
 
-        Mock<ICurrentUser> currentUser = new Mock<ICurrentUser>();
-        currentUser.Setup(user => user.UserId).Returns(userId);
-        currentUser.Setup(user => user.IsAdmin).Returns(false);
+        _currentUser.Setup(user => user.UserId).Returns(userId);
 
-        await using TravelDbContext tripContext = _databaseFixture.CreateContext();
-        SqlTripRepository trips = new SqlTripRepository(tripContext);
-        GetTripsHandler handler = new GetTripsHandler(trips, currentUser.Object);
+        await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
+        {
+            SqlTripRepository trips = new SqlTripRepository(tripContext);
+            GetTripsHandler handler = new GetTripsHandler(trips, _currentUser.Object);
 
-        // Act
-        PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
+            // Act
+            PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
-        // Assert
-        actualOverview.Items.Should().BeEmpty();
+            // Assert
+            actualOverview.Items.Should().BeEmpty();
+        }
     }
 
     // P13-T02: 1 egen rejse skal med i oversigten.
@@ -91,6 +105,16 @@ public class GetTripsHandlerTests : IAsyncLifetime
     {
         // Arrange
         int userId;
+
+        int birthdayYear = 2000;
+        int birthdayMonth = 5;
+        int birthdayDay = 10;
+        DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+        int createdYear = 2026;
+        int createdMonth = 12;
+        int createdDay = 3;
+        DateTime createdAt = new DateTime(createdYear, createdMonth, createdDay);
 
         ImportedCityDTO homeCity = new ImportedCityDTO
         {
@@ -109,8 +133,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             NewAccount account = new NewAccount(
                 FirstName: "Anna",
                 LastName: "Jensen",
-                Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                Birthday: birthday,
+                CreatedAt: createdAt,
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -133,19 +157,19 @@ public class GetTripsHandlerTests : IAsyncLifetime
             await tripRepository.CreateTripForUserAsync(trip, userId);
         }
 
-        Mock<ICurrentUser> currentUser = new Mock<ICurrentUser>();
-        currentUser.Setup(user => user.UserId).Returns(userId);
-        currentUser.Setup(user => user.IsAdmin).Returns(false);
+        _currentUser.Setup(user => user.UserId).Returns(userId);
 
-        await using TravelDbContext tripContext = _databaseFixture.CreateContext();
-        SqlTripRepository trips = new SqlTripRepository(tripContext);
-        GetTripsHandler handler = new GetTripsHandler(trips, currentUser.Object);
+        await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
+        {
+            SqlTripRepository trips = new SqlTripRepository(tripContext);
+            GetTripsHandler handler = new GetTripsHandler(trips, _currentUser.Object);
 
-        // Act
-        PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
+            // Act
+            PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
-        // Assert
-        actualOverview.Items.Should().HaveCount(1);
+            // Assert
+            actualOverview.Items.Should().HaveCount(1);
+        }
     }
 
     // P13-T02: 5 egne rejser skal med i oversigten.
@@ -154,6 +178,16 @@ public class GetTripsHandlerTests : IAsyncLifetime
     {
         // Arrange
         int userId;
+
+        int birthdayYear = 2000;
+        int birthdayMonth = 5;
+        int birthdayDay = 10;
+        DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+        int createdYear = 2026;
+        int createdMonth = 12;
+        int createdDay = 3;
+        DateTime createdAt = new DateTime(createdYear, createdMonth, createdDay);
 
         ImportedCityDTO homeCity = new ImportedCityDTO
         {
@@ -172,8 +206,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             NewAccount account = new NewAccount(
                 FirstName: "Anna",
                 LastName: "Jensen",
-                Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                Birthday: birthday,
+                CreatedAt: createdAt,
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -225,19 +259,19 @@ public class GetTripsHandlerTests : IAsyncLifetime
             await tripRepository.CreateTripForUserAsync(fifthTrip, userId);
         }
 
-        Mock<ICurrentUser> currentUser = new Mock<ICurrentUser>();
-        currentUser.Setup(user => user.UserId).Returns(userId);
-        currentUser.Setup(user => user.IsAdmin).Returns(false);
+        _currentUser.Setup(user => user.UserId).Returns(userId);
 
-        await using TravelDbContext tripContext = _databaseFixture.CreateContext();
-        SqlTripRepository trips = new SqlTripRepository(tripContext);
-        GetTripsHandler handler = new GetTripsHandler(trips, currentUser.Object);
+        await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
+        {
+            SqlTripRepository trips = new SqlTripRepository(tripContext);
+            GetTripsHandler handler = new GetTripsHandler(trips, _currentUser.Object);
 
-        // Act
-        PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
+            // Act
+            PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
-        // Assert
-        actualOverview.Items.Should().HaveCount(5);
+            // Assert
+            actualOverview.Items.Should().HaveCount(5);
+        }
     }
 
     // P13-T03: 0 egne, 3 andres giver en tom oversigt.
@@ -247,6 +281,21 @@ public class GetTripsHandlerTests : IAsyncLifetime
         // Arrange
         int userId;
         int otherUserId;
+
+        int birthdayYear = 2000;
+        int birthdayMonth = 5;
+        int birthdayDay = 10;
+        DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
+
+        int otherBirthdayYear = 1992;
+        int otherBirthdayMonth = 5;
+        int otherBirthdayDay = 5;
+        DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
+
+        int createdYear = 2026;
+        int createdMonth = 12;
+        int createdDay = 3;
+        DateTime createdAt = new DateTime(createdYear, createdMonth, createdDay);
 
         ImportedCityDTO homeCity = new ImportedCityDTO
         {
@@ -265,8 +314,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             NewAccount account = new NewAccount(
                 FirstName: "Anna",
                 LastName: "Jensen",
-                Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                Birthday: birthday,
+                CreatedAt: createdAt,
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -276,8 +325,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             NewAccount otherAccount = new NewAccount(
                 FirstName: "Bella",
                 LastName: "Hansen",
-                Birthday: new DateOnly(1992, 5, 5),
-                CreatedAt: new DateTime(2026, 12, 3),
+                Birthday: otherBirthday,
+                CreatedAt: createdAt,
                 HomeCity: homeCity,
                 UserName: "Bella_Hansen",
                 NormalizedUserName: "BELLA_HANSEN",
@@ -317,18 +366,18 @@ public class GetTripsHandlerTests : IAsyncLifetime
             await tripRepository.CreateTripForUserAsync(thirdTrip, otherUserId);
         }
 
-        Mock<ICurrentUser> currentUser = new Mock<ICurrentUser>();
-        currentUser.Setup(user => user.UserId).Returns(userId);
-        currentUser.Setup(user => user.IsAdmin).Returns(false);
+        _currentUser.Setup(user => user.UserId).Returns(userId);
 
-        await using TravelDbContext tripContext = _databaseFixture.CreateContext();
-        SqlTripRepository trips = new SqlTripRepository(tripContext);
-        GetTripsHandler handler = new GetTripsHandler(trips, currentUser.Object);
+        await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
+        {
+            SqlTripRepository trips = new SqlTripRepository(tripContext);
+            GetTripsHandler handler = new GetTripsHandler(trips, _currentUser.Object);
 
-        // Act
-        PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
+            // Act
+            PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
-        // Assert
-        actualOverview.Items.Should().BeEmpty();
+            // Assert
+            actualOverview.Items.Should().BeEmpty();
+        }
     }
 }
