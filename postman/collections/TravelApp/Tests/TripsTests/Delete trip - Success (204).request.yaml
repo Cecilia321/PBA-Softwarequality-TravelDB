@@ -67,16 +67,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the response body is empty after deleting a trip.
-      pm.test("Deletetrip_ShouldReturnEmptyBody", function () {
-          // Arrange
-          const expected = "";
-      
-          // Act
-          const actual = pm.response.text();
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 46000

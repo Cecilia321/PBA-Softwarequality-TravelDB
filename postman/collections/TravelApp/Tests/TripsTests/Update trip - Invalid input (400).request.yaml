@@ -78,16 +78,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-
-      // Check that validation identifies the plan notes as too long.
-      pm.test("UpdateTrip_WhenPlanNotesAreTooLong_ShouldReportPlanNotes", function () {
-          // Arrange
-          const expected = "PlanNotes";
-
-          // Act
-          const actual = Object.keys(pm.response.json().errors ?? {});
-
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 41000

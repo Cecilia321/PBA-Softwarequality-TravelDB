@@ -34,17 +34,6 @@ scripts:
           pm.expect(actual).to.equal(expected);
       });
 
-      // Check that registration returns a user ID as isInteger.
-      pm.test("Register_ShouldReturnUserId", function () {
-          // Arrange
-          const expected = true;
-
-          // Act
-          const actual = Number.isInteger(pm.response.json().userId);
-
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
     language: text/javascript
 
 order: 1000

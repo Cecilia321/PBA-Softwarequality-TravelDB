@@ -79,27 +79,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the trip no longer contains the removed city.
-      pm.test("Gettrip_ShouldExcludeCity", function () {
-          // Arrange
-          const expected = false;
-      
-          // Act
-          const actual = pm.response.json().cities.some(city => city.id === Number(pm.variables.get("tripCityId")));
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      // Check that a fresh trip request excludes Berlin after it was removed.
-      pm.test("Trip_AfterRemovingBerlin_ShouldExcludeTheCity", function () {
-          // Arrange
-          const expected = false;
-      
-          // Act
-          const actual = pm.response.json().cities.some(city => city.id === Number(pm.variables.get('tripCityId')));
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 107000

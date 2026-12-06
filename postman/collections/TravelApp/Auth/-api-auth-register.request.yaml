@@ -12,7 +12,7 @@ body:
     {
       "firstName": "string",
       "lastName": "string",
-      "birthday": "1998-05-19",
+      "birthday": "1998-05-20",
       "userName": "string",
       "password": "string",
       "externalCityId": 2068443120

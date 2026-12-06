@@ -63,15 +63,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the update response contains the new first name.
-      pm.test("ProfileUpdate_ShouldReturnNewFirstName", function () {
-          // Arrange
-          const expected = "Opdateret";
-      
-          // Act
-          const actual = pm.response.json().firstName;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 87000

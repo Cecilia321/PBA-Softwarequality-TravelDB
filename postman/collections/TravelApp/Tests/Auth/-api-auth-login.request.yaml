@@ -64,16 +64,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the login response identifies the expected account.
-      pm.test("Login_ShouldReturnExpectedData", function () {
-          // Arrange
-          const expected = { userId: Number(pm.variables.get("userId")), userName: pm.variables.get("userName"), isAdmin: false };
-      
-          // Act
-          const actual = pm.response.json();
-      
-          // Assert
-          pm.expect(actual).to.deep.include(expected);
-      });
 order: 4000

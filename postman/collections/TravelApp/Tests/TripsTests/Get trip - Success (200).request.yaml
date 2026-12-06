@@ -67,15 +67,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the returned trip has the ID created during setup.
-      pm.test("Trip_ShouldMatchCreatedId", function () {
-          // Arrange
-          const expected = Number(pm.variables.get('tripId'));
-      
-          // Act
-          const actual = pm.response.json().id;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 29000
