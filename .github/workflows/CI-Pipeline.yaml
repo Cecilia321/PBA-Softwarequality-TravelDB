@@ -134,11 +134,11 @@ jobs:
         run: |
           dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj \
             --configuration Release --no-build \
-            --coverage --coverage-output-format coverage \
+            --coverage --coverage-output-format cobertura \
             --coverage-settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
-            --coverage-output "$GITHUB_WORKSPACE/ci-results/unit/unit.coverage" \
+            --coverage-output "$GITHUB_WORKSPACE/ci-results/unit/coverage.xml" \
             2>&1 | tee ci-results/unit/unit-tests.log
-          test -s ci-results/unit/unit.coverage
+          test -s ci-results/unit/coverage.xml
 
       # 4. The integration fixture creates and resets TravelAppDB_Test itself.
       - name: C# integration tests
@@ -149,11 +149,11 @@ jobs:
         run: |
           dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
             --configuration Release --no-build \
-            --coverage --coverage-output-format coverage \
+            --coverage --coverage-output-format cobertura \
             --coverage-settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
-            --coverage-output "$GITHUB_WORKSPACE/ci-results/integration/integration.coverage" \
+            --coverage-output "$GITHUB_WORKSPACE/ci-results/integration/coverage.xml" \
             2>&1 | tee ci-results/integration/integration-tests.log
-          test -s ci-results/integration/integration.coverage
+          test -s ci-results/integration/coverage.xml
 
       # 5. Separate, freshly seeded databases for HTTP, UI and fault tests.
       - name: Create and seed API test databases
@@ -203,8 +203,8 @@ jobs:
 
             dotnet-coverage collect --session-id "$session" --server-mode --background \
               --settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
-              --output-format coverage \
-              --output "$GITHUB_WORKSPACE/ci-results/$suite/$suite.coverage"
+              --output-format cobertura \
+              --output "$GITHUB_WORKSPACE/ci-results/$suite/coverage.xml"
             collector_started=true
 
             # Start the compiled API directly, without rebuilding it.
@@ -247,7 +247,7 @@ jobs:
             fi
             if [[ "$test_status" -ne 0 ]]; then exit "$test_status"; fi
             if [[ "$coverage_status" -ne 0 ]]; then exit "$coverage_status"; fi
-            test -s "ci-results/$suite/$suite.coverage"
+            test -s "ci-results/$suite/coverage.xml"
             exit $?
           }
           EOF
@@ -352,13 +352,11 @@ jobs:
             2>&1 | tee ci-results/postman-fault/postman-database-failure.log
           grep -Fq 'Getcontinents_WhenSimulatedfailure_ShouldReturn500' ci-results/postman-fault/postman-database-failure.log
 
-      # 11. Convert each native coverage file and generate comparable reports.
+      # 11. Preserve the directly collected Cobertura reports and merge XML inputs.
       - name: Generate individual and combined backend coverage reports
         run: |
           for suite in unit integration postman postman-fault e2e; do
-            test -s "ci-results/$suite/$suite.coverage"
-            dotnet-coverage merge --output-format cobertura \
-              --output "ci-results/$suite/coverage.xml" "ci-results/$suite/$suite.coverage"
+            test -s "ci-results/$suite/coverage.xml"
             reportgenerator "-reports:ci-results/$suite/coverage.xml" \
               "-targetdir:ci-results/$suite/coverage-report" "-reporttypes:Html;TextSummary"
           done
@@ -366,24 +364,25 @@ jobs:
           # Combined C# test coverage, before counting external API/UI test suites.
           dotnet-coverage merge --output-format cobertura \
             --output ci-results/combined/csharp-only.xml \
-            ci-results/unit/unit.coverage ci-results/integration/integration.coverage
+            ci-results/unit/coverage.xml ci-results/integration/coverage.xml
           reportgenerator "-reports:ci-results/combined/csharp-only.xml" \
             "-targetdir:ci-results/combined/csharp-only-report" "-reporttypes:Html;TextSummary"
 
           # Add both Postman suites, so their incremental contribution is visible.
           dotnet-coverage merge --output-format cobertura \
             --output ci-results/combined/csharp-and-postman.xml \
-            ci-results/unit/unit.coverage ci-results/integration/integration.coverage \
-            ci-results/postman/postman.coverage ci-results/postman-fault/postman-fault.coverage
+            ci-results/unit/coverage.xml ci-results/integration/coverage.xml \
+            ci-results/postman/coverage.xml ci-results/postman-fault/coverage.xml
           reportgenerator "-reports:ci-results/combined/csharp-and-postman.xml" \
             "-targetdir:ci-results/combined/csharp-and-postman-report" "-reporttypes:Html;TextSummary"
 
-          # Merge the native coverage data, not the coverage percentages.
+          # Merge Cobertura data, not coverage percentages. Partial branch outcomes
+          # may be ambiguous when merging; the individual reports are authoritative.
           dotnet-coverage merge --output-format cobertura \
             --output ci-results/combined/backend.xml \
-            ci-results/unit/unit.coverage ci-results/integration/integration.coverage \
-            ci-results/postman/postman.coverage ci-results/postman-fault/postman-fault.coverage \
-            ci-results/e2e/e2e.coverage
+            ci-results/unit/coverage.xml ci-results/integration/coverage.xml \
+            ci-results/postman/coverage.xml ci-results/postman-fault/coverage.xml \
+            ci-results/e2e/coverage.xml
           reportgenerator "-reports:ci-results/combined/backend.xml" \
             "-targetdir:ci-results/combined" "-reporttypes:Html;TextSummary;SonarQube"
           test -s ci-results/combined/SonarQube.xml
@@ -402,10 +401,15 @@ jobs:
               root = ET.parse(path).getroot()
               if int(root.get("lines-valid", "0")) == 0 or int(root.get("lines-covered", "0")) == 0:
                   raise SystemExit(f"Empty production coverage report: {path}")
+              total = root.get('branches-valid')
+              covered = root.get('branches-covered')
               print(f'{path}: lines {root.get("lines-covered")}/{root.get("lines-valid")}; '
-                    f'branches {root.get("branches-covered")}/{root.get("branches-valid")}')
+                    f'branches {covered}/{total}')
+              if not total or int(total) == 0 or covered is None:
+                  print(f'::warning::Branch coverage unavailable in {path}; do not interpret branch-rate as 100%.')
+          print('::notice::Merged Cobertura branch coverage may omit ambiguous partially covered conditions. Use the direct suite reports for white-box analysis.')
           root = ET.parse('ci-results/combined/backend.xml').getroot()
-          if root.get('branches-valid') is None:
+          if not int(root.get('branches-valid', '0')):
               print('::warning::Cobertura report has no aggregate branch counts.')
           generic = ET.parse('ci-results/combined/SonarQube.xml').getroot()
           lines = list(generic.iter('lineToCover'))
@@ -416,7 +420,7 @@ jobs:
           if branch_total == 0:
               print('::warning::Branch coverage unavailable in the combined report. Only line coverage is being published.')
           else:
-              print(f'SonarQube branch coverage: {branch_covered}/{branch_total}')
+              print(f'SonarQube reported branch coverage: {branch_covered}/{branch_total} (merged data; may omit ambiguous conditions)')
           PY
 
       # 12. Test steps may continue to gather reports, but a failed test still fails CI.
