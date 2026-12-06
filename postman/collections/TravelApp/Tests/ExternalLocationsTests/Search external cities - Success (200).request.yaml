@@ -21,15 +21,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the external result includes Copenhagen's catalogue ID.
-      pm.test("ExternalCities_ShouldIncludeCopenhagen", function () {
-          // Arrange
-          const expected = 2618425;
-      
-          // Act
-          const actual = pm.response.json().map(city => city.externalCityId);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 12000

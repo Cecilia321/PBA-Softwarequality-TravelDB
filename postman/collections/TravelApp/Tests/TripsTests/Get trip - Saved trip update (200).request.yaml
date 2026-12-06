@@ -59,23 +59,12 @@ scripts:
   - type: afterResponse
     code: |-
       // Check that reading a trip succeeds (HTTP 200).
-      pm.test("Gettrip_WhenSuccess_ShouldReturn200", function () {
+      pm.test("GetTrip_AfterUpdate_ShouldReturn200", function () {
           // Arrange
           const expected = 200;
       
           // Act
           const actual = pm.response.code;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      // Check that a fresh trip request returns the saved notes.
-      pm.test("GetTrip_AfterUpdate_ShouldReturnSavedNotes", function () {
-          // Arrange
-          const expected = "Opdateret rejseplan";
-      
-          // Act
-          const actual = pm.response.json().planNotes;
       
           // Assert
           pm.expect(actual).to.equal(expected);

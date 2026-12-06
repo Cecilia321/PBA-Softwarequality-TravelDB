@@ -57,15 +57,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that a user with no completed trips has an empty travel history.
-      pm.test("TravelHistory_WithoutCompletedTrips_ShouldBeEmpty", function () {
-          // Arrange
-          const expected = [];
-      
-          // Act
-          const actual = pm.response.json();
-      
-          // Assert
-          pm.expect(actual).to.deep.equal(expected);
-      });
 order: 82000

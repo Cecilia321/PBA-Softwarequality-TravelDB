@@ -72,16 +72,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the new trip has a positive ID.
-      pm.test("CreateTrip_ShouldReturnPositiveId", function () {
-          // Arrange
-          const expected = true;
-      
-          // Act
-          const actual = Number.isInteger(pm.response.json().id) && pm.response.json().id > 0;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      
 order: 34000

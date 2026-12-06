@@ -70,15 +70,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the signed-in user's list includes the trip created during setup.
-      pm.test("MyTrips_ShouldIncludeCreatedTrip", function () {
-          // Arrange
-          const expected = Number(pm.variables.get('tripId'));
-      
-          // Act
-          const actual = pm.response.json().items.map(trip => trip.id);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 27000

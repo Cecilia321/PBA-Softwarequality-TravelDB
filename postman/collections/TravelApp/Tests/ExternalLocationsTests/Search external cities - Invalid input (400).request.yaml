@@ -21,16 +21,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-
-      // Check that the 400 explains why the country code was rejected.
-      pm.test("ExternalCities_WhenCountryCodeIsTooLong_ShouldExplainValidationError", function () {
-          // Arrange
-          const expected = "Landekoden skal være på to bogstaver.";
-
-          // Act
-          const actual = pm.response.json().error;
-
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 13000

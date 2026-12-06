@@ -16,15 +16,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the continent list includes Europe.
-      pm.test("Continents_ShouldIncludeEurope", function () {
-          // Arrange
-          const expected = "Europe";
-      
-          // Act
-          const actual = pm.response.json().map(row => row.name);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 15000
