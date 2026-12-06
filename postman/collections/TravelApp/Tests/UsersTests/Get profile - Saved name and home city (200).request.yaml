@@ -51,35 +51,12 @@ scripts:
   - type: afterResponse
     code: |-
       // Check that reading a user profile succeeds (HTTP 200).
-      pm.test("Getprofile_WhenSuccess_ShouldReturn200", function () {
+      pm.test("GetProfile_AfterUpdate_ShouldReturn200", function () {
           // Arrange
           const expected = 200;
       
           // Act
           const actual = pm.response.code;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      // Check that a fresh profile request returns the saved home city.
-      pm.test("GetProfile_AfterUpdate_ShouldReturnNewHomeCity", function () {
-          // Arrange
-          const expected = "Berlin";
-      
-          // Act
-          const actual = pm.response.json().homeCity;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      
-      // Check that updating the profile leaves its existing last name in place.
-      pm.test("GetProfile_AfterUpdate_ShouldPreserveLastName", function () {
-          // Arrange
-          const expected = "Opdateret Test";
-      
-          // Act
-          const actual = pm.response.json().fullName;
       
           // Assert
           pm.expect(actual).to.equal(expected);

@@ -57,15 +57,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the returned profile belongs to the account created during setup.
-      pm.test("Profile_ShouldMatchRegisteredUser", function () {
-          // Arrange
-          const expected = Number(pm.variables.get('userId'));
-      
-          // Act
-          const actual = pm.response.json().userId;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 64000

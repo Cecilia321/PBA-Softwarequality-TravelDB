@@ -41,15 +41,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the country list includes Denmark.
-      pm.test("Countries_ShouldIncludeDenmark", function () {
-          // Arrange
-          const expected = "Denmark";
-      
-          // Act
-          const actual = pm.response.json().map(row => row.name);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 17000

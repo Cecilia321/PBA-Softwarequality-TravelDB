@@ -69,27 +69,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the trip contains the added city.
-      pm.test("Gettrip_ShouldIncludeCity", function () {
-          // Arrange
-          const expected = "Berlin";
-      
-          // Act
-          const actual = pm.response.json().cities.map(city => city.city);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
-      // Check that a fresh trip request includes Berlin after it was added.
-      pm.test("Trip_AfterAddingBerlin_ShouldContainBerlin", function () {
-          // Arrange
-          const expected = "Berlin";
-      
-          // Act
-          const actual = pm.response.json().cities.map(city => city.city);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 106000

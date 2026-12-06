@@ -49,7 +49,7 @@ scripts:
   - type: afterResponse
     code: |-
       // Check that reading the current session requires an authenticated session (HTTP 401).
-      pm.test("Currentuser_WhenNosession_ShouldReturn401", function () {
+      pm.test("CurrentUser_AfterLogout_ShouldReturn401", function () {
           // Arrange
           const expected = 401;
       

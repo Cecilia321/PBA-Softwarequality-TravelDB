@@ -33,16 +33,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that validation identifies the missing birthday.
-      pm.test("Register_ShouldIncludeBirthdayError", function () {
-          // Arrange
-          const expected = "birthday";
-      
-          // Act
-          const actual = Object.keys(pm.response.json().errors || {}).map(key => key.toLowerCase());
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 2000

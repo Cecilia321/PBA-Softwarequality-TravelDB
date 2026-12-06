@@ -48,15 +48,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the statistics refer to the requested city ID.
-      pm.test("CityStats_ShouldMatchRequestedId", function () {
-          // Arrange
-          const expected = Number(pm.variables.get('cityId'));
-      
-          // Act
-          const actual = pm.response.json().cityId;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 24000

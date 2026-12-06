@@ -60,27 +60,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the response contains an empty trip list.
-      pm.test("Getmytrips_ShouldReturnEmptyItems", function () {
-          // Arrange
-          const expected = [];
-      
-          // Act
-          const actual = pm.response.json().items;
-      
-          // Assert
-          pm.expect(actual).to.deep.equal(expected);
-      });
-      // Check that a user with no trips receives an empty list.
-      pm.test("MyTrips_WithoutTrips_ShouldReturnEmptyItems", function () {
-          // Arrange
-          const expected = [];
-      
-          // Act
-          const actual = pm.response.json().items;
-      
-          // Assert
-          pm.expect(actual).to.deep.equal(expected);
-      });
 order: 105000

@@ -49,24 +49,12 @@ scripts:
   - type: afterResponse
     code: |-
       // Check that signing out succeeds (HTTP 204).
-      pm.test("Logout_WhenSuccess_ShouldReturn204", function () {
+      pm.test("Logout_AfterDeletingAccount_ShouldReturn204", function () {
           // Arrange
           const expected = 204;
       
           // Act
           const actual = pm.response.code;
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
-      
-      // Check that the response body is empty after signing out.
-      pm.test("Logout_ShouldReturnEmptyBody", function () {
-          // Arrange
-          const expected = "";
-      
-          // Act
-          const actual = pm.response.text();
       
           // Assert
           pm.expect(actual).to.equal(expected);

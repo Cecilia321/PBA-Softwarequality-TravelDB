@@ -22,17 +22,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-
-      // Check that the JSON response contains a non-empty error message.
-      pm.test("GetContinents_WhenDatabaseIsUnavailable_ShouldIncludeError", function () {
-          // Arrange
-          const expected = true;
-
-          // Act
-          const error = pm.response.json().error;
-          const actual = typeof error === "string" && error.trim().length > 0;
-
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 16000

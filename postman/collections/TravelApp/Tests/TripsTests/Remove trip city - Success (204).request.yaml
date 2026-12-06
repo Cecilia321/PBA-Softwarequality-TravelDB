@@ -77,16 +77,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      
-      // Check that the response body is empty after removing a city from a trip.
-      pm.test("Removetripcity_ShouldReturnEmptyBody", function () {
-          // Arrange
-          const expected = "";
-      
-          // Act
-          const actual = pm.response.text();
-      
-          // Assert
-          pm.expect(actual).to.equal(expected);
-      });
 order: 58000

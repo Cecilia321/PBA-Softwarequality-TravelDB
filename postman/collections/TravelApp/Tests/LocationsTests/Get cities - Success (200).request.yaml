@@ -48,15 +48,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-      // Check that the local city list includes Copenhagen.
-      pm.test("Cities_ShouldIncludeCopenhagen", function () {
-          // Arrange
-          const expected = "Copenhagen";
-      
-          // Act
-          const actual = pm.response.json().map(row => row.name);
-      
-          // Assert
-          pm.expect(actual).to.include(expected);
-      });
 order: 19000

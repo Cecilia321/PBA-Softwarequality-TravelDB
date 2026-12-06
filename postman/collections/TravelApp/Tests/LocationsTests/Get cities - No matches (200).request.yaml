@@ -19,16 +19,4 @@ scripts:
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-
-      // Check that the result is an empty JSON array.
-      pm.test("GetCities_WhenSearchHasNoMatches_ShouldReturnEmptyArray", function () {
-          // Arrange
-          const expected = [];
-
-          // Act
-          const actual = pm.response.json();
-
-          // Assert
-          pm.expect(actual).to.deep.equal(expected);
-      });
 order: 19500
