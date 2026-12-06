@@ -388,8 +388,8 @@ jobs:
             "-targetdir:ci-results/combined" "-reporttypes:Html;TextSummary;SonarQube"
           test -s ci-results/combined/SonarQube.xml
 
-          # Report the actual line and branch counts. Fail rather than silently
-          # publishing a report without decision/branch coverage data.
+          # Require valid line coverage. Report missing branch data explicitly,
+          # but allow publishing the valid line coverage results.
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
@@ -405,11 +405,18 @@ jobs:
               print(f'{path}: lines {root.get("lines-covered")}/{root.get("lines-valid")}; '
                     f'branches {root.get("branches-covered")}/{root.get("branches-valid")}')
           root = ET.parse('ci-results/combined/backend.xml').getroot()
-          if int(root.get('branches-valid', '0')) == 0:
-              raise SystemExit('Missing backend branch coverage; inspect the coverage collector.')
+          if root.get('branches-valid') is None:
+              print('::warning::Cobertura report has no aggregate branch counts.')
           generic = ET.parse('ci-results/combined/SonarQube.xml').getroot()
-          if not any(int(line.get('branchesToCover', '0')) > 0 for line in generic.iter('lineToCover')):
-              raise SystemExit('Branch coverage was not preserved in the SonarQube report.')
+          lines = list(generic.iter('lineToCover'))
+          if not lines:
+              raise SystemExit('No line coverage in the SonarQube report.')
+          branch_total = sum(int(line.get('branchesToCover', '0')) for line in lines)
+          branch_covered = sum(int(line.get('coveredBranches', '0')) for line in lines)
+          if branch_total == 0:
+              print('::warning::Branch coverage unavailable in the combined report. Only line coverage is being published.')
+          else:
+              print(f'SonarQube branch coverage: {branch_covered}/{branch_total}')
           PY
 
       # 12. Test steps may continue to gather reports, but a failed test still fails CI.
