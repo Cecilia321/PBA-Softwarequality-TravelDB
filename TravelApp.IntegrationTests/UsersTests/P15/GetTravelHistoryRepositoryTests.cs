@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.UsersTests;
+namespace TravelApp.IntegrationTests.UsersTests.P15;
 
 /// <summary>Black-box database tests for P15 (rejsehistorik, FR-09).</summary>
 [Collection("Database")]

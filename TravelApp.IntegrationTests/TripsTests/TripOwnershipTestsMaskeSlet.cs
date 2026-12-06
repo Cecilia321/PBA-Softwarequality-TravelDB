@@ -19,7 +19,7 @@ using TravelApp.DataAccess.SQLRepositories;
 namespace TravelApp.IntegrationTests.TripTests
 {
     [Collection("Database")]
-    public class TripOwnershipTests : IAsyncLifetime
+    public class TripOwnershipTestsMaskeSlet : IAsyncLifetime
     {
         private const int CopenhagenId = 2618425;
 
@@ -28,7 +28,7 @@ namespace TravelApp.IntegrationTests.TripTests
         private readonly Mock<ICurrentUser> _currentUser = new();
         private readonly FakeTimeProvider _clock;
 
-        public TripOwnershipTests(DatabaseFixture db)
+        public TripOwnershipTestsMaskeSlet(DatabaseFixture db)
         {
             _db = db;
 

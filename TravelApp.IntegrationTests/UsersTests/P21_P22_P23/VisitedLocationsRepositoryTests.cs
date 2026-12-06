@@ -7,7 +7,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.UsersTests;
+namespace TravelApp.IntegrationTests.UsersTests.P21_P22_P23;
 
 /// <summary>Black-box SQL Server tests for P21, P22 and P23 (FR-10 and FR-11).</summary>
 [Collection("Database")]
@@ -30,6 +30,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
+    #region P21: Visited countries
     // P21-T01: Ingen rejser giver en tom oversigt over besøgte lande.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
@@ -84,6 +85,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -107,7 +114,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCountryNames = new string[] { "Denmark" };
 
@@ -154,6 +161,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, stockholm, rome
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -177,7 +190,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, stockholm, rome });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCountryNames = new string[] { "Denmark", "Sweden", "Italy" };
 
@@ -206,6 +219,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -230,8 +249,8 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         };
 
         // Save two separate trips with Copenhagen as the destination.
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCountryNames = new string[] { "Denmark" };
 
@@ -269,6 +288,18 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, stockholm
+        };
+
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations2 = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -292,8 +323,8 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, stockholm });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations2);
 
         string[] expectedCountryNames = new string[] { "Denmark", "Sweden" };
 
@@ -307,7 +338,9 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         // Assert
         actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
+    #endregion
 
+    #region P22: Visited cities
     // P22-T01: Ingen rejser giver en tom oversigt over besøgte byer.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
@@ -362,6 +395,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -385,7 +424,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCities = new string[] { "Copenhagen (Denmark)" };
 
@@ -423,6 +462,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, rome
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -446,7 +491,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCities = new string[] { "Copenhagen (Denmark)", "Rome (Italy)" };
 
@@ -475,6 +520,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -498,8 +549,8 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCities = new string[] { "Copenhagen (Denmark)" };
 
@@ -546,6 +597,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "North America"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            parisFrance, parisUnitedStates
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -569,7 +626,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { parisFrance, parisUnitedStates });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         string[] expectedCities = new string[] { "Paris (France)", "Paris (United States)" };
 
@@ -583,7 +640,9 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         // Assert
         actualCities.Should().BeEquivalentTo(expectedCities);
     }
+    #endregion
 
+    #region P23: Visited country count
     // P23-T01: Ingen rejser giver nul besøgte lande på profilen.
     [Fact]
     public async Task GetProfileAsync_WhenUserHasNoTrips_ShouldCountZeroCountries()
@@ -640,6 +699,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -663,7 +728,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         const int expectedCountryCount = 1;
 
@@ -710,6 +775,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, rome, stockholm
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -733,7 +804,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome, stockholm });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         const int expectedCountryCount = 3;
 
@@ -762,6 +833,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -785,9 +862,9 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         const int expectedCountryCount = 1;
 
@@ -825,6 +902,18 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, rome
+        };
+
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destination = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -848,8 +937,8 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, rome });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destination);
 
         const int expectedCountryCount = 2;
 
@@ -896,6 +985,12 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations = new ImportedCityDTO[]
+        {
+            copenhagen, aarhus, odense
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -919,7 +1014,7 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             IsCompleted = true
         };
 
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen, aarhus, odense });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations);
 
         const int expectedCountryCount = 1;
 
@@ -966,6 +1061,24 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destination1 = new ImportedCityDTO[]
+        {
+            copenhagen
+        };
+
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations2 = new ImportedCityDTO[]
+        {
+            rome
+        };
+
+        // Prepare the trip destinations.
+        ImportedCityDTO[] destinations3 = new ImportedCityDTO[]
+        {
+            stockholm
+        };
+
         await using TravelDbContext setupContext = _databaseFixture.CreateContext();
         var accounts = new SqlUserAccountRepository(setupContext);
         var trips = new SqlTripRepository(setupContext);
@@ -990,9 +1103,9 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         };
 
         // Save each destination on a separate trip.
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { copenhagen });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { rome });
-        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, new ImportedCityDTO[] { stockholm });
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destination1);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations2);
+        await trips.CreateTripForUserAndAddCitiesInATranscationAsync(completedTrip, user.Id, destinations3);
 
         const int expectedCountryCount = 3;
 
@@ -1007,3 +1120,4 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 }
+    #endregion
