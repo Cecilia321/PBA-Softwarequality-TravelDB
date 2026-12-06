@@ -2,55 +2,48 @@ name: TravelApp CI
 
 on:
   push:
-    branches:
-      - master
-
+    branches: [master]
   pull_request:
-    branches:
-      - master
-
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
+
+# Do not let two runs for the same branch/PR publish out of order.
+concurrency:
+  group: travelapp-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
-    name: TravelApp (${{ matrix.suite }})
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [standard, database-failure]
+    name: TravelApp tests and coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
 
     env:
       ASPNETCORE_ENVIRONMENT: CI
-
       ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB_Test;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
-
       ExternalApi__CountriesDev: "https://countries.dev/"
-
       Postman__Enabled: "false"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      FRONTEND_DIR: TravelApp.Frontend/travel-app-frontend
+      API_BASE_URL: https://localhost:5056
 
-    # GitHub starts this container and removes it when the job ends.
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
-
         env:
           ACCEPT_EULA: "Y"
           MSSQL_PID: Developer
           MSSQL_SA_PASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
           SQLCMDPASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
-
         ports:
           - 1433:1433
-
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' > /dev/null"
           --health-interval 10s
@@ -59,43 +52,61 @@ jobs:
           --health-start-period 20s
 
     steps:
-
-      # 1. Checkout repository
+      # 1. Set up the tools and result directories.
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # 2. Install .NET 10
       - name: Install .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      # 3. Create directories for test results
-      - name: Create result directories
-        run: mkdir -p ci-results/unit ci-results/integration ci-results/e2e
-
-      # 4. Restore NuGet packages
-      - name: Restore NuGet packages
-        run: dotnet restore PBA-Softwarequality-TravelDB.slnx
-
-      # 5. Install Java
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
-          distribution: 'zulu'
+          distribution: zulu
 
-      # 5. SonarQube
-      - name: Install SonarScanner
-        run: dotnet tool install --global dotnet-sonarscanner
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-      # RaportGenerator - generates code-coverage to HTML
-      - name: Install ReportGenerator
-        run: dotnet tool install --global dotnet-reportgenerator-globaltool
+      - name: Install test and analysis tools
+        run: |
+          dotnet tool install --global dotnet-sonarscanner
+          dotnet tool install --global dotnet-coverage
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          npm install --global postman-cli@1.86.0
 
-      # Begin static analysis
+      - name: Create result directories and coverage settings
+        run: |
+          mkdir -p ci-results/{unit,integration,postman,postman-fault,e2e,frontend,combined}
+
+          # Measure our own .NET assemblies, not the test runner or framework libraries.
+          cat > ci-results/coverage-settings.xml <<'EOF'
+          <Configuration>
+            <CodeCoverage>
+              <ModulePaths>
+                <Include>
+                  <ModulePath>.*TravelApp\.API\.dll$</ModulePath>
+                  <ModulePath>.*TravelApp\.BusinessLogic\.dll$</ModulePath>
+                  <ModulePath>.*TravelApp\.DataAccess\.dll$</ModulePath>
+                  <ModulePath>.*TravelDB\.Setup\.dll$</ModulePath>
+                </Include>
+              </ModulePaths>
+              <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
+              <EnableStaticManagedInstrumentation>False</EnableStaticManagedInstrumentation>
+            </CodeCoverage>
+          </Configuration>
+          EOF
+
+      - name: Restore NuGet packages
+        run: dotnet restore PBA-Softwarequality-TravelDB.slnx
+
+      # 2. Start one SonarQube analysis, before building the solution.
       - name: Begin SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -105,280 +116,766 @@ jobs:
             /o:"cecilia321" \
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.cs.vscoveragexml.reportsPaths="ci-results/unit/coverage.xml" \
+            /d:sonar.coverageReportPaths="ci-results/combined/SonarQube.xml" \
+            /d:sonar.javascript.lcov.reportPaths="ci-results/frontend/lcov.info" \
+            /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**" \
             2>&1 | tee ci-results/sonar-begin.log
 
-       # 6. Build solution
-      - name: Build backend
+      - name: Build backend and C# test projects
         run: |
           dotnet build PBA-Softwarequality-TravelDB.slnx \
-            --configuration Release \
-            --no-restore \
-            --no-incremental \
+            --configuration Release --no-restore --no-incremental \
             2>&1 | tee ci-results/backend-build.log
 
-      # 7. Unit Tests with Code Coverage
-      - name: Unit Tests with Code Coverage
+      # 3. Run all C# unit tests once, preserving their own coverage file.
+      - name: C# unit tests
+        id: unit_tests
+        continue-on-error: true
         run: |
           dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj \
-            --configuration Release \
-            --no-build \
-            --coverage \
-            --coverage-output-format xml \
-            --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.xml" \
+            --configuration Release --no-build \
+            --coverage --coverage-output-format coverage \
+            --coverage-settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
+            --coverage-output "$GITHUB_WORKSPACE/ci-results/unit/unit.coverage" \
             2>&1 | tee ci-results/unit/unit-tests.log
+          test -s ci-results/unit/unit.coverage
 
-          test -s ci-results/unit/coverage.xml
-
-      # 8. Complete static analysis
-      - name: Complete SonarQube analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          dotnet sonarscanner end \
-            /d:sonar.token="$SONAR_TOKEN" \
-            2>&1 | tee ci-results/sonar-analysis.log
-
-      # Generate HTML coverage report
-      - name: Generate Code Coverage report
-        run: |
-          reportgenerator \
-            "-reports:ci-results/unit/coverage.xml" \
-            "-targetdir:ci-results/unit/coverage-report" \
-            "-reporttypes:Html;TextSummary"
-
-      # 8. Static Code Analysis with .NET analyzers (optional)
-      # This does not replace the required static testing tool.
-      # - name: Static Code Analysis
-      #   run: |
-      #     dotnet build PBA-Softwarequality-TravelDB.slnx \
-      #       --configuration Release --no-restore --no-incremental \
-      #       -p:EnableNETAnalyzers=true \
-      #       -p:AnalysisMode=All \
-      #       -p:EnforceCodeStyleInBuild=false \
-      #       2>&1 | tee ci-results/static-analysis.log
-
-      # 9. Initialize TravelAppDB_Test on the service container. The API and the integration tests both use it.
-      - name: Create TravelAppDB_Test database
-        run: >-
-          docker exec ${{ job.services.sqlserver.id }}
-          /opt/mssql-tools18/bin/sqlcmd
-          -S localhost -U sa -C -b
-          -Q "CREATE DATABASE [TravelAppDB_Test];"
-
-      - name: Import database scripts
-        run: |
-          docker cp TravelDB.Setup/Scripts \
-            ${{ job.services.sqlserver.id }}:/tmp/travel-scripts
-
-          docker exec ${{ job.services.sqlserver.id }} bash -c '
-            set -euo pipefail
-
-            find /tmp/travel-scripts -type f -name "*.sql" |
-            sort |
-            while IFS= read -r script; do
-              echo "Executing: $script"
-
-              /opt/mssql-tools18/bin/sqlcmd \
-                -S localhost -U sa -C -b -I \
-                -d TravelAppDB_Test \
-                -i "$script"
-            done
-          ' 2>&1 | tee ci-results/database-setup.log
-
-      - name: Verify database setup
-        run: >-
-          docker exec ${{ job.services.sqlserver.id }}
-          /opt/mssql-tools18/bin/sqlcmd
-          -S localhost -U sa -C -b
-          -d TravelAppDB_Test
-          -Q "SELECT COUNT(*) AS CityCount FROM dbo.City;
-          SELECT TOP (5) * FROM dbo.vw_UserProfile;"
-
-      # 10. Integration Tests
-      # Same server, password, and database as ConnectionStrings__TravelDb above.
-      - name: Integration Tests
+      # 4. The integration fixture creates and resets TravelAppDB_Test itself.
+      - name: C# integration tests
+        id: integration_tests
+        continue-on-error: true
         env:
           TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
         run: |
           dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
-            --configuration Release \
-            --no-build \
+            --configuration Release --no-build \
+            --coverage --coverage-output-format coverage \
+            --coverage-settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
+            --coverage-output "$GITHUB_WORKSPACE/ci-results/integration/integration.coverage" \
             2>&1 | tee ci-results/integration/integration-tests.log
+          test -s ci-results/integration/integration.coverage
 
-      # 11. Complete SonarQube analysis
-      # Enable together with Begin SonarQube analysis.
-      # - name: Complete SonarQube analysis
-      #   env:
-      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      #   run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
-
-      # 12. Create a temporary HTTPS certificate
-      - name: Create HTTPS development certificate
-        run: |
-          dotnet dev-certs https \
-            -ep "$RUNNER_TEMP/travelapp.pfx" \
-            -p "TravelApp-CI-Certificate!"
-
-      # 13. Start API
-      - name: Start TravelApp API
-        env:
-          ASPNETCORE_Kestrel__Certificates__Default__Path: ${{ runner.temp }}/travelapp.pfx
-          ASPNETCORE_Kestrel__Certificates__Default__Password: "TravelApp-CI-Certificate!"
-        run: |
-          dotnet run --project TravelApp.API/TravelApp.API.csproj \
-            --configuration Release --no-build --no-launch-profile \
-            --urls "https://localhost:5056" > ci-results/api.log 2>&1 &
-
-          echo $! > ci-results/api.pid
-
-          for attempt in {1..30}; do
-            if curl --insecure --fail --silent --max-time 5 \
-              https://localhost:5056/api/locations/countries > /dev/null; then
-
-              echo "TravelApp API is ready."
-              exit 0
-            fi
-
-            sleep 2
-          done
-
-          cat ci-results/api.log
-          exit 1
-
-      # 14. Install Node.js
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      # 15. Run the local Postman collection against the CI API.
-      - name: Install Postman CLI
-        run: npm install --global postman-cli@1.86.0
-
-      - name: Run TravelApp API tests
-        if: matrix.suite == 'standard'
-        run: |
-          set -o pipefail
-          postman collection run postman/collections/TravelApp \
-            -i "Tests" \
-            --env-var "baseUrl=https://localhost:5056" \
-            --insecure \
-            --no-report-events \
-            2>&1 | tee ci-results/postman-tests.log
-
-      - name: Run Postman database failure test
-        if: matrix.suite == 'database-failure'
+      # 5. Separate, freshly seeded databases for HTTP, UI and fault tests.
+      - name: Create and seed API test databases
         env:
           SQL_CONTAINER_ID: ${{ job.services.sqlserver.id }}
-          API_BASE_URL: https://localhost:5056
         run: |
-          set -euo pipefail
+          docker cp TravelDB.Setup/Scripts "$SQL_CONTAINER_ID:/tmp/travel-scripts"
+          for database in TravelAppDB_API TravelAppDB_E2E TravelAppDB_Fault; do
+            echo "Creating $database"
+            docker exec "$SQL_CONTAINER_ID" /opt/mssql-tools18/bin/sqlcmd \
+              -S localhost -U sa -C -b -Q "CREATE DATABASE [$database];"
+
+            docker exec "$SQL_CONTAINER_ID" bash -c '
+              set -euo pipefail
+              database="$1"
+              find /tmp/travel-scripts -type f -name "*.sql" | sort |
+                while IFS= read -r script; do
+                  echo "Executing: $script"
+                  /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -I \
+                    -d "$database" -i "$script"
+                done
+            ' _ "$database" 2>&1 | tee "ci-results/database-$database.log"
+
+            docker exec "$SQL_CONTAINER_ID" /opt/mssql-tools18/bin/sqlcmd \
+              -S localhost -U sa -C -b -d "$database" \
+              -Q "SELECT COUNT(*) AS CityCount FROM dbo.City;"
+          done
+
+      # 6. Prepare HTTPS and a reusable API coverage session helper.
+      - name: Prepare API coverage sessions
+        run: |
+          dotnet dev-certs https -ep "$RUNNER_TEMP/travelapp.pfx" -p "TravelApp-CI-Certificate!"
+
+          cat > "$RUNNER_TEMP/ci-api.sh" <<'EOF'
+          # Start a new API process and a new coverage session for each suite.
+          start_api() {
+            suite="$1"
+            database="$2"
+            session="travelapp-$suite"
+            api_pid=""
+            angular_pid=""
+            collector_started=false
+            export ConnectionStrings__TravelDb="${ConnectionStrings__TravelDb/Database=TravelAppDB_Test/Database=$database}"
+            export ASPNETCORE_Kestrel__Certificates__Default__Path="$RUNNER_TEMP/travelapp.pfx"
+            export ASPNETCORE_Kestrel__Certificates__Default__Password="TravelApp-CI-Certificate!"
+            trap finish_api EXIT
+
+            dotnet-coverage collect --session-id "$session" --server-mode --background \
+              --settings "$GITHUB_WORKSPACE/ci-results/coverage-settings.xml" \
+              --output-format coverage \
+              --output "$GITHUB_WORKSPACE/ci-results/$suite/$suite.coverage"
+            collector_started=true
+
+            # Start the compiled API directly, without rebuilding it.
+            setsid dotnet-coverage connect "$session" dotnet \
+              "$GITHUB_WORKSPACE/TravelApp.API/bin/Release/net10.0/TravelApp.API.dll" \
+              --contentRoot "$GITHUB_WORKSPACE/TravelApp.API" --urls "$API_BASE_URL" \
+              > "ci-results/$suite/api.log" 2>&1 &
+            api_pid=$!
+
+            for attempt in {1..40}; do
+              if curl --insecure --fail --silent --max-time 5 \
+                "$API_BASE_URL/api/locations/countries" > /dev/null; then
+                echo "API ready for $suite."
+                return 0
+              fi
+              if ! kill -0 "$api_pid" 2>/dev/null; then break; fi
+              sleep 2
+            done
+            cat "ci-results/$suite/api.log"
+            return 1
+          }
+
+          # Flush coverage before terminating the API; preserve a failed test exit code.
+          finish_api() {
+            local test_status=$?
+            local coverage_status=0
+            trap - EXIT
+            set +e
+            if [[ "$collector_started" == true ]]; then
+              dotnet-coverage shutdown "$session" 2>&1 | tee "ci-results/$suite/coverage-shutdown.log"
+              coverage_status=$?
+            fi
+            if [[ -n "$angular_pid" ]]; then
+              kill -TERM -- "-$angular_pid" 2>/dev/null || true
+              wait "$angular_pid" 2>/dev/null || true
+            fi
+            if [[ -n "$api_pid" ]]; then
+              kill -TERM -- "-$api_pid" 2>/dev/null || true
+              wait "$api_pid" 2>/dev/null || true
+            fi
+            if [[ "$test_status" -ne 0 ]]; then exit "$test_status"; fi
+            if [[ "$coverage_status" -ne 0 ]]; then exit "$coverage_status"; fi
+            test -s "ci-results/$suite/$suite.coverage"
+            exit $?
+          }
+          EOF
+
+      # 7. API tests: run the Tests folder, not the documentation requests.
+      # The special fault request skips itself without faultCase and faultBaseUrl.
+      - name: Postman API tests and backend coverage
+        id: postman_tests
+        continue-on-error: true
+        run: |
+          source "$RUNNER_TEMP/ci-api.sh"
+          start_api postman TravelAppDB_API
+          postman collection run postman/collections/TravelApp \
+            -i "Tests" \
+            --env-var "baseUrl=$API_BASE_URL" \
+            --insecure --no-report-events \
+            2>&1 | tee ci-results/postman/postman-tests.log
+
+      # 8. Angular unit tests measure TypeScript, not the .NET backend.
+      - name: Install Angular dependencies
+        working-directory: TravelApp.Frontend/travel-app-frontend
+        run: |
+          npm ci
+          # The current lockfile does not include the Vitest coverage provider.
+          # Install the exact matching version if it is not already in the project.
+          if ! node -e "require.resolve('@vitest/coverage-v8/package.json')" 2>/dev/null; then
+            npm install --no-save --package-lock=false "@vitest/coverage-v8@$(node -p "require('vitest/package.json').version")"
+          fi
+
+      - name: Angular unit tests and frontend coverage
+        id: frontend_tests
+        continue-on-error: true
+        working-directory: TravelApp.Frontend/travel-app-frontend
+        run: |
+          # LCOV is the format SonarQube expects for TypeScript coverage.
+          npm test -- --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=html --coverage-reporters=text-summary \
+            2>&1 | tee "$GITHUB_WORKSPACE/ci-results/frontend/frontend-tests.log"
+
+      - name: Build Angular frontend
+        working-directory: TravelApp.Frontend/travel-app-frontend
+        run: npm run build 2>&1 | tee "$GITHUB_WORKSPACE/ci-results/frontend/frontend-build.log"
+
+      # 9. Playwright E2E tests use their own seeded DB and HTTPS frontend.
+      - name: Install Playwright Chromium
+        run: pwsh TravelApp.EndToEndTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Playwright end-to-end tests and backend coverage
+        id: e2e_tests
+        continue-on-error: true
+        run: |
+          source "$RUNNER_TEMP/ci-api.sh"
+          start_api e2e TravelAppDB_E2E
+
+          cat > "$RUNNER_TEMP/proxy.ci.json" <<EOF
+          {
+            "/api/**": {
+              "target": "$API_BASE_URL",
+              "secure": false,
+              "changeOrigin": true
+            }
+          }
+          EOF
+
+          # Playwright's existing tests use https://localhost:4200.
+          setsid bash -c 'cd "$FRONTEND_DIR" && exec ./node_modules/.bin/ng serve --ssl --proxy-config "$RUNNER_TEMP/proxy.ci.json" --port 4200' \
+            > ci-results/e2e/angular.log 2>&1 &
+          angular_pid=$!
+          ready=false
+          for attempt in {1..60}; do
+            if curl --insecure --fail --silent --max-time 5 https://localhost:4200 > /dev/null; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$angular_pid" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [[ "$ready" != true ]]; then
+            cat ci-results/e2e/angular.log
+            exit 1
+          fi
+
+          # Measure the server process, not the Playwright test assembly.
+          dotnet test --project TravelApp.EndToEndTests/TravelApp.EndToEndTests.csproj \
+            --configuration Release --no-build \
+            2>&1 | tee ci-results/e2e/e2e-tests.log
+
+      # 10. Run the destructive fault test LAST, with its own API and database.
+      # No further application/database tests run after SQL Server is stopped.
+      - name: Postman database failure test and backend coverage
+        id: fault_tests
+        continue-on-error: true
+        env:
+          SQL_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+        run: |
+          source "$RUNNER_TEMP/ci-api.sh"
+          start_api postman-fault TravelAppDB_Fault
+
           status=$(curl --insecure --silent --show-error --max-time 15 \
-            --output /dev/null --write-out '%{http_code}' \
-            "$API_BASE_URL/api/locations/continents")
+            --output /dev/null --write-out '%{http_code}' "$API_BASE_URL/api/locations/continents")
           echo "Continents before stopping SQL Server: HTTP $status"
           test "$status" = 200
-
           docker stop "$SQL_CONTAINER_ID"
 
           postman collection run postman/collections/TravelApp \
             -i "Tests/Isolated failure cases/Locations" \
             --env-var "faultBaseUrl=$API_BASE_URL" \
             --env-var "faultCase=Getcontinents500" \
-            --timeout-request 120000 \
-            --insecure \
-            --no-report-events \
-            2>&1 | tee ci-results/postman-database-failure.log
+            --timeout-request 120000 --insecure --no-report-events \
+            2>&1 | tee ci-results/postman-fault/postman-database-failure.log
+          grep -Fq 'Getcontinents_WhenSimulatedfailure_ShouldReturn500' ci-results/postman-fault/postman-database-failure.log
 
-          # Fail if the collection did not execute this case.
-          grep -Fq "Getcontinents_WhenSimulatedfailure_ShouldReturn500" ci-results/postman-database-failure.log
-
-      # 16. Install Angular dependencies
-      - name: Install Angular dependencies
-        if: matrix.suite == 'standard'
-        run: npm ci --prefix TravelApp.Frontend/travel-app-frontend
-
-      # 17. Build Angular frontend
-      - name: Build Angular frontend
-        if: matrix.suite == 'standard'
+      # 11. Convert each native coverage file and generate comparable reports.
+      - name: Generate individual and combined backend coverage reports
         run: |
-          npm --prefix TravelApp.Frontend/travel-app-frontend run build \
-            2>&1 | tee ci-results/frontend-build.log
+          for suite in unit integration postman postman-fault e2e; do
+            test -s "ci-results/$suite/$suite.coverage"
+            dotnet-coverage merge --output-format cobertura \
+              --output "ci-results/$suite/coverage.xml" "ci-results/$suite/$suite.coverage"
+            reportgenerator "-reports:ci-results/$suite/coverage.xml" \
+              "-targetdir:ci-results/$suite/coverage-report" "-reporttypes:Html;TextSummary"
+          done
 
-      # 18. Configure and start Angular for End-to-End Tests
-      # Enable when the End-to-End test project exists.
-      # - name: Configure Angular CI proxy
-      #   run: |
-      #     cat > TravelApp.Frontend/travel-app-frontend/proxy.ci.json <<'EOF'
-      #     {
-      #       "/api/**": {
-      #         "target": "https://localhost:5056",
-      #         "secure": false,
-      #         "changeOrigin": true
-      #       }
-      #     }
-      #     EOF
+          # Combined C# test coverage, before counting external API/UI test suites.
+          dotnet-coverage merge --output-format cobertura \
+            --output ci-results/combined/csharp-only.xml \
+            ci-results/unit/unit.coverage ci-results/integration/integration.coverage
+          reportgenerator "-reports:ci-results/combined/csharp-only.xml" \
+            "-targetdir:ci-results/combined/csharp-only-report" "-reporttypes:Html;TextSummary"
 
-      # - name: Start Angular frontend
-      #   working-directory: TravelApp.Frontend/travel-app-frontend
-      #   run: |
-      #     npx ng serve --ssl --proxy-config proxy.ci.json --port 4200 \
-      #       > "${{ github.workspace }}/ci-results/angular.log" 2>&1 &
-      #
-      #     echo $! > "${{ github.workspace }}/ci-results/angular.pid"
-      #
-      #     for attempt in {1..60}; do
-      #       if curl --insecure --fail --silent --max-time 5 \
-      #         https://localhost:4200 > /dev/null; then
-      #         exit 0
-      #       fi
-      #
-      #       sleep 2
-      #     done
-      #
-      #     cat "${{ github.workspace }}/ci-results/angular.log"
-      #     exit 1
+          # Add both Postman suites, so their incremental contribution is visible.
+          dotnet-coverage merge --output-format cobertura \
+            --output ci-results/combined/csharp-and-postman.xml \
+            ci-results/unit/unit.coverage ci-results/integration/integration.coverage \
+            ci-results/postman/postman.coverage ci-results/postman-fault/postman-fault.coverage
+          reportgenerator "-reports:ci-results/combined/csharp-and-postman.xml" \
+            "-targetdir:ci-results/combined/csharp-and-postman-report" "-reporttypes:Html;TextSummary"
 
-      # 19. Install Playwright browser
-      # - name: Install Playwright browser
-      #   run: >-
-      #     pwsh tests/TravelApp.EndToEndTests/bin/Release/net10.0/playwright.ps1
-      #     install --with-deps chromium
+          # Merge the native coverage data, not the coverage percentages.
+          dotnet-coverage merge --output-format cobertura \
+            --output ci-results/combined/backend.xml \
+            ci-results/unit/unit.coverage ci-results/integration/integration.coverage \
+            ci-results/postman/postman.coverage ci-results/postman-fault/postman-fault.coverage \
+            ci-results/e2e/e2e.coverage
+          reportgenerator "-reports:ci-results/combined/backend.xml" \
+            "-targetdir:ci-results/combined" "-reporttypes:Html;TextSummary;SonarQube"
+          test -s ci-results/combined/SonarQube.xml
 
-      # 20. Run Playwright End-to-End Tests
-      # Assumes the E2E project uses VSTest.
-      # - name: Playwright End-to-End Tests
-      #   env:
-      #     TRAVELAPP_FRONTEND_URL: "https://localhost:4200"
-      #   run: >-
-      #     dotnet vstest tests/TravelApp.EndToEndTests/bin/Release/net10.0/TravelApp.EndToEndTests.dll
-      #     --Logger:"trx;LogFileName=end-to-end-tests.trx"
-      #     --ResultsDirectory:ci-results/e2e
+          # Report the actual line and branch counts. Fail rather than silently
+          # publishing a report without decision/branch coverage data.
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
 
-      # 21. Save test results and logs
-      - name: Save test results and logs
+          paths = [Path('ci-results') / s / 'coverage.xml'
+                   for s in ('unit', 'integration', 'postman', 'postman-fault', 'e2e')]
+          paths += [Path('ci-results/combined') / n for n in
+                    ('csharp-only.xml', 'csharp-and-postman.xml', 'backend.xml')]
+          for path in paths:
+              root = ET.parse(path).getroot()
+              if int(root.get("lines-valid", "0")) == 0 or int(root.get("lines-covered", "0")) == 0:
+                  raise SystemExit(f"Empty production coverage report: {path}")
+              print(f'{path}: lines {root.get("lines-covered")}/{root.get("lines-valid")}; '
+                    f'branches {root.get("branches-covered")}/{root.get("branches-valid")}')
+          root = ET.parse('ci-results/combined/backend.xml').getroot()
+          if int(root.get('branches-valid', '0')) == 0:
+              raise SystemExit('Missing backend branch coverage; inspect the coverage collector.')
+          generic = ET.parse('ci-results/combined/SonarQube.xml').getroot()
+          if not any(int(line.get('branchesToCover', '0')) > 0 for line in generic.iter('lineToCover')):
+              raise SystemExit('Branch coverage was not preserved in the SonarQube report.')
+          PY
+
+      - name: Collect frontend coverage report
+        run: |
+          # Angular can place the LCOV file in a project-specific subdirectory.
+          mapfile -t reports < <(find "$FRONTEND_DIR/coverage" -name lcov.info -type f)
+          test "${#reports[@]}" -eq 1
+          test -s "${reports[0]}"
+          mkdir -p ci-results/frontend/coverage-report
+          cp -a "$FRONTEND_DIR/coverage/." ci-results/frontend/coverage-report/
+
+          # Resolve LCOV source paths relative to the frontend, then write
+          # repository-relative paths for the SonarScanner running at the root.
+          python3 - "${reports[0]}" <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+          root = Path.cwd()
+          frontend = root / os.environ['FRONTEND_DIR']
+          source = Path(sys.argv[1])
+          output = root / 'ci-results/frontend/lcov.info'
+          lines = []
+          count = 0
+          for line in source.read_text().splitlines():
+              if line.startswith('SF:'):
+                  path = Path(line[3:])
+                  candidates = [path] if path.is_absolute() else [frontend / path, root / path]
+                  resolved = next((p.resolve() for p in candidates if p.is_file()), None)
+                  if resolved is None:
+                      raise SystemExit(f'Cannot resolve LCOV source: {path}')
+                  line = 'SF:' + resolved.relative_to(root).as_posix()
+                  count += 1
+              lines.append(line)
+          if count == 0:
+              raise SystemExit('No frontend source files in LCOV report.')
+          output.write_text('\n'.join(lines) + '\n')
+          print(f'LCOV report contains {count} source entries.')
+          PY
+
+      # 12. Test steps may continue to gather reports, but a failed test still fails CI.
+      - name: Verify that all test suites passed
+        env:
+          UNIT_STATUS: ${{ steps.unit_tests.outcome }}
+          INTEGRATION_STATUS: ${{ steps.integration_tests.outcome }}
+          POSTMAN_STATUS: ${{ steps.postman_tests.outcome }}
+          FRONTEND_STATUS: ${{ steps.frontend_tests.outcome }}
+          E2E_STATUS: ${{ steps.e2e_tests.outcome }}
+          FAULT_STATUS: ${{ steps.fault_tests.outcome }}
+        run: |
+          failed=0
+          for status in UNIT_STATUS INTEGRATION_STATUS POSTMAN_STATUS FRONTEND_STATUS E2E_STATUS FAULT_STATUS; do
+            echo "$status=${!status}"
+            if [[ "${!status}" != success ]]; then failed=1; fi
+          done
+          exit "$failed"
+
+      # 13. Publish once, after all coverage reports have been generated.
+      - name: Complete SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN" \
+            2>&1 | tee ci-results/sonar-analysis.log
+
+      # 14. Preserve logs, raw coverage and HTML reports even on a failed run.
+      - name: Save test results and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: travelapp-ci-results-${{ matrix.suite }}
-          path: |
-            ci-results/**/*.log
-            ci-results/**/*.xml
-            ci-results/**/*.trx
-            ci-results/unit/coverage-report/**
+          name: travelapp-ci-results
+          path: ci-results/
           if-no-files-found: warn
           retention-days: 30
 
-      # 22. Stop Angular and API
-      # GitHub automatically removes the SQL Server service container.
-      - name: Stop Angular and API
-        if: always()
-        run: |
-          if [ -f ci-results/angular.pid ]; then
-            kill "$(cat ci-results/angular.pid)" 2>/dev/null || true
-          fi
+# name: TravelApp CI
 
-          if [ -f ci-results/api.pid ]; then
-            kill "$(cat ci-results/api.pid)" 2>/dev/null || true
-          fi
+# on:
+#   push:
+#     branches:
+#       - master
+
+#   pull_request:
+#     branches:
+#       - master
+
+#   workflow_dispatch:
+
+# permissions:
+#   contents: read
+
+# jobs:
+#   test:
+#     name: TravelApp (${{ matrix.suite }})
+#     strategy:
+#       fail-fast: false
+#       matrix:
+#         suite: [standard, database-failure]
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 30
+
+#     defaults:
+#       run:
+#         shell: bash
+
+#     env:
+#       ASPNETCORE_ENVIRONMENT: CI
+
+#       ConnectionStrings__TravelDb: "Server=127.0.0.1,1433;Database=TravelAppDB_Test;User ID=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
+
+#       ExternalApi__CountriesDev: "https://countries.dev/"
+
+#       Postman__Enabled: "false"
+
+#     # GitHub starts this container and removes it when the job ends.
+#     services:
+#       sqlserver:
+#         image: mcr.microsoft.com/mssql/server:2022-latest
+
+#         env:
+#           ACCEPT_EULA: "Y"
+#           MSSQL_PID: Developer
+#           MSSQL_SA_PASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
+#           SQLCMDPASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
+
+#         ports:
+#           - 1433:1433
+
+#         options: >-
+#           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' > /dev/null"
+#           --health-interval 10s
+#           --health-timeout 5s
+#           --health-retries 25
+#           --health-start-period 20s
+
+#     steps:
+
+#       # 1. Checkout repository
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
+#         with:
+#           fetch-depth: 0
+
+#       # 2. Install .NET 10
+#       - name: Install .NET 10
+#         uses: actions/setup-dotnet@v4
+#         with:
+#           dotnet-version: '10.0.x'
+
+#       # 3. Create directories for test results
+#       - name: Create result directories
+#         run: mkdir -p ci-results/unit ci-results/integration ci-results/e2e
+
+#       # 4. Restore NuGet packages
+#       - name: Restore NuGet packages
+#         run: dotnet restore PBA-Softwarequality-TravelDB.slnx
+
+#       # 5. Install Java
+#       - name: Set up JDK 21
+#         if: matrix.suite == 'standard'
+#         uses: actions/setup-java@v4
+#         with:
+#           java-version: '21'
+#           distribution: 'zulu'
+
+#       # 5. SonarQube
+#       - name: Install SonarScanner
+#         if: matrix.suite == 'standard'
+#         run: dotnet tool install --global dotnet-sonarscanner
+
+#       # RaportGenerator - generates code-coverage to HTML
+#       - name: Install ReportGenerator
+#         run: dotnet tool install --global dotnet-reportgenerator-globaltool
+
+#       # Begin static analysis
+#       - name: Begin SonarQube analysis
+#         if: matrix.suite == 'standard'
+#         env:
+#           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#         run: |
+#           dotnet sonarscanner begin \
+#             /k:"Cecilia321_PBA-Softwarequality-TravelDB" \
+#             /o:"cecilia321" \
+#             /d:sonar.host.url="https://sonarcloud.io" \
+#             /d:sonar.token="$SONAR_TOKEN" \
+#             /d:sonar.cs.vscoveragexml.reportsPaths="ci-results/unit/coverage.xml" \
+#             2>&1 | tee ci-results/sonar-begin.log
+
+#        # 6. Build solution
+#       - name: Build backend
+#         run: |
+#           dotnet build PBA-Softwarequality-TravelDB.slnx \
+#             --configuration Release \
+#             --no-restore \
+#             --no-incremental \
+#             2>&1 | tee ci-results/backend-build.log
+
+#       # 7. Unit Tests with Code Coverage
+#       - name: Unit Tests with Code Coverage
+#         run: |
+#           dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj \
+#             --configuration Release \
+#             --no-build \
+#             --coverage \
+#             --coverage-output-format xml \
+#             --coverage-output "${{ github.workspace }}/ci-results/unit/coverage.xml" \
+#             2>&1 | tee ci-results/unit/unit-tests.log
+
+#           test -s ci-results/unit/coverage.xml
+
+#       # 8. Complete static analysis
+#       - name: Complete SonarQube analysis
+#         if: matrix.suite == 'standard'
+#         env:
+#           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#         run: |
+#           dotnet sonarscanner end \
+#             /d:sonar.token="$SONAR_TOKEN" \
+#             2>&1 | tee ci-results/sonar-analysis.log
+
+#       # Generate HTML coverage report
+#       - name: Generate Code Coverage report
+#         run: |
+#           reportgenerator \
+#             "-reports:ci-results/unit/coverage.xml" \
+#             "-targetdir:ci-results/unit/coverage-report" \
+#             "-reporttypes:Html;TextSummary"
+
+#       # 8. Static Code Analysis with .NET analyzers (optional)
+#       # This does not replace the required static testing tool.
+#       # - name: Static Code Analysis
+#       #   run: |
+#       #     dotnet build PBA-Softwarequality-TravelDB.slnx \
+#       #       --configuration Release --no-restore --no-incremental \
+#       #       -p:EnableNETAnalyzers=true \
+#       #       -p:AnalysisMode=All \
+#       #       -p:EnforceCodeStyleInBuild=false \
+#       #       2>&1 | tee ci-results/static-analysis.log
+
+#       # 9. Initialize TravelAppDB_Test on the service container. The API and the integration tests both use it.
+#       - name: Create TravelAppDB_Test database
+#         run: >-
+#           docker exec ${{ job.services.sqlserver.id }}
+#           /opt/mssql-tools18/bin/sqlcmd
+#           -S localhost -U sa -C -b
+#           -Q "CREATE DATABASE [TravelAppDB_Test];"
+
+#       - name: Import database scripts
+#         run: |
+#           docker cp TravelDB.Setup/Scripts \
+#             ${{ job.services.sqlserver.id }}:/tmp/travel-scripts
+
+#           docker exec ${{ job.services.sqlserver.id }} bash -c '
+#             set -euo pipefail
+
+#             find /tmp/travel-scripts -type f -name "*.sql" |
+#             sort |
+#             while IFS= read -r script; do
+#               echo "Executing: $script"
+
+#               /opt/mssql-tools18/bin/sqlcmd \
+#                 -S localhost -U sa -C -b -I \
+#                 -d TravelAppDB_Test \
+#                 -i "$script"
+#             done
+#           ' 2>&1 | tee ci-results/database-setup.log
+
+#       - name: Verify database setup
+#         run: >-
+#           docker exec ${{ job.services.sqlserver.id }}
+#           /opt/mssql-tools18/bin/sqlcmd
+#           -S localhost -U sa -C -b
+#           -d TravelAppDB_Test
+#           -Q "SELECT COUNT(*) AS CityCount FROM dbo.City;
+#           SELECT TOP (5) * FROM dbo.vw_UserProfile;"
+
+#       # 10. Integration Tests
+#       # Same server, password, and database as ConnectionStrings__TravelDb above.
+#       - name: Integration Tests
+#         env:
+#           TRAVELAPP_TEST_CONNECTION_STRING: ${{ env.ConnectionStrings__TravelDb }}
+#         run: |
+#           dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj \
+#             --configuration Release \
+#             --no-build \
+#             2>&1 | tee ci-results/integration/integration-tests.log
+
+#       # 11. Complete SonarQube analysis
+#       # Enable together with Begin SonarQube analysis.
+#       # - name: Complete SonarQube analysis
+#       #   env:
+#       #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#       #   run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+#       # 12. Create a temporary HTTPS certificate
+#       - name: Create HTTPS development certificate
+#         run: |
+#           dotnet dev-certs https \
+#             -ep "$RUNNER_TEMP/travelapp.pfx" \
+#             -p "TravelApp-CI-Certificate!"
+
+#       # 13. Start API
+#       - name: Start TravelApp API
+#         env:
+#           ASPNETCORE_Kestrel__Certificates__Default__Path: ${{ runner.temp }}/travelapp.pfx
+#           ASPNETCORE_Kestrel__Certificates__Default__Password: "TravelApp-CI-Certificate!"
+#         run: |
+#           dotnet run --project TravelApp.API/TravelApp.API.csproj \
+#             --configuration Release --no-build --no-launch-profile \
+#             --urls "https://localhost:5056" > ci-results/api.log 2>&1 &
+
+#           echo $! > ci-results/api.pid
+
+#           for attempt in {1..30}; do
+#             if curl --insecure --fail --silent --max-time 5 \
+#               https://localhost:5056/api/locations/countries > /dev/null; then
+
+#               echo "TravelApp API is ready."
+#               exit 0
+#             fi
+
+#             sleep 2
+#           done
+
+#           cat ci-results/api.log
+#           exit 1
+
+#       # 14. Install Node.js
+#       - name: Install Node.js
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: '22'
+
+#       # 15. Run the local Postman collection against the CI API.
+#       - name: Install Postman CLI
+#         run: npm install --global postman-cli@1.86.0
+
+#       - name: Run TravelApp API tests
+#         if: matrix.suite == 'standard'
+#         run: |
+#           set -o pipefail
+#           postman collection run postman/collections/TravelApp \
+#             -i "Tests" \
+#             --env-var "baseUrl=https://localhost:5056" \
+#             --insecure \
+#             --no-report-events \
+#             2>&1 | tee ci-results/postman-tests.log
+
+#       - name: Run Postman database failure test
+#         if: matrix.suite == 'database-failure'
+#         env:
+#           SQL_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+#           API_BASE_URL: https://localhost:5056
+#         run: |
+#           set -euo pipefail
+#           status=$(curl --insecure --silent --show-error --max-time 15 \
+#             --output /dev/null --write-out '%{http_code}' \
+#             "$API_BASE_URL/api/locations/continents")
+#           echo "Continents before stopping SQL Server: HTTP $status"
+#           test "$status" = 200
+
+#           docker stop "$SQL_CONTAINER_ID"
+
+#           postman collection run postman/collections/TravelApp \
+#             -i "Tests/Isolated failure cases/Locations" \
+#             --env-var "faultBaseUrl=$API_BASE_URL" \
+#             --env-var "faultCase=Getcontinents500" \
+#             --timeout-request 120000 \
+#             --insecure \
+#             --no-report-events \
+#             2>&1 | tee ci-results/postman-database-failure.log
+
+#           # Fail if the collection did not execute this case.
+#           grep -Fq "Getcontinents_WhenSimulatedfailure_ShouldReturn500" ci-results/postman-database-failure.log
+
+#       # 16. Install Angular dependencies
+#       - name: Install Angular dependencies
+#         if: matrix.suite == 'standard'
+#         run: npm ci --prefix TravelApp.Frontend/travel-app-frontend
+
+#       # 17. Build Angular frontend
+#       - name: Build Angular frontend
+#         if: matrix.suite == 'standard'
+#         run: |
+#           npm --prefix TravelApp.Frontend/travel-app-frontend run build \
+#             2>&1 | tee ci-results/frontend-build.log
+
+#       # 18. Configure and start Angular for End-to-End Tests
+#       # Enable when the End-to-End test project exists.
+#       # - name: Configure Angular CI proxy
+#       #   run: |
+#       #     cat > TravelApp.Frontend/travel-app-frontend/proxy.ci.json <<'EOF'
+#       #     {
+#       #       "/api/**": {
+#       #         "target": "https://localhost:5056",
+#       #         "secure": false,
+#       #         "changeOrigin": true
+#       #       }
+#       #     }
+#       #     EOF
+
+#       # - name: Start Angular frontend
+#       #   working-directory: TravelApp.Frontend/travel-app-frontend
+#       #   run: |
+#       #     npx ng serve --ssl --proxy-config proxy.ci.json --port 4200 \
+#       #       > "${{ github.workspace }}/ci-results/angular.log" 2>&1 &
+#       #
+#       #     echo $! > "${{ github.workspace }}/ci-results/angular.pid"
+#       #
+#       #     for attempt in {1..60}; do
+#       #       if curl --insecure --fail --silent --max-time 5 \
+#       #         https://localhost:4200 > /dev/null; then
+#       #         exit 0
+#       #       fi
+#       #
+#       #       sleep 2
+#       #     done
+#       #
+#       #     cat "${{ github.workspace }}/ci-results/angular.log"
+#       #     exit 1
+
+#       # 19. Install Playwright browser
+#       # - name: Install Playwright browser
+#       #   run: >-
+#       #     pwsh tests/TravelApp.EndToEndTests/bin/Release/net10.0/playwright.ps1
+#       #     install --with-deps chromium
+
+#       # 20. Run Playwright End-to-End Tests
+#       # Assumes the E2E project uses VSTest.
+#       # - name: Playwright End-to-End Tests
+#       #   env:
+#       #     TRAVELAPP_FRONTEND_URL: "https://localhost:4200"
+#       #   run: >-
+#       #     dotnet vstest tests/TravelApp.EndToEndTests/bin/Release/net10.0/TravelApp.EndToEndTests.dll
+#       #     --Logger:"trx;LogFileName=end-to-end-tests.trx"
+#       #     --ResultsDirectory:ci-results/e2e
+
+#       # 21. Save test results and logs
+#       - name: Save test results and logs
+#         if: always()
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: travelapp-ci-results-${{ matrix.suite }}
+#           path: |
+#             ci-results/**/*.log
+#             ci-results/**/*.xml
+#             ci-results/**/*.trx
+#             ci-results/unit/coverage-report/**
+#           if-no-files-found: warn
+#           retention-days: 30
+
+#       # 22. Stop Angular and API
+#       # GitHub automatically removes the SQL Server service container.
+#       - name: Stop Angular and API
+#         if: always()
+#         run: |
+#           if [ -f ci-results/angular.pid ]; then
+#             kill "$(cat ci-results/angular.pid)" 2>/dev/null || true
+#           fi
+
+#           if [ -f ci-results/api.pid ]; then
+#             kill "$(cat ci-results/api.pid)" 2>/dev/null || true
+#           fi
