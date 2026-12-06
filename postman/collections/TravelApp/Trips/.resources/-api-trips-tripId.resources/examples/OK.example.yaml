@@ -22,8 +22,8 @@ response:
     content: |-
       {
         "id": 117,
-        "startDate": "1949-10-05T12:06:45.940Z",
-        "endDate": "2026-09-14T00:14:45.479Z",
+        "startDate": "1949-10-08T13:20:40.241Z",
+        "endDate": "2026-09-17T01:28:39.780Z",
         "durationDays": 1837,
         "isCompleted": true,
         "status": "string",
