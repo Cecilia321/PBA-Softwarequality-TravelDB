@@ -4,7 +4,6 @@ using Moq;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
-using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Models;
@@ -12,7 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P10, P16-T04 and P18-T02–T06 (oprettelse af rejse, FR-13–FR-18). P16-T01–T03 and P16-T05 live in <see cref="TripRulesTests"/>. P18-T01 is an integration test.</summary>
+/// <summary>Black-box tests for P10, P16-T04 and P18-T02 (oprettelse af rejse, FR-13–FR-18). P16-T01–T03 and P16-T05 live in <see cref="TripRulesTests"/>. P18-T01 is an integration test. P18-T03–T06 are Postman tests.</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
@@ -135,148 +134,6 @@ public class CreateTripHandlerTests
             StartDate = startDate,
             EndDate = endDate,
             PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P18-T03: ingen start- eller slutdato.
-    [Fact]
-    public async Task CreateTripAsync_WhenStartAndEndDateAreMissing_ShouldCreateTrip()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        List<int> externalCityIds = new List<int>();
-        externalCityIds.Add(CopenhagenId);
-
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = null,
-            EndDate = null,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P18-T04: ingen bruger.
-    [Fact]
-    public async Task CreateTripAsync_WhenOwnerIsMissing_ShouldRejectCreation()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        const int missingUserId = 0;
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = new List<int>();
-        externalCityIds.Add(CopenhagenId);
-
-        _currentUser.Setup(user => user.UserId).Returns(missingUserId);
-        _users.Setup(users => users.UserExistsAsync(missingUserId)).ReturnsAsync(false);
-
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        Func<Task> act = () => handler.CreateTripAsync(request);
-
-        // Assert
-        await act.Should().ThrowAsync<TravelAppNotFoundException>();
-    }
-
-    // P18-T05: tomme oplevelsesnoter.
-    [Fact]
-    public async Task CreateTripAsync_WhenExperienceNotesAreEmpty_ShouldCreateTrip()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = new List<int>();
-        externalCityIds.Add(CopenhagenId);
-
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P18-T06: tomme planlægningsnoter.
-    [Fact]
-    public async Task CreateTripAsync_WhenPlanNotesAreEmpty_ShouldCreateTrip()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = new List<int>();
-        externalCityIds.Add(CopenhagenId);
-
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "",
             ExperienceNotes = "God mad",
             ExternalCityIds = externalCityIds
         };
