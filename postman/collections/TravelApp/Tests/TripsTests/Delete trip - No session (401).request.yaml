@@ -32,11 +32,11 @@ scripts:
       pm.test("Deletetrip_WhenNosession_ShouldReturn401", function () {
           // Arrange
           const expected = 401;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 47000
+order: 23000

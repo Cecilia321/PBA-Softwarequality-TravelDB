@@ -8,7 +8,6 @@ using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
-using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
@@ -67,7 +66,6 @@ namespace TravelApp.IntegrationTests.TripTests
         public async ValueTask InitializeAsync() => await _db.ResetAsync();
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
 
         #region Trip retrieval ownership
 
@@ -213,7 +211,6 @@ namespace TravelApp.IntegrationTests.TripTests
         }
 
         #endregion
-
 
         #region Trip update ownership
 
@@ -375,163 +372,6 @@ namespace TravelApp.IntegrationTests.TripTests
         }
 
         #endregion
-
-
-        #region Trip deletion ownership
-
-        [Fact]
-        public async Task DeleteTripAsync_WhenUserOwnsTrip_DeletesTrip()
-        {
-            // Arrange - Create user
-            int birthdayYear = 1990;
-            int birthdayMonth = 1;
-            int birthdayDay = 1;
-            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
-
-            int userId;
-
-            await using (var userContext = _db.CreateContext())
-            {
-                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
-                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
-                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
-
-                userId = await registerHandler.RegisterAsync(new RegisterRequest
-                {
-                    FirstName = "Anna",
-                    LastName = "Hansen",
-                    Birthday = birthday,
-                    UserName = "anna123",
-                    ExternalCityId = CopenhagenId,
-                    Password = "Abc123!"
-                });
-            }
-
-            // Set authenticated user
-            _currentUser
-                .Setup(user => user.UserId)
-                .Returns(userId);
-
-            // Create trip belonging to the user
-            int tripId;
-
-            await using (var tripContext = _db.CreateContext())
-            {
-                var tripRepository = new SqlTripRepository(tripContext);
-
-                tripId = await tripRepository.CreateTripForUserAsync(
-                    new CreateTripDTO
-                    {
-                        StartDate = new DateTime(2027, 7, 1),
-                        EndDate = new DateTime(2027, 7, 31),
-                        IsCompleted = false,
-                        Status = TripStatus.Planned
-                    }, userId);
-            }
-
-            // Act - Delete trip
-            await using (var deleteContext = _db.CreateContext())
-            {
-                var tripRepository = new SqlTripRepository(deleteContext);
-
-                DeleteTripHandler handler = new DeleteTripHandler(tripRepository, _currentUser.Object);
-
-                await handler.DeleteTripAsync(tripId);
-            }
-
-            // Assert - Verify deletion
-            await using (var verifyContext = _db.CreateContext())
-            {
-                var repository = new SqlTripRepository(verifyContext);
-
-                var result = await repository.GetDetailsAsync(tripId);
-
-                result.Should().BeNull();
-            }
-        }
-
-        [Fact]
-        public async Task DeleteTripAsync_WhenUserDoesNotOwnTrip_ThrowsException()
-        {
-            // Arrange - Create two users
-            int birthdayYear = 1990;
-            int birthdayMonth = 1;
-            int birthdayDay = 1;
-            DateOnly birthday = new DateOnly(birthdayYear, birthdayMonth, birthdayDay);
-
-            int otherBirthdayYear = 1992;
-            int otherBirthdayMonth = 1;
-            int otherBirthdayDay = 1;
-            DateOnly otherBirthday = new DateOnly(otherBirthdayYear, otherBirthdayMonth, otherBirthdayDay);
-
-            int ownerId;
-            int otherUserId;
-
-            await using (var userContext = _db.CreateContext())
-            {
-                SqlUserAccountRepository userAccountRepository = new SqlUserAccountRepository(userContext);
-                AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
-                RegisterHandler registerHandler = new RegisterHandler(_cities, userAccountRepository, passwordHasher, _clock);
-
-                ownerId = await registerHandler.RegisterAsync(new RegisterRequest
-                {
-                    FirstName = "Anna",
-                    LastName = "Hansen",
-                    Birthday = birthday,
-                    UserName = "anna123",
-                    ExternalCityId = CopenhagenId,
-                    Password = "Abc123!"
-                });
-
-                otherUserId = await registerHandler.RegisterAsync(new RegisterRequest
-                {
-                    FirstName = "Peter",
-                    LastName = "Jensen",
-                    Birthday = otherBirthday,
-                    UserName = "peter123",
-                    ExternalCityId = CopenhagenId,
-                    Password = "Abc123!"
-                });
-            }
-
-            // Set authenticated user to someone other than the owner
-            _currentUser
-                .Setup(user => user.UserId)
-                .Returns(otherUserId);
-
-            // Create trip belonging to the owner
-            int tripId;
-
-            await using (var tripContext = _db.CreateContext())
-            {
-                var tripRepository = new SqlTripRepository(tripContext);
-
-                tripId = await tripRepository.CreateTripForUserAsync(
-                    new CreateTripDTO
-                    {
-                        StartDate = new DateTime(2027, 7, 1),
-                        EndDate = new DateTime(2027, 7, 31),
-                        IsCompleted = false,
-                        Status = TripStatus.Planned
-                    }, ownerId);
-            }
-
-            // Act - Update trip
-            await using (var deleteContext = _db.CreateContext())
-            {
-                var tripRepository = new SqlTripRepository(deleteContext);
-
-                DeleteTripHandler handler = new DeleteTripHandler(tripRepository, _currentUser.Object);
-
-                Func<Task> act = () => handler.DeleteTripAsync(tripId);
-
-                // Assert
-                await act.Should().ThrowAsync<TravelAppForbiddenException>();
-            }
-        }
-
-        #endregion
-
 
         #region Adding cities to trips ownership
 

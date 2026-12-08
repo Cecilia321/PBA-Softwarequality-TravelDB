@@ -56,11 +56,11 @@ scripts:
       pm.test("Createtrip_WhenConflict_ShouldReturn409", function () {
           // Arrange
           const expected = 409;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 38000
+order: 16000

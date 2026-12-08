@@ -69,11 +69,11 @@ scripts:
       pm.test("Updatetrip_WhenSuccess_ShouldReturn204", function () {
           // Arrange
           const expected = 204;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 40000
+order: 17000

@@ -70,11 +70,11 @@ scripts:
       pm.test("Addtripcity_WhenOtherowner_ShouldReturn403", function () {
           // Arrange
           const expected = 403;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 54000
+order: 27000

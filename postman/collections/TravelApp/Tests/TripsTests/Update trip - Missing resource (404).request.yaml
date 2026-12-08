@@ -70,11 +70,11 @@ scripts:
       pm.test("Updatetrip_WhenMissingresource_ShouldReturn404", function () {
           // Arrange
           const expected = 404;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 44000
+order: 21000

@@ -65,11 +65,11 @@ scripts:
       pm.test("Createtrip_WhenInvalidinput_ShouldReturn400", function () {
           // Arrange
           const expected = 400;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 35000
+order: 15000

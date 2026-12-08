@@ -62,11 +62,11 @@ scripts:
       pm.test("Addtripcity_WhenInvalidinput_ShouldReturn400", function () {
           // Arrange
           const expected = 400;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 52000
+order: 25000
