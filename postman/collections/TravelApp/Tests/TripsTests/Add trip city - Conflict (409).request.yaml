@@ -62,11 +62,11 @@ scripts:
       pm.test("Addtripcity_WhenConflict_ShouldReturn409", function () {
           // Arrange
           const expected = 409;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 56000
+order: 29000

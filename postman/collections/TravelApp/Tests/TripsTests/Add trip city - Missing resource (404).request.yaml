@@ -66,11 +66,11 @@ scripts:
       pm.test("Addtripcity_WhenMissingresource_ShouldReturn404", function () {
           // Arrange
           const expected = 404;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 55000
+order: 28000

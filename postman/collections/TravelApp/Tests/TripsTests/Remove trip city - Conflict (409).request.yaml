@@ -72,11 +72,11 @@ scripts:
       pm.test("Removetripcity_WhenAlreadyRemoved_ShouldReturn404", function () {
           // Arrange
           const expected = 404;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 62000
+order: 34000

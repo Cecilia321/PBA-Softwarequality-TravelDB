@@ -72,4 +72,4 @@ scripts:
           pm.expect(actual).to.equal(expected);
       });
     language: text/javascript
-order: 9817
+order: 2000

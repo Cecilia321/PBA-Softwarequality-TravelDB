@@ -70,11 +70,11 @@ scripts:
       pm.test("Removetripcity_WhenSuccess_ShouldReturn204", function () {
           // Arrange
           const expected = 204;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 58000
+order: 30000

@@ -49,4 +49,4 @@ scripts:
           pm.expect(actual).to.equal(expected);
       });
     language: text/javascript
-order: 13000
+order: 4000

@@ -62,11 +62,11 @@ scripts:
       pm.test("GetTrip_AfterUpdate_ShouldReturn200", function () {
           // Arrange
           const expected = 200;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 26000
+order: 8000

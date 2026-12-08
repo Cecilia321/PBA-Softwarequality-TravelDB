@@ -32,11 +32,11 @@ scripts:
       pm.test("Removetripcity_WhenNosession_ShouldReturn401", function () {
           // Arrange
           const expected = 401;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 59000
+order: 31000

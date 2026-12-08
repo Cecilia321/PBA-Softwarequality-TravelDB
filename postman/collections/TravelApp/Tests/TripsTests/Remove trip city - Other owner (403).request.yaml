@@ -78,11 +78,11 @@ scripts:
       pm.test("Removetripcity_WhenOtherowner_ShouldReturn403", function () {
           // Arrange
           const expected = 403;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 60000
+order: 32000

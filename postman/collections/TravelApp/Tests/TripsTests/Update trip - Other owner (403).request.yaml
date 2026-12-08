@@ -74,11 +74,11 @@ scripts:
       pm.test("Updatetrip_WhenOtherowner_ShouldReturn403", function () {
           // Arrange
           const expected = 403;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 43000
+order: 20000

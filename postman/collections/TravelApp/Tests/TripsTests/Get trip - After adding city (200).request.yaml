@@ -62,11 +62,11 @@ scripts:
       pm.test("Gettrip_WhenAfteraddingcity_ShouldReturn200", function () {
           // Arrange
           const expected = 200;
-      
+
           // Act
           const actual = pm.response.code;
-      
+
           // Assert
           pm.expect(actual).to.equal(expected);
       });
-order: 106000
+order: 36000
