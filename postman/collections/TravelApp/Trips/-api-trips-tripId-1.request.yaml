@@ -8,16 +8,15 @@ headers:
   Accept: text/plain
 pathVariables:
   - key: tripId
-    value: "3921"
+    value: "8601"
     disabled: false
     description: "(Required) "
 body:
   type: json
   content: |-
     {
-      "startDate": "2002-04-15T12:12:39.866Z",
-      "endDate": "1991-03-20T06:52:39.264Z",
-      "isCompleted": true,
+      "startDate": "1952-05-21T23:01:32.764Z",
+      "endDate": "1962-04-17T05:59:45.857Z",
       "status": {},
       "planNotes": "string",
       "experienceNotes": "string"

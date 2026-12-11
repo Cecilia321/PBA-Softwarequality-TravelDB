@@ -4,14 +4,14 @@ request:
   method: PUT
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
     type: json
     content: |-
       {
-        "externalCityId": 2756
+        "externalCityId": 8981
       }
 response:
   statusCode: 204

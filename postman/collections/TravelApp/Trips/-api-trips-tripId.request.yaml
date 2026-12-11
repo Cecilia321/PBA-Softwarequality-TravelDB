@@ -7,7 +7,7 @@ headers:
   Accept: text/plain
 pathVariables:
   - key: tripId
-    value: "3921"
+    value: "8601"
     disabled: false
     description: "(Required) "
 settings: {}

@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: cityId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -21,11 +21,11 @@ response:
     type: json
     content: |-
       {
-        "cityId": 7003,
+        "cityId": 2508,
         "city": "string",
         "country": "string",
         "continent": "string",
-        "tripCount": 7781,
-        "completedTripCount": 9087
+        "tripCount": 3834,
+        "completedTripCount": 905
       }
 order: 1000

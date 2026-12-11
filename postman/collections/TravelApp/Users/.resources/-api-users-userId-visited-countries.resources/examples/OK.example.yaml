@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -22,13 +22,13 @@ response:
     content: |-
       [
         {
-          "id": 8689,
-          "continentId": 9516,
+          "id": 4777,
+          "continentId": 2295,
           "name": "string"
         },
         {
-          "id": 8377,
-          "continentId": 9527,
+          "id": 6890,
+          "continentId": 5410,
           "name": "string"
         }
       ]

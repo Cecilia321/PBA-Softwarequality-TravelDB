@@ -22,11 +22,23 @@ response:
       {
         "type": "string",
         "title": "string",
-        "status": 3119,
+        "status": 4693,
         "detail": "string",
         "instance": "string",
         "errors": {
           "key_0": [
+            "string",
+            "string"
+          ],
+          "key_1": [
+            "string",
+            "string"
+          ],
+          "key_2": [
+            "string",
+            "string"
+          ],
+          "key_3": [
             "string",
             "string"
           ]

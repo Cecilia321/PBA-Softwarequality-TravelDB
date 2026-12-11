@@ -1,11 +1,11 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/locations/countries?continentId=3921"
+  url: "{{baseUrl}}/api/locations/countries?continentId=8601"
   method: GET
   headers:
     Accept: text/plain
   queryParams:
-    continentId: "3921"
+    continentId: "8601"
   body:
     type: text
     content: ""
@@ -19,13 +19,13 @@ response:
     content: |-
       [
         {
-          "id": 8689,
-          "continentId": 9516,
+          "id": 4777,
+          "continentId": 2295,
           "name": "string"
         },
         {
-          "id": 8377,
-          "continentId": 9527,
+          "id": 6890,
+          "continentId": 5410,
           "name": "string"
         }
       ]

@@ -8,14 +8,14 @@ headers:
   Accept: text/plain
 pathVariables:
   - key: userId
-    value: "3921"
+    value: "8601"
     disabled: false
     description: "(Required) "
 body:
   type: json
   content: |-
     {
-      "externalCityId": 2756
+      "externalCityId": 8981
     }
 settings: {}
 examples: ./.resources/-api-users-userId-home-city.resources/examples

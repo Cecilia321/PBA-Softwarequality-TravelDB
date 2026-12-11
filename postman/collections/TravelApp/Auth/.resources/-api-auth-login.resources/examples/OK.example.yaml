@@ -20,8 +20,8 @@ response:
     type: json
     content: |-
       {
-        "userId": 7549,
+        "userId": 6640,
         "userName": "string",
-        "isAdmin": false
+        "isAdmin": true
       }
 order: 1000

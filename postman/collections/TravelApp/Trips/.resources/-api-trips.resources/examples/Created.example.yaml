@@ -9,13 +9,13 @@ request:
     content: |-
       {
         "status": {},
-        "startDate": "1994-01-28T21:36:20.048Z",
-        "endDate": "2022-01-05T15:09:29.716Z",
+        "startDate": "1992-04-23T05:15:48.107Z",
+        "endDate": "2025-04-11T05:32:30.817Z",
         "planNotes": "string",
         "experienceNotes": "string",
         "externalCityIds": [
-          1331,
-          6184
+          3978,
+          3993
         ]
       }
 response:
@@ -27,6 +27,12 @@ response:
     type: json
     content: |-
       {
-        "tripId": 8729
+        "id": 4043,
+        "startDate": "1968-09-27T10:02:48.386Z",
+        "endDate": "2023-01-23T16:48:58.874Z",
+        "planNotes": "string",
+        "experienceNotes": "string",
+        "isCompleted": false,
+        "status": "string"
       }
 order: 1000

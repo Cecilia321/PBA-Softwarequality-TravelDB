@@ -1,13 +1,13 @@
 $kind: http-request
 name: /api/trips/mine
 description: ""
-url: "{{baseUrl}}/api/trips/mine?countryId=3921&continentId=3921&pageNumber=1"
+url: "{{baseUrl}}/api/trips/mine?countryId=8601&continentId=8601&pageNumber=1"
 method: GET
 headers:
   Accept: text/plain
 queryParams:
-  countryId: "3921"
-  continentId: "3921"
+  countryId: "8601"
+  continentId: "8601"
   pageNumber: "1"
 settings: {}
 examples: ./.resources/-api-trips-mine.resources/examples

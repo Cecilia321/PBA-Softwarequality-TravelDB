@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -21,14 +21,14 @@ response:
     type: json
     content: |-
       {
-        "userId": 332,
+        "userId": 8782,
         "fullName": "string",
-        "age": 879,
+        "age": 5222,
         "homeCity": "string",
         "homeCountry": "string",
-        "memberSince": "1976-02-06T16:57:46.158Z",
-        "completedTrips": 6056,
-        "plannedTrips": 458,
-        "visitedCountryCount": 1197
+        "memberSince": "1967-11-04T16:48:16.691Z",
+        "completedTrips": 13,
+        "plannedTrips": 5984,
+        "visitedCountryCount": 2875
       }
 order: 1000

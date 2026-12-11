@@ -1,17 +1,17 @@
 $kind: http-request
 name: /api/users/:userId/trips
 description: ""
-url: "{{baseUrl}}/api/users/:userId/trips?countryId=3921&continentId=3921&pageNumber=1"
+url: "{{baseUrl}}/api/users/:userId/trips?countryId=8601&continentId=8601&pageNumber=1"
 method: GET
 headers:
   Accept: text/plain
 queryParams:
-  countryId: "3921"
-  continentId: "3921"
+  countryId: "8601"
+  continentId: "8601"
   pageNumber: "1"
 pathVariables:
   - key: userId
-    value: "3921"
+    value: "8601"
     disabled: false
     description: "(Required) "
 settings: {}

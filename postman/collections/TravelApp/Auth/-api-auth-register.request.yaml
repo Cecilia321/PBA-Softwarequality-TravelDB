@@ -12,10 +12,10 @@ body:
     {
       "firstName": "string",
       "lastName": "string",
-      "birthday": "1998-05-20",
+      "birthday": "1963-02-16",
       "userName": "string",
       "password": "string",
-      "externalCityId": 2068443120
+      "externalCityId": 558895912
     }
 settings: {}
 examples: ./.resources/-api-auth-register.resources/examples

@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -25,7 +25,7 @@ response:
     type: json
     content: |-
       {
-        "id": 5994,
+        "id": 8987,
         "firstName": "string",
         "lastName": "string"
       }

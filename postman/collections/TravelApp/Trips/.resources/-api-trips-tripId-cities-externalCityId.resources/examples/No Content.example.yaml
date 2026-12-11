@@ -4,11 +4,11 @@ request:
   method: POST
   pathVariables:
     - key: tripId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
     - key: externalCityId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:

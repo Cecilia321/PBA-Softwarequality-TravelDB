@@ -4,11 +4,11 @@ request:
   method: DELETE
   pathVariables:
     - key: tripId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
     - key: cityId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:

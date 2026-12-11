@@ -11,13 +11,13 @@ body:
   content: |-
     {
       "status": {},
-      "startDate": "1978-07-25T04:19:55.614Z",
-      "endDate": "2006-02-16T22:41:20.260Z",
+      "startDate": "1986-01-26T10:10:26.960Z",
+      "endDate": "1992-06-06T14:15:57.517Z",
       "planNotes": "string",
       "experienceNotes": "string",
       "externalCityIds": [
-        8048,
-        3463
+        1172,
+        1343
       ]
     }
 settings: {}

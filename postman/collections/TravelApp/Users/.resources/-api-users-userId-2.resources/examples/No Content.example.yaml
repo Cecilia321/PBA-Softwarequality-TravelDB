@@ -4,7 +4,7 @@ request:
   method: DELETE
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
