@@ -9,13 +9,13 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-// Black-box database integration tests for P17 (FR-15).
-// P17-T01: A trip must belong to an existing user.
-// P17-T02: A trip without an owner must be rejected.
-// P17-T03: A trip with an unknown owner must be rejected.
 namespace TravelApp.IntegrationTests.TripsTests.P17;
 
-/// <summary>Black-box database tests for P17 (en rejse skal være tilknyttet en bruger, FR-15).</summary>
+/// <summary>
+/// P17-T01
+/// P17-T02 (Postman)
+/// P17-T03
+/// </summary>
 [Collection("Database")]
 public class CreateTripOwnerRepositoryTests : IAsyncLifetime
 {
@@ -36,7 +36,9 @@ public class CreateTripOwnerRepositoryTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // P17-T01: eksisterende bruger. Rejsen knyttes til brugeren.
+    // Test case: P17-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi gemmer rejsen i en rigtig database og læser UserId tilbage, så relationen til brugeren bliver prøvet.
     [Fact]
     public async Task CreateTripForUserAsync_WhenUserExists_ShouldSaveTripWithCorrectOwner()
     {
@@ -109,39 +111,9 @@ public class CreateTripOwnerRepositoryTests : IAsyncLifetime
 
 
     
-    // P17-T02 - FR-15
-    // The database must reject a trip without an owner.
-    [Fact]
-    public async Task InsertTrip_WhenOwnerIsNull_ShouldRejectTrip()
-    {
-        // Arrange
-        const string sql = """
-            INSERT INTO dbo.Trip
-                (User_Id, IsCompleted, TripStatus)
-            VALUES
-                (NULL, 0, 0);
-            """;
-
-        await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
-        {
-            // Act
-            Func<Task> act = () => tripContext.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
-
-            // Assert - verify the NOT NULL violation.
-            SqlException exception = (await act.Should().ThrowExactlyAsync<SqlException>()).Which;
-
-            exception.Number.Should().Be(515);
-            exception.Message.Should().Contain("User_Id");
-        }
-        // Verify that no trip was stored.
-        await using TravelDbContext queryContext = _databaseFixture.CreateContext();
-
-        int storedTrips = await queryContext.Trips.CountAsync(TestContext.Current.CancellationToken);
-        storedTrips.Should().Be(0);
-    }
-
-    // P17-T03 - FR-15
-    // The database must reject a trip with an unknown owner.
+    // Test case: P17-T03
+    // Test level: Narrow Integration Test
+    // Why: En ukendt bruger skal afvises af foreign key-constraintet. Det kan kun ses med en rigtig database.
     [Fact]
     public async Task CreateTripForUserAsync_WhenUserDoesNotExist_ShouldRejectTrip()
     {

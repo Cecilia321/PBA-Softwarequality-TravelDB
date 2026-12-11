@@ -13,7 +13,11 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.TripsTests.P13;
 
-/// <summary>Black-box database tests for P13 (oversigt over egne rejser, FR-08).</summary>
+/// <summary>
+/// P13-T01
+/// P13-T02
+/// P13-T03
+/// </summary>
 [Collection("Database")]
 public class GetTripsHandlerTests : IAsyncLifetime
 {
@@ -38,7 +42,9 @@ public class GetTripsHandlerTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // P13-T01: 0 egne, 0 andres giver en tom oversigt.
+    // Test case: P13-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database, så filtreringen på ejer bliver prøvet i SQL. ICurrentUser er en Stub for den indloggede bruger.
     [Fact]
     public async Task GetTripsAsync_WhenNobodyHasTrips_ShouldReturnAnEmptyOverview()
     {
@@ -99,7 +105,9 @@ public class GetTripsHandlerTests : IAsyncLifetime
         }
     }
 
-    // P13-T02: 1 egen rejse skal med i oversigten.
+    // Test case: P13-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database, så filtreringen på ejer bliver prøvet i SQL. ICurrentUser er en Stub for den indloggede bruger.
     [Fact]
     public async Task GetTripsAsync_WhenTheUserHasOneTrip_ShouldReturnThatTrip()
     {
@@ -172,7 +180,9 @@ public class GetTripsHandlerTests : IAsyncLifetime
         }
     }
 
-    // P13-T02: 5 egne rejser skal med i oversigten.
+    // Test case: P13-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database, så filtreringen på ejer bliver prøvet i SQL. ICurrentUser er en Stub for den indloggede bruger.
     [Fact]
     public async Task GetTripsAsync_WhenTheUserHasFiveTrips_ShouldReturnThoseTrips()
     {
@@ -274,7 +284,9 @@ public class GetTripsHandlerTests : IAsyncLifetime
         }
     }
 
-    // P13-T03: 0 egne, 3 andres giver en tom oversigt.
+    // Test case: P13-T03
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database, så filtreringen på ejer bliver prøvet i SQL. ICurrentUser er en Stub for den indloggede bruger.
     [Fact]
     public async Task GetTripsAsync_WhenOnlyOtherUsersHaveTrips_ShouldReturnAnEmptyOverview()
     {

@@ -16,10 +16,14 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.TripsTests.P18;
 
-// Black-box database integration tests for P18 (FR-13, FR-15–FR-18).
-// P18-T01: Create a trip with valid data and destinations.
-// P18-T02: Create a trip without destinations.
-
+/// <summary>
+/// P18-T01
+/// P18-T02
+/// P18-T03 (Postman)
+/// P18-T04 (Postman)
+/// P18-T05 (Postman)
+/// P18-T06 (Postman)
+/// </summary>
 [Collection("Database")]
 public class CreateTripIntegrationTests : IAsyncLifetime
 {
@@ -81,8 +85,9 @@ public class CreateTripIntegrationTests : IAsyncLifetime
     }
 
 
-    // P18-T01 - Positive test:
-    // A trip with valid owner, dates, destinations and notes must be stored correctly.
+    // Test case: P18-T01
+    // Test level: Narrow Integration Test
+    // Why: Rejsen, noterne og destinationen skal ligge i databasen. ICurrentUser og IExternalLocationsClient er Stubs, fordi sessionen og kataloget ikke er det, testen skal bevise. Tilgangen er Classical.
     [Fact]
     public async Task CreateTripAsync_WhenTripDataIsValid_ShouldStoreTripWithDestinations()
     {
@@ -190,8 +195,9 @@ public class CreateTripIntegrationTests : IAsyncLifetime
     }
 
 
-    // P18-T02 - Positive test:
-    // A trip with zero destinations must still be stored correctly.
+    // Test case: P18-T02
+    // Test level: Narrow Integration Test
+    // Why: En rejse med 0 destinationer skal stadig gemmes i databasen. ICurrentUser og IExternalLocationsClient er Stubs. Tilgangen er Classical.
     [Fact]
     public async Task CreateTripAsync_WhenTripHasNoDestinations_ShouldStoreTripWithoutDestinations()
     {
