@@ -15,7 +15,7 @@ using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.TripTests
+namespace TravelApp.IntegrationTests.TripsTests
 {
     [Collection("Database")]
     public class TripOwnershipTestsMaskeSlet : IAsyncLifetime

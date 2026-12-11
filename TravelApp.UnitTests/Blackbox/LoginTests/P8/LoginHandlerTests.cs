@@ -7,6 +7,8 @@ using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Interfaces;
 using Xunit;
 
+namespace TravelApp.UnitTests.Blackbox.LoginTests.P8;
+
 public class LoginHandlerTests
 {
     private const string UserName = "Anna123";

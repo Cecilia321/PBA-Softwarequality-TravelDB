@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.UsersTests;
+namespace TravelApp.IntegrationTests.UserTests.P4;
 
 // Black-box database integration tests for P4 (FR-12).
 // P4-T01: Delete a user without trips.

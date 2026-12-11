@@ -12,7 +12,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.RegisterTests;
+namespace TravelApp.IntegrationTests.AccountTests.P3;
 
 //P3 - T01: Successful registration with profile information.
 //P3 - T07: Registration with a duplicate username.

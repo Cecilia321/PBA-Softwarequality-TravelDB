@@ -5,7 +5,7 @@ using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Handlers.Locations.GetVisitedCities;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.UnitTests.Blackbox.UsersTests;
+namespace TravelApp.UnitTests.Blackbox.UsersTests.P22;
 
 public class GetVisitedCitiesHandlerTests
 {

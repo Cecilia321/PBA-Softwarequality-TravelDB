@@ -10,7 +10,7 @@ using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 
-namespace TravelApp.UnitTests.Blackbox.TripsTests;
+namespace TravelApp.UnitTests.Blackbox.TripsTests.P19;
 
 public class UpdateTripHandlerTests
 {
