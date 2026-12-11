@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -24,18 +24,18 @@ response:
         {
           "city": "string",
           "country": "string",
-          "tripId": 9482,
-          "startDate": "2011-12-08T00:50:19.287Z",
-          "endDate": "2001-12-16T09:32:30.649Z",
-          "durationDays": 5284
+          "tripId": 5583,
+          "startDate": "1994-02-22T02:14:00.704Z",
+          "endDate": "2019-11-26T13:23:56.368Z",
+          "durationDays": 5445
         },
         {
           "city": "string",
           "country": "string",
-          "tripId": 3487,
-          "startDate": "2018-01-09T05:25:35.151Z",
-          "endDate": "1973-04-14T16:10:43.930Z",
-          "durationDays": 9255
+          "tripId": 8453,
+          "startDate": "1949-06-30T06:08:54.468Z",
+          "endDate": "2005-04-10T01:07:58.724Z",
+          "durationDays": 7338
         }
       ]
 order: 1000

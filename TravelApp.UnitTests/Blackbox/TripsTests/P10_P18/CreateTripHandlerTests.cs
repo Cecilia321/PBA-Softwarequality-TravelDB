@@ -11,7 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
-/// <summary>Black-box tests for P10, P16-T04 and P18-T02 (oprettelse af rejse, FR-13–FR-18). P16-T01–T03 and P16-T05 live in <see cref="TripRulesTests"/>. P18-T01 is an integration test. P18-T03–T06 are Postman tests.</summary>
+/// <summary>Black-box tests for P10 (oprettelse af rejse, FR-13). P16 lives in <see cref="TripRulesTests"/>. P18-T01 and P18-T02 are integration tests. P17-T02 and P18-T03–T06 are Postman tests.</summary>
 public class CreateTripHandlerTests
 {
     private const int OwnerId = 15;
@@ -107,60 +107,5 @@ public class CreateTripHandlerTests
 
         // Assert
         trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P18-T01: gyldig ejer, datoer, destinationer og noter.
-    [Fact]
-    public async Task CreateTripAsync_WhenThereAreNoDestinations_ShouldCreateTrip()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        List<int> externalCityIds = new List<int>();
-
-        CreateTripRequest request = new CreateTripRequest()
-        {
-            Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
-            ExternalCityIds = externalCityIds
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Id.Should().Be(CreatedTripId);
-    }
-
-    // P16-T04: manglende status bliver planlagt ved oprettelse.
-    [Fact]
-    public async Task CreateTripAsync_WhenStatusIsMissing_ShouldMarkTripAsPlanned()
-    {
-        // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        CreateTripRequest request = new CreateTripRequest
-        {
-            Status = null
-        };
-
-        // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
-
-        // Assert
-        trip.Status.Should().Be(TripStatus.Planned);
     }
 }

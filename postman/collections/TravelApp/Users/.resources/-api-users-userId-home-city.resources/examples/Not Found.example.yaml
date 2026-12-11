@@ -6,14 +6,14 @@ request:
     Accept: text/plain
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
     type: json
     content: |-
       {
-        "externalCityId": 2756
+        "externalCityId": 8981
       }
 response:
   statusCode: 404
@@ -26,7 +26,7 @@ response:
       {
         "type": "string",
         "title": "string",
-        "status": 1989,
+        "status": 565,
         "detail": "string",
         "instance": "string"
       }

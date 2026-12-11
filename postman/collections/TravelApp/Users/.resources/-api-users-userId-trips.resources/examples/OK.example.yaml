@@ -1,16 +1,16 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/users/:userId/trips?countryId=3921&continentId=3921&pageNumber=1"
+  url: "{{baseUrl}}/api/users/:userId/trips?countryId=8601&continentId=8601&pageNumber=1"
   method: GET
   headers:
     Accept: text/plain
   queryParams:
-    countryId: "3921"
-    continentId: "3921"
+    countryId: "8601"
+    continentId: "8601"
     pageNumber: "1"
   pathVariables:
     - key: userId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -27,48 +27,48 @@ response:
       {
         "items": [
           {
-            "id": 1207,
-            "startDate": "2015-12-01T00:50:56.317Z",
-            "endDate": "1959-06-10T00:33:04.518Z",
-            "durationDays": 8539,
+            "id": 2475,
+            "startDate": "1992-12-05T09:02:16.764Z",
+            "endDate": "2001-12-10T04:55:24.038Z",
+            "durationDays": 5768,
             "isCompleted": false,
             "status": "string",
             "planNotes": "string",
             "experienceNotes": "string",
             "cities": [
               {
-                "id": 3359,
+                "id": 8562,
                 "name": "string"
               },
               {
-                "id": 6203,
+                "id": 9622,
                 "name": "string"
               }
             ]
           },
           {
-            "id": 2207,
-            "startDate": "2003-07-03T08:02:05.732Z",
-            "endDate": "2016-10-26T17:18:30.818Z",
-            "durationDays": 4422,
-            "isCompleted": false,
+            "id": 9487,
+            "startDate": "1999-07-02T07:13:15.880Z",
+            "endDate": "2009-01-06T02:50:03.251Z",
+            "durationDays": 940,
+            "isCompleted": true,
             "status": "string",
             "planNotes": "string",
             "experienceNotes": "string",
             "cities": [
               {
-                "id": 9982,
+                "id": 1864,
                 "name": "string"
               },
               {
-                "id": 9623,
+                "id": 5542,
                 "name": "string"
               }
             ]
           }
         ],
-        "totalCount": 4639,
-        "pageNumber": 1780,
-        "pageSize": 5961
+        "totalCount": 4603,
+        "pageNumber": 2855,
+        "pageSize": 7693
       }
 order: 1000

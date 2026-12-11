@@ -14,6 +14,18 @@ namespace TravelApp.UnitTests.Blackbox.TripsTests;
 
 // P12 - FR-18: The end date must be at least one day after the start date.
 
+/// <summary>
+/// P14-T01
+/// P14-T02
+/// P14-T03
+/// P14-T04
+/// P14-T05
+/// P16-T01
+/// P16-T02
+/// P16-T03
+/// P16-T04
+/// P16-T05
+/// </summary>
 public class TripRulesTests
 {
     // P10 - positive tests
@@ -184,8 +196,9 @@ public class TripRulesTests
     }
 
 
-    // Inlcusive start and end dates, e.g. 10th to 15th is 6 days, not 5.
-    // P14
+    // Test case: P14
+    // Test level: Unit Test
+    // Why: Varigheden er en ren regel uden afhængigheder. Derfor bruger vi Classical tilgang og ingen Mock eller Stub.
     [Theory]
     [InlineData(2027, 6, 10, 2027, 6, 15, 6)]   // P14-T01: 2027-06-10 to 2027-06-15, is 6 days
     [InlineData(2027, 6, 28, 2027, 7, 3, 6)]    // P14-T02: 2027-06-28 to 2027-07-03, is 6 days
@@ -205,21 +218,61 @@ public class TripRulesTests
         actualDurationDays.Should().Be(expectedDurationDays);
     }
 
-    // P16-T01, P16-T02, P16-T03: planlagt, startet og afsluttet.
+    // Test case: P16-T01, P16-T02, P16-T03
+    // Test level: Unit Test
+    // Why: Oprettelse beholder den givne status i TripRules. Reglen har ingen afhængigheder, så Classical tilgang passer.
+    [Theory]
+    [InlineData(TripStatus.Planned)]
+    [InlineData(TripStatus.Started)]
+    [InlineData(TripStatus.Completed)]
+    public void StatusForCreate_WhenStatusIsKnown_ShouldKeepThatStatus(TripStatus status)
+    {
+        // Arrange
+
+        // Act
+        TripStatus createdStatus = TripRules.StatusForCreate(status);
+
+        // Assert
+        createdStatus.Should().Be(status);
+    }
+
+    // Test case: P16-T01, P16-T02, P16-T03
+    // Test level: Unit Test
+    // Why: Opdatering accepterer de samme tre statusser i VerifyStatus. Det er den samme isolerede regel, så Classical tilgang passer.
     [Theory]
     [InlineData(TripStatus.Planned)]
     [InlineData(TripStatus.Started)]
     [InlineData(TripStatus.Completed)]
     public void VerifyStatus_WhenStatusIsKnown_ShouldAcceptStatus(TripStatus status)
     {
+        // Arrange
+
         // Act
-        Action act = () => TripRules.VerifyStatus(status);
+        Action updateStatus = () => TripRules.VerifyStatus(status);
 
         // Assert
-        act.Should().NotThrow();
+        updateStatus.Should().NotThrow();
     }
 
-    // P16-T05: ukendt status afvises.
+    // Test case: P16-T04
+    // Test level: Unit Test
+    // Why: Manglende status ved oprettelse bliver planlagt i StatusForCreate. Reglen har ingen afhængigheder, så en Unit Test er nok.
+    [Fact]
+    public void StatusForCreate_WhenStatusIsMissing_ShouldMarkTripAsPlanned()
+    {
+        // Arrange
+        TripStatus? status = null;
+
+        // Act
+        TripStatus actualStatus = TripRules.StatusForCreate(status);
+
+        // Assert
+        actualStatus.Should().Be(TripStatus.Planned);
+    }
+
+    // Test case: P16-T05
+    // Test level: Unit Test
+    // Why: En ukendt status afvises af VerifyStatus. Det er en isoleret regel, så Classical tilgang passer.
     [Fact]
     public void VerifyStatus_WhenStatusIsUnknown_ShouldRejectStatus()
     {

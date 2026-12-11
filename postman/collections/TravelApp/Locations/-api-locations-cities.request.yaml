@@ -1,12 +1,12 @@
 $kind: http-request
 name: /api/locations/cities
 description: ""
-url: "{{baseUrl}}/api/locations/cities?CountryId=3921&Search=string&Descending=false"
+url: "{{baseUrl}}/api/locations/cities?CountryId=8601&Search=string&Descending=false"
 method: GET
 headers:
   Accept: text/plain
 queryParams:
-  CountryId: "3921"
+  CountryId: "8601"
   Search: string
   Descending: "false"
 settings: {}

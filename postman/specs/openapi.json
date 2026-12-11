@@ -1195,17 +1195,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateTripResponse"
+                  "$ref": "#/components/schemas/CreateTripDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateTripResponse"
+                  "$ref": "#/components/schemas/CreateTripDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateTripResponse"
+                  "$ref": "#/components/schemas/CreateTripDTO"
                 }
               }
             }
@@ -2594,6 +2594,39 @@
   },
   "components": {
     "schemas": {
+      "CreateTripDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "planNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "experienceNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TripStatus"
+          }
+        }
+      },
       "CreateTripRequest": {
         "type": "object",
         "properties": {
@@ -2638,15 +2671,6 @@
               "type": "integer",
               "format": "int32"
             }
-          }
-        }
-      },
-      "CreateTripResponse": {
-        "type": "object",
-        "properties": {
-          "tripId": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -3120,10 +3144,6 @@
           "endDate": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
-          },
-          "isCompleted": {
-            "type": "boolean",
             "nullable": true
           },
           "status": {

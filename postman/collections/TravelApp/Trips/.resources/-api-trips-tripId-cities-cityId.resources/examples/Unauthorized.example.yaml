@@ -6,11 +6,11 @@ request:
     Accept: text/plain
   pathVariables:
     - key: tripId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
     - key: cityId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -25,6 +25,6 @@ response:
     type: json
     content: |-
       {
-        "statusCode": 8859
+        "statusCode": 1935
       }
 order: 2000

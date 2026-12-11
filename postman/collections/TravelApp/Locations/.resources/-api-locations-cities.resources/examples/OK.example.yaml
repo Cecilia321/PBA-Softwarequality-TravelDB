@@ -1,11 +1,11 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/locations/cities?CountryId=3921&Search=string&Descending=true"
+  url: "{{baseUrl}}/api/locations/cities?CountryId=8601&Search=string&Descending=true"
   method: GET
   headers:
     Accept: text/plain
   queryParams:
-    CountryId: "3921"
+    CountryId: "8601"
     Search: string
     Descending: "true"
   body:
@@ -21,13 +21,13 @@ response:
     content: |-
       [
         {
-          "id": 8111,
-          "countryId": 2648,
+          "id": 7376,
+          "countryId": 3916,
           "name": "string"
         },
         {
-          "id": 1764,
-          "countryId": 9961,
+          "id": 4807,
+          "countryId": 7967,
           "name": "string"
         }
       ]

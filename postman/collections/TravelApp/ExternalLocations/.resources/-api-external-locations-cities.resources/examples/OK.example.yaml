@@ -20,12 +20,12 @@ response:
     content: |-
       [
         {
-          "externalCityId": 8759,
+          "externalCityId": 4014,
           "name": "string",
           "countryCode": "string"
         },
         {
-          "externalCityId": 4284,
+          "externalCityId": 1181,
           "name": "string",
           "countryCode": "string"
         }

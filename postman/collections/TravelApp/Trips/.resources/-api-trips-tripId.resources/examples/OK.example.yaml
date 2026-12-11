@@ -6,7 +6,7 @@ request:
     Accept: text/plain
   pathVariables:
     - key: tripId
-      value: "3921"
+      value: "8601"
       disabled: false
       description: "(Required) "
   body:
@@ -21,23 +21,23 @@ response:
     type: json
     content: |-
       {
-        "id": 117,
-        "startDate": "1949-10-08T17:03:28.049Z",
-        "endDate": "2026-09-17T05:11:27.588Z",
-        "durationDays": 1837,
-        "isCompleted": true,
+        "id": 8167,
+        "startDate": "1977-04-04T07:47:20.310Z",
+        "endDate": "1992-05-25T09:58:35.748Z",
+        "durationDays": 9442,
+        "isCompleted": false,
         "status": "string",
         "planNotes": "string",
         "experienceNotes": "string",
         "cities": [
           {
-            "id": 1010,
+            "id": 241,
             "city": "string",
             "country": "string",
             "continent": "string"
           },
           {
-            "id": 5338,
+            "id": 8440,
             "city": "string",
             "country": "string",
             "continent": "string"

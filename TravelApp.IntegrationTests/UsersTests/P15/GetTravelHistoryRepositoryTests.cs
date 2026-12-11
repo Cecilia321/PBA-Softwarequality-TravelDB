@@ -13,7 +13,13 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.UsersTests.P15;
 
-/// <summary>Black-box database tests for P15 (rejsehistorik, FR-09).</summary>
+/// <summary>
+/// P15-T01
+/// P15-T02
+/// P15-T03
+/// P15-T04
+/// P15-T05
+/// </summary>
 [Collection("Database")]
 public class GetTravelHistoryRepositoryTests : IAsyncLifetime
 {
@@ -60,7 +66,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // P15-T01: Ingen rejser giver en tom historik.
+    // Test case: P15-T01
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenTheUserHasNoTrips_ShouldReturnEmptyHistory()
     {
@@ -99,7 +107,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         }
     }
 
-    // P15-T01: Kun fremtidige planlagte rejser giver en tom historik.
+    // Test case: P15-T01
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenTheUserHasOnlyPlannedTrips_ShouldReturnEmptyHistory()
     {
@@ -175,7 +185,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         }
     }
 
-    // P15-T02: En afsluttet rejse med København vises i historikken.
+    // Test case: P15-T02
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenTheUserHasACompletedVisit_ShouldReturnThatDestination()
     {
@@ -264,7 +276,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         }
     }
 
-    // P15-T03: Kun den afsluttede København-rejse vises. Den planlagte Rom-rejse vises ikke.
+    // Test case: P15-T03
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenTheUserHasACompletedVisitAndAPlannedTrip_ShouldReturnOnlyTheCompletedVisit()
     {
@@ -378,7 +392,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         }
     }
 
-    // P15-T04: En startet, ikke afsluttet rejse giver en tom historik.
+    // Test case: P15-T04
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenTheUserHasAStartedTrip_ShouldReturnEmptyHistory()
     {
@@ -454,7 +470,9 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
         }
     }
 
-    // P15-T05: En anden brugers afsluttede besøg vises ikke i den aktuelle brugers historik.
+    // Test case: P15-T05
+    // Test level: Narrow Integration Test
+    // Why: Historikken læses fra en rigtig database. IExternalLocationsClient er en Stub, så kataloget ikke styrer resultatet.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenOnlyAnotherUserHasCompletedVisits_ShouldReturnEmptyHistory()
     {
