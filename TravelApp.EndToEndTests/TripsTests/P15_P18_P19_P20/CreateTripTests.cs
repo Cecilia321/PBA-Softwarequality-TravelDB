@@ -1,7 +1,7 @@
 ﻿using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
 
-namespace TravelApp.EndToEndTests;
+namespace TravelApp.EndToEndTests.TripsTests.P15_P18_P19_P20;
 
 /// <summary>End-to-end-test for at oprette en rejse gennem brugergrænsefladen.</summary>
 public class CreateTripTests : PageTest

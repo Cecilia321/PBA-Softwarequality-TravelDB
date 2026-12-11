@@ -3,7 +3,7 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Models;
 
-namespace TravelApp.UnitTests.Blackbox.TripsTests;
+namespace TravelApp.UnitTests.Blackbox.TripsTests.P10_P11_P12_P14_P16;
 
 // P10 - FR-13: A trip must contain between 0 and 100 destinations.
 // Classical approach:

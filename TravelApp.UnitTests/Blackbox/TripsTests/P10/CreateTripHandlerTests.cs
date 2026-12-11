@@ -9,7 +9,7 @@ using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.BusinessLogic.Interfaces;
 
-namespace TravelApp.UnitTests.Blackbox.TripsTests;
+namespace TravelApp.UnitTests.Blackbox.TripsTests.P10;
 
 /// <summary>Black-box tests for P10 (oprettelse af rejse, FR-13). P16 lives in <see cref="TripRulesTests"/>. P18-T01 and P18-T02 are integration tests. P17-T02 and P18-T03–T06 are Postman tests.</summary>
 public class CreateTripHandlerTests

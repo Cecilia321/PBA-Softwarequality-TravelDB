@@ -1,7 +1,7 @@
 ﻿using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
 
-namespace TravelApp.EndToEndTests;
+namespace TravelApp.EndToEndTests.RegistrationTests.P3_P8;
 
 /// <summary>End-to-end-test for registrering og login som ny bruger.</summary>
 public class RegistrationTests : PageTest
