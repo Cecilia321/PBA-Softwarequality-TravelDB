@@ -39,19 +39,5 @@ namespace TravelApp.BusinessLogic.Interfaces
 
         #endregion
 
-        #region Validation - Cities & Countries
-
-        /// <summary>Checks whether a city exists.</summary>
-        /// <param name="cityId">The city identifier.</param>
-        /// <returns>true when the city exists; otherwise, false.</returns>
-        Task<bool> CityExistsAsync(int cityId);
-
-        /// <summary>Checks whether a country exists.</summary>
-        /// <param name="countryId">The country identifier.</param>
-        /// <returns>true when the country exists; otherwise, false.</returns>
-        Task<bool> CountryExistsAsync(int countryId);
-
-        #endregion
-
     }
 }

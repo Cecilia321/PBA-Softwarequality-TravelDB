@@ -11,9 +11,6 @@ namespace TravelApp.BusinessLogic.DTOs.Trips
         /// <summary>Gets or sets the unique identifier of the trip.</summary>
         public DateTime? EndDate { get; set; }
 
-        /// <summary>Gets or sets the unique identifier of the trip.</summary>
-        public bool? IsCompleted { get; set; }
-
         /// <summary>Gets or sets the trip status.</summary>
         public TripStatus? Status { get; set; }
 

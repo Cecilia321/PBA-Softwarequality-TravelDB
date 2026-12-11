@@ -74,7 +74,6 @@ public class UpdateTripHandlerTests
         var expected = new UpdateTripDTO
         {
             Status = TripStatus.Planned,
-            IsCompleted = false,
             StartDate = startDate,
             EndDate = endDate,
             PlanNotes = "Besøg Nationalmuseet"

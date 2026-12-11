@@ -43,13 +43,13 @@ namespace TravelApp.API.Controllers
         /// <summary>Creates a trip for the current user.</summary>
         // POST api/trips
         [HttpPost]
-        [ProducesResponseType(typeof(CreateTripResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(CreateTripDTO), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(UnauthorizedResult), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<CreateTripResponse>> CreateTrip([FromBody] CreateTripRequest request, [FromServices] CreateTripHandler handler)
+        public async Task<ActionResult<CreateTripDTO>> CreateTrip([FromBody] CreateTripRequest request, [FromServices] CreateTripHandler handler)
         {
             CreateTripDTO trip = await handler.CreateTripAsync(request);
 

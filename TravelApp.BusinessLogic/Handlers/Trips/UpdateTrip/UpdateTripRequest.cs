@@ -11,9 +11,6 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
         /// <summary>Gets or sets the end date.</summary>
         public DateTime? EndDate { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the trip is completed.</summary>
-        public bool? IsCompleted { get; set; }
-
         /// <summary>Gets or sets the trip status. Planned, Started, or Completed. Omit, to leave the stored status unchanged.</summary>
         public TripStatus? Status { get; set; }
 

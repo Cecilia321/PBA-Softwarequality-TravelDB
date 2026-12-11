@@ -190,19 +190,6 @@ namespace TravelApp.DataAccess.SQLRepositories
                 trip.Status = update.Status.Value;
                 trip.IsCompleted = update.Status.Value == TripStatus.Completed;
             }
-            else if (update.IsCompleted is not null)
-            {
-                trip.IsCompleted = update.IsCompleted.Value;
-
-                if (trip.IsCompleted)
-                {
-                    trip.Status = TripStatus.Completed;
-                }
-                else if (trip.Status == TripStatus.Completed)
-                {
-                    trip.Status = TripStatus.Planned;
-                }
-            }
             if (update.PlanNotes is not null)
             {
                 trip.PlanNotes = update.PlanNotes;
