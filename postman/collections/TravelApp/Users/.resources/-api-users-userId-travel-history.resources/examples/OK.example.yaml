@@ -25,16 +25,16 @@ response:
           "city": "string",
           "country": "string",
           "tripId": 5583,
-          "startDate": "1994-02-22T02:12:50.812Z",
-          "endDate": "2019-11-26T13:22:46.476Z",
+          "startDate": "1994-02-22T02:14:00.704Z",
+          "endDate": "2019-11-26T13:23:56.368Z",
           "durationDays": 5445
         },
         {
           "city": "string",
           "country": "string",
           "tripId": 8453,
-          "startDate": "1949-06-30T06:07:44.575Z",
-          "endDate": "2005-04-10T01:06:48.831Z",
+          "startDate": "1949-06-30T06:08:54.468Z",
+          "endDate": "2005-04-10T01:07:58.724Z",
           "durationDays": 7338
         }
       ]
