@@ -27,8 +27,6 @@ public partial class TravelDbContext : DbContext
 
     public virtual DbSet<VwDestinationStat> VwDestinationStats { get; set; }
 
-    public virtual DbSet<VwTripOverview> VwTripOverviews { get; set; }
-
     public virtual DbSet<VwUserProfile> VwUserProfiles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -157,15 +155,6 @@ public partial class TravelDbContext : DbContext
             entity.Property(e => e.City).HasMaxLength(64);
             entity.Property(e => e.Continent).HasMaxLength(64);
             entity.Property(e => e.Country).HasMaxLength(64);
-        });
-
-        modelBuilder.Entity<VwTripOverview>(entity =>
-        {
-            entity
-                .HasNoKey()
-                .ToView("vw_TripOverview");
-
-            entity.Property(e => e.TripStatus).HasMaxLength(10);
         });
 
         modelBuilder.Entity<VwUserProfile>(entity =>

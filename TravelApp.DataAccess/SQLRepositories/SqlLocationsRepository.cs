@@ -134,25 +134,5 @@ namespace TravelApp.DataAccess.SQLRepositories
         }
 
         #endregion
-
-        #region Validation - Cities & Countries
-
-        /// <inheritdoc />
-        public async Task<bool> CityExistsAsync(int cityId)
-        {
-            bool cityExists = await _context.Cities.AnyAsync(city => city.Id == cityId);
-
-            return cityExists;
-        }
-
-        /// <inheritdoc />
-        public async Task<bool> CountryExistsAsync(int countryId)
-        {
-            bool countryExists = await _context.Countries.AnyAsync(country => country.Id == countryId);
-
-            return countryExists;
-        }
-
-        #endregion
     }
 }

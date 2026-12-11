@@ -3,7 +3,6 @@ using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
-using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
 {
@@ -32,11 +31,9 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
         /// <exception cref="TravelAppForbiddenException">Thrown when the current user cannot update the trip.</exception>
         public async Task UpdateTripAsync(int tripId, UpdateTripRequest request)
         {
-            bool? isCompleted = null;
             if (request.Status is not null)
             {
                 TripRules.VerifyStatus(request.Status.Value);
-                isCompleted = request.Status == TripStatus.Completed;
             }
 
             DateOnly today = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
@@ -84,7 +81,6 @@ namespace TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip
             {
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
-                IsCompleted = isCompleted,
                 Status = request.Status,
                 PlanNotes = string.IsNullOrWhiteSpace(request.PlanNotes) ? null : request.PlanNotes.Trim(),
                 ExperienceNotes = string.IsNullOrWhiteSpace(request.ExperienceNotes) ? null : request.ExperienceNotes.Trim()
