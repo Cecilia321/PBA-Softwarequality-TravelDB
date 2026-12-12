@@ -27,6 +27,16 @@ MigrationService migrationService = new MigrationService();
 
 try
 {
+    // CI kalder dette, når Postman eller end-to-end skal have en ny database.
+    // RecreateAsync bruger TRAVELAPP_TEST_CONNECTION_STRING, når den er sat.
+    if (args.Contains("--test-database"))
+    {
+        Console.WriteLine("Kører test-databaseopsætning...");
+        await new TestDatabaseService().RecreateAsync();
+        Console.WriteLine("Testdatabasen er klar.");
+        return 0;
+    }
+
     Console.WriteLine("TravelDb setup" + "\n");
 
     // 1. Start Dcker - container

@@ -12,7 +12,8 @@
 	<ItemGroup>
 		<PackageReference Include="FluentAssertions" Version="8.11.0" />
 		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
 		<PackageReference Include="Moq" Version="4.21.0" />
 
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
