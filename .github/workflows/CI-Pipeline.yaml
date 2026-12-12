@@ -197,9 +197,12 @@ jobs:
       ### dotnet-coverage collect starter derfor dotnet run, så kaldene bliver målt i den proces.
       ### exec gør coverage-processen til trinnets proces, så trin 6.6 kan skrive Cobertura-filen.
       ### Miljøet CI slår Postman-synkroniseringen fra Development fra.
+      ### Trin 6.6 slukker API'et, når testene er kørt og Cobertura-filen er skrevet. Det sluk ender med "exit code 137", som GitHub ellers læser som en fejl.
+      ### "continue-on-error: true" lader det planlagte sluk gå igennem. Starter API'et alligevel ikke, fejler trin 6.4 eller 6.5.
       - name: "Start API - Integration Postman API Tests"
         id: postman_api
         background: true
+        continue-on-error: true
         env:
           ASPNETCORE_ENVIRONMENT: CI
           Postman__Enabled: "false"
