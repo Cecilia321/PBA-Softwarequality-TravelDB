@@ -194,8 +194,18 @@ jobs:
         run: dotnet run --project TravelDB.Setup --configuration Release --no-build -- --test-database
 
       ## 6.2 Kestrel skal bruge dette certifikat for at lytte på https://localhost:7189.
+      ### 1. linje laver det certifikat, API'et bruger til https://localhost.
+      ### 2. linje gemmer en kopi i en midlertidig fil. Den fil har også den private nøgle.   (Tilføjet efter SonarCloud analysen)
+      ### 3. linje tager kun selve certifikatet ud, så nøglen ikke kommer med.                (Tilføjet efter SonarCloud analysen)
+      ### 4. og 5. lægger certifikatet ind i Ubuntu's liste over certifikater, den stoler på. (Tilføjet efter SonarCloud analysen)
+      ### Uden det ville curl og Postman afvise forbindelsen, eller vi skulle slå kontrollen fra.
       - name: "Prepare HTTPS certificate - Integration Postman API Tests"
-        run: dotnet dev-certs https
+        run: |
+          dotnet dev-certs https
+          dotnet dev-certs https --export-path "$RUNNER_TEMP/aspnet-dev.pem" --format PEM --no-password
+          openssl x509 -in "$RUNNER_TEMP/aspnet-dev.pem" -out "$RUNNER_TEMP/aspnet-dev.crt"
+          sudo cp "$RUNNER_TEMP/aspnet-dev.crt" /usr/local/share/ca-certificates/aspnet-dev.crt
+          sudo update-ca-certificates
 
       ## 6.3 Postman sender kun HTTP-kald og måler ikke C#-koden. Koden kører i API-processen.
       ### dotnet-coverage collect starter derfor dotnet run, så kaldene bliver målt i den proces.
@@ -222,21 +232,22 @@ jobs:
       ## 6.4 curl venter på Postman-API'et, indtil GET /api/ready svarer.
       ### GET /api/ready har 3 ting: 1. Kræver ikke login, 2. Har ingen parametre, 3. Kører SELECT 1 på databasen.
       - name: "Wait for API - Integration Postman API Tests"
-        run: curl --insecure --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$API_BASE_URL/api/ready"
+        run: curl --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$API_BASE_URL/api/ready"
 
       ## 6.5 Kører Postman-collectionen. Mappen Tests indeholder de positive og negative API-tests.
       ### -i er mappen inde i postman/collections/TravelApp.
-      ### --insecure accepterer udviklingscertifikatet.
+      ### NODE_EXTRA_CA_CERTS er certifikatet fra trin 6.2. Postman CLI kører på Node og kontrollerer det.
       ### --no-report-events slår uploaden fra. CLI'en sender ikke hvilke tests der bestod og fejlede til Postman. GitHub viser stadig teksten i dette trins log.
       - name: "Run collection tests - Integration Postman API Tests"
         uses: postmanlabs/postman-cli-action@v1
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/aspnet-dev.crt
         with:
           postman-cli-version: "1.86.0"
           command: >-
             collection run postman/collections/TravelApp
             -i Tests
             --env-var baseUrl=${{ env.API_BASE_URL }}
-            --insecure
             --no-report-events
 
       ## 6.6 Stopper Postman-API'et fra trin 6.3 og skriver Cobertura-filen.
