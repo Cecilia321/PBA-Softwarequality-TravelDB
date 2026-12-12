@@ -262,7 +262,7 @@ jobs:
       # 7 Reporting
       ### always() gør, at GitHub stadig må køre trinnet, efter et tidligere trin er fejlet. Uden den kigger GitHub slet ikke på filen, når jobbet allerede er rødt.
       ### hashFiles(...) != '' spørger, om filen findes. Den spørger ikke, om filen har indhold. En tom fil giver stadig et fingeraftryk. Kun en manglende fil giver ''.
-      ### danielpalme/ReportGenerator-GitHub-Action@5.5.11. Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
+      ### danielpalme/ReportGenerator-GitHub-Action version 5.5.11. (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen) Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
 
       ## 7.1 Html- og TextSummary-rapport for C#-unit tests. Springer over, hvis coverage-filen mangler.
       ### Læser ci-results/unit-tests/coverage.cobertura.xml og skriver i ci-results/unit-tests/coverage-report.
@@ -299,7 +299,7 @@ jobs:
       ### reporttypes tilføjer SonarQube, så SonarQube.xml bliver skrevet sammen med Html og TextSummary.
       - name: "Generate combined coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != '' && hashFiles('ci-results/integration-tests/database/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/**/coverage.cobertura.xml
           targetdir: ci-results/combined-coverage
