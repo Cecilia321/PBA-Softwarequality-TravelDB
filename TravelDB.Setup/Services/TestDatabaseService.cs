@@ -83,18 +83,56 @@ public class TestDatabaseService
 
     private static async Task DropIfExistsAsync(string masterConnectionString, string databaseName)
     {
+        // Navnet må ikke skrives direkte ind i SQL-teksten. (Tilføjet efter SonarCloud analysen)
+        if (IsSafeDatabaseName(databaseName) is false)
+        {
+            throw new InvalidOperationException("The test database name contains characters that are not allowed.");
+        }
+
         await using SqlConnection connection = new SqlConnection(masterConnectionString);
         await connection.OpenAsync();
 
-        string sql = $"""
-            IF DB_ID('{databaseName}') IS NOT NULL
+        const string sql = """
+            IF DB_ID(@databaseName) IS NOT NULL
             BEGIN
-                ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                DROP DATABASE [{databaseName}];
+                DECLARE @dropDatabase nvarchar(max) =
+                    N'ALTER DATABASE ' + QUOTENAME(@databaseName) + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE; ' +
+                    N'DROP DATABASE ' + QUOTENAME(@databaseName) + N';';
+                EXEC sp_executesql @dropDatabase;
             END
             """;
 
         await using SqlCommand command = new SqlCommand(sql, connection);
+        SqlParameter databaseNameParameter = new SqlParameter("@databaseName", databaseName);
+        command.Parameters.Add(databaseNameParameter);
         await command.ExecuteNonQueryAsync();
+    }
+
+    private static bool IsSafeDatabaseName(string databaseName)
+    {
+        if (string.IsNullOrEmpty(databaseName))
+        {
+            return false;
+        }
+
+        char firstCharacter = databaseName[0];
+        bool startsWithLetterOrUnderscore = char.IsAsciiLetter(firstCharacter) || firstCharacter == '_';
+
+        if (startsWithLetterOrUnderscore is false)
+        {
+            return false;
+        }
+
+        foreach (char character in databaseName)
+        {
+            bool isAllowedCharacter = char.IsAsciiLetterOrDigit(character) || character == '_';
+
+            if (isAllowedCharacter is false)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
