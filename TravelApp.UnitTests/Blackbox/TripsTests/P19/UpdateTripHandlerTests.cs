@@ -35,7 +35,7 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenEndDateEqualsStartDate_ShouldRejectUpdate()
     {
         // Arrange
-        var startDate = new DateTime(2026, 12, 13);
+        DateTime startDate = new DateTime(2026, 12, 13);
 
         _currentUser.Setup(user => user.UserId).Returns(OwnerId);
         _trips.Setup(repository => repository.GetTripOwnerIdAsync(TripId)).ReturnsAsync((int?)OwnerId);
@@ -47,8 +47,12 @@ public class UpdateTripHandlerTests
                 Status = TripStatus.Planned
             });
 
-        var handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
-        var request = new UpdateTripRequest { EndDate = startDate };
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        UpdateTripRequest request = new UpdateTripRequest
+        {
+            EndDate = startDate
+        };
 
         // Act
         Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
@@ -65,8 +69,9 @@ public class UpdateTripHandlerTests
     public async Task UpdateTripAsync_WhenNewStartDateIsInThePast_ShouldRejectUpdate()
     {
         // Arrange
-        var handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
-        var request = new UpdateTripRequest
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        UpdateTripRequest request = new UpdateTripRequest
         {
             StartDate = _clock.GetUtcNow().UtcDateTime.Date.AddDays(-1)
         };
@@ -91,8 +96,12 @@ public class UpdateTripHandlerTests
         _currentUser.Setup(user => user.UserId).Returns(OwnerId);
         _trips.Setup(repository => repository.GetTripOwnerIdAsync(unknownTripId)).ReturnsAsync((int?)null);
 
-        var handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
-        var request = new UpdateTripRequest { Status = TripStatus.Planned };
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        UpdateTripRequest request = new UpdateTripRequest
+        {
+            Status = TripStatus.Planned
+        };
 
         // Act
         Func<Task> act = () => handler.UpdateTripAsync(unknownTripId, request);
@@ -115,8 +124,12 @@ public class UpdateTripHandlerTests
         _currentUser.Setup(user => user.IsAdmin).Returns(false);
         _trips.Setup(repository => repository.GetTripOwnerIdAsync(TripId)).ReturnsAsync((int?)OwnerId);
 
-        var handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
-        var request = new UpdateTripRequest { Status = TripStatus.Planned };
+        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+
+        UpdateTripRequest request = new UpdateTripRequest
+        {
+            Status = TripStatus.Planned
+        };
 
         // Act
         Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
