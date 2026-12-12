@@ -247,7 +247,7 @@ jobs:
         with:
           postman-cli-version: "1.86.0"
           command: >-
-            collection run "Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json"
+            collection run Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json
             --env-var baseUrl=${{ env.API_BASE_URL }}
             --no-report-events
 
