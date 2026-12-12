@@ -14,11 +14,13 @@ on:
 jobs:
   test:
     name: TravelApp-tests og coverage
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 60
+    # pwsh er PowerShell. Stop og PSNativeCommandUseErrorActionPreference får en fejlet kommando til at stoppe trinnet.
+    # Uden dem kan jobbet blive grønt, selv om dotnet, npm eller docker fejlede.
     defaults:
       run:
-        shell: bash
+        shell: 'pwsh -NoProfile -Command "$ErrorActionPreference = ''Stop''; $PSNativeCommandUseErrorActionPreference = $true; . ''{0}''"'
 
     # Matcher den lokale https-profil, som Postman-API'et lytter på.
     # Én SQL Server-container. To databaser, én til hver integrationstest.
@@ -66,17 +68,17 @@ jobs:
       - name: "Install coverage CLI - Environment"
         run: dotnet tool install --global dotnet-coverage
 
-      ## 1.7 Mappe til unit-testenes Cobertura-fil.
+      ## 1.7 Mappe til unit-testenes Cobertura-fil. New-Item opretter også ci-results.
       - name: "Create unit test result folder - Environment"
-        run: mkdir -p ci-results/unit-tests
+        run: New-Item -ItemType Directory -Force -Path ci-results/unit-tests | Out-Null
 
-      ## 1.8 Mappe til database-integrationstestens Cobertura-fil. mkdir opretter også integration-tests.
+      ## 1.8 Mappe til database-integrationstestens Cobertura-fil. New-Item opretter også integration-tests.
       - name: "Create database integration result folder - Environment"
-        run: mkdir -p ci-results/integration-tests/database
+        run: New-Item -ItemType Directory -Force -Path ci-results/integration-tests/database | Out-Null
 
       ## 1.9 Mappe til Postman-testenes Cobertura-fil.
       - name: "Create Postman result folder - Environment"
-        run: mkdir -p ci-results/integration-tests/postman
+        run: New-Item -ItemType Directory -Force -Path ci-results/integration-tests/postman | Out-Null
 
 
 
@@ -97,13 +99,13 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }} # Henter GitHub secret fra environment variables.
         run: |
-          dotnet sonarscanner begin \
-            /key:"Cecilia321_PBA-Softwarequality-TravelDB" \
-            /organization:"cecilia321" \
-            /d:sonar.host.url="https://sonarcloud.io" \
-            /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.coverageReportPaths="ci-results/combined-coverage/SonarQube.xml" \
-            /d:sonar.coverage.exclusions="TravelApp.Frontend/**,TravelDB.Setup/**,TravelApp.API/Development/**" \
+          dotnet sonarscanner begin `
+            /key:"Cecilia321_PBA-Softwarequality-TravelDB" `
+            /organization:"cecilia321" `
+            /d:sonar.host.url="https://sonarcloud.io" `
+            /d:sonar.token="$env:SONAR_TOKEN" `
+            /d:sonar.coverageReportPaths="ci-results/combined-coverage/SonarQube.xml" `
+            /d:sonar.coverage.exclusions="TravelApp.Frontend/**,TravelDB.Setup/**,TravelApp.API/Development/**" `
             /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**"
 
       ## 2.2 Henter NuGet-pakkerne, før solutionen bygges.
@@ -117,9 +119,13 @@ jobs:
       ## 2.4 Installerer de versioner fra lockfilen, som frontend-buildet bruger.
       ### Lockfilen er package-lock.json. package.json nævner pakkerne, ofte som et interval.
       ### Lockfilen skriver det præcise versionsnummer. npm ci installerer præcis det og ændrer ikke filen.
+      ### --ignore-scripts springer dependency-scripts over under installationen.
+      ### "esbuild" henter sin Windows-binary i sit install-script, så kun den pakke bygges bagefter.
       - name: "Install Angular dependencies - Build and static analysis"
         working-directory: TravelApp.Frontend/travel-app-frontend
-        run: npm ci
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
 
       ## 2.5 Kontrollerer, at frontend kan bygges.
       - name: "Build Angular - Build and static analysis"
@@ -145,7 +151,7 @@ jobs:
           --coverage
           --coverage-output-format cobertura
           --coverage-settings coverage.runsettings
-          --coverage-output "$GITHUB_WORKSPACE/ci-results/unit-tests/coverage.cobertura.xml"
+          --coverage-output "$env:GITHUB_WORKSPACE/ci-results/unit-tests/coverage.cobertura.xml"
 
 
 
@@ -178,7 +184,7 @@ jobs:
           --coverage
           --coverage-output-format cobertura
           --coverage-settings coverage.runsettings
-          --coverage-output "$GITHUB_WORKSPACE/ci-results/integration-tests/database/coverage.cobertura.xml"
+          --coverage-output "$env:GITHUB_WORKSPACE/ci-results/integration-tests/database/coverage.cobertura.xml"
 
 
 
@@ -194,14 +200,16 @@ jobs:
         run: dotnet run --project TravelDB.Setup --configuration Release --no-build -- --test-database
 
       ## 6.2 Kestrel skal bruge dette certifikat for at lytte på https://localhost:7189.
+      ### --trust opretter certifikatet og lægger det i Windows' certifikatlager.
+      ### Kestrel, curl og Postman CLI bruger det lager.
       - name: "Prepare HTTPS certificate - Integration Postman API Tests"
-        run: dotnet dev-certs https
+        run: dotnet dev-certs https --trust
 
       ## 6.3 Postman sender kun HTTP-kald og måler ikke C#-koden. Koden kører i API-processen.
       ### dotnet-coverage collect starter derfor dotnet run, så kaldene bliver målt i den proces.
-      ### exec gør coverage-processen til trinnets proces, så trin 6.6 kan skrive Cobertura-filen.
+      ### PowerShell venter på dotnet-coverage. Trin 6.6 finder den via session-id api-for-postman-tests og skriver Cobertura-filen.
       ### Miljøet CI slår Postman-synkroniseringen fra Development fra.
-      ### Trin 6.6 slukker API'et, når testene er kørt og Cobertura-filen er skrevet. Det sluk ender med "exit code 137", som GitHub ellers læser som en fejl.
+      ### Trin 6.6 slukker API'et, når testene er kørt og Cobertura-filen er skrevet. Slukket kan slutte med en fejlkode.
       ### "continue-on-error: true" lader det planlagte sluk gå igennem. Starter API'et alligevel ikke, fejler trin 6.4 eller 6.5.
       - name: "Start API - Integration Postman API Tests"
         id: postman_api
@@ -212,7 +220,7 @@ jobs:
           Postman__Enabled: "false"
           ConnectionStrings__TravelDb: ${{ env.POSTMAN_CONNECTION_STRING }}
         run: >
-          exec dotnet-coverage collect
+          dotnet-coverage collect
           --session-id api-for-postman-tests
           --output-format cobertura
           --output ci-results/integration-tests/postman/coverage.cobertura.xml
@@ -222,21 +230,19 @@ jobs:
       ## 6.4 curl venter på Postman-API'et, indtil GET /api/ready svarer.
       ### GET /api/ready har 3 ting: 1. Kræver ikke login, 2. Har ingen parametre, 3. Kører SELECT 1 på databasen.
       - name: "Wait for API - Integration Postman API Tests"
-        run: curl --insecure --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$API_BASE_URL/api/ready"
+        run: curl.exe --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$env:API_BASE_URL/api/ready"
 
       ## 6.5 Kører Postman-collectionen. Mappen Tests indeholder de positive og negative API-tests.
       ### -i er mappen inde i postman/collections/TravelApp.
-      ### --insecure accepterer udviklingscertifikatet.
       ### --no-report-events slår uploaden fra. CLI'en sender ikke hvilke tests der bestod og fejlede til Postman. GitHub viser stadig teksten i dette trins log.
       - name: "Run collection tests - Integration Postman API Tests"
-        uses: postmanlabs/postman-cli-action@v1
+        uses: postmanlabs/postman-cli-action@f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 # v1 (f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 er tilføjet efter SonarCloud analysen)
         with:
           postman-cli-version: "1.86.0"
           command: >-
             collection run postman/collections/TravelApp
             -i Tests
             --env-var baseUrl=${{ env.API_BASE_URL }}
-            --insecure
             --no-report-events
 
       ## 6.6 Stopper Postman-API'et fra trin 6.3 og skriver Cobertura-filen.
@@ -251,13 +257,13 @@ jobs:
       # 7 Reporting
       ### always() gør, at GitHub stadig må køre trinnet, efter et tidligere trin er fejlet. Uden den kigger GitHub slet ikke på filen, når jobbet allerede er rødt.
       ### hashFiles(...) != '' spørger, om filen findes. Den spørger ikke, om filen har indhold. En tom fil giver stadig et fingeraftryk. Kun en manglende fil giver ''.
-      ### danielpalme/ReportGenerator-GitHub-Action@5.5.11. Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
+      ### danielpalme/ReportGenerator-GitHub-Action er pinnet til commit d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31, som er version 5.5.11. Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
 
       ## 7.1 Html- og TextSummary-rapport for C#-unit tests. Springer over, hvis coverage-filen mangler.
       ### Læser ci-results/unit-tests/coverage.cobertura.xml og skriver i ci-results/unit-tests/coverage-report.
       - name: "Generate unit coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/unit-tests/coverage.cobertura.xml
           targetdir: ci-results/unit-tests/coverage-report
@@ -267,7 +273,7 @@ jobs:
       ### Læser ci-results/integration-tests/database/coverage.cobertura.xml og skriver i ci-results/integration-tests/database/coverage-report.
       - name: "Generate database integration coverage report - Reporting"
         if: always() && hashFiles('ci-results/integration-tests/database/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/integration-tests/database/coverage.cobertura.xml
           targetdir: ci-results/integration-tests/database/coverage-report
@@ -277,7 +283,7 @@ jobs:
       ### Læser ci-results/integration-tests/postman/coverage.cobertura.xml og skriver i ci-results/integration-tests/postman/coverage-report.
       - name: "Generate Postman coverage report - Reporting"
         if: always() && hashFiles('ci-results/integration-tests/postman/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/integration-tests/postman/coverage.cobertura.xml
           targetdir: ci-results/integration-tests/postman/coverage-report
@@ -288,7 +294,7 @@ jobs:
       ### reporttypes tilføjer SonarQube, så SonarQube.xml bliver skrevet sammen med Html og TextSummary.
       - name: "Generate combined coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != '' && hashFiles('ci-results/integration-tests/database/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/**/coverage.cobertura.xml
           targetdir: ci-results/combined-coverage
@@ -300,7 +306,7 @@ jobs:
         if: always() && steps.sonar_begin.outcome == 'success'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+        run: dotnet sonarscanner end /d:sonar.token="$env:SONAR_TOKEN"
 
       ## 7.6 Ét artifact, ci-results, gemmes i 30 dage. Coverage-rapporterne ligger her.
       ### Dette trin uploader hele ci-results, også når et tidligere trin fejlede.
