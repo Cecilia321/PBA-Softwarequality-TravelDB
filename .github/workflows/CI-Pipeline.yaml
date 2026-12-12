@@ -1,12 +1,14 @@
 name: TravelApp CI
 
-# Kører ved push til branchene nedenfor, og når nogen starter den manuelt.
-# Merge-knappen laver det push. En åben pull request starter den ikke.
+# Kører på en åben pull request mod master, ved push til master, og når nogen starter den manuelt.
+# Merge-knappen laver et push til master, så pipelinen kører igen efter merge.
 on:
+  pull_request:
+    branches:
+      - master
   push:
     branches:
       - master
-
   workflow_dispatch:    # Tilføjer knappen "Run workflow" under Actions. Så vi kan starte pipelinen uden et nyt push.
 
 jobs:
