@@ -1,0 +1,3929 @@
+{
+  "info": {
+    "_postman_id": "43889e56-fb7e-4047-88dc-722ddcee86ad",
+    "name": "SoftwareQualityEksamenIntegrationTest",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "42818030"
+  },
+  "item": [
+    {
+      "name": "BlackBox",
+      "item": [
+        {
+          "name": "P3-Register-AuthController",
+          "item": [
+            {
+              "name": "P3-T01-Gyldig registrering (201) også lavet som c#",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Register_WhenRegistrationDataIsValid_ShouldReturn201\", function () {",
+                      "    // Arrange",
+                      "    const expected = 201;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"Register_WhenRegistrationDataIsValid_ShouldReturnUserId\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json().userId;",
+                      "",
+                      "    // Assert",
+                      "    //API'et returnerer et positivt bruger-ID.",
+                      "    pm.expect(actual).to.be.a(\"number\");",
+                      "    pm.expect(actual).to.be.greaterThan(0);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T02-Invalid username (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//Fejlbeskeden kommer direkte fra jeres UserNameValidator.cs. ",
+                      "//grunden til vi tester fejlbeskeden direkte er for at sikre at det er lige præsic den fejl vi får ",
+                      "pm.test(\"Register_WhenUserNameIsInvalid_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Brugernavnet skal være mindst 4 tegn.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"Ann\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T03-Invalid password (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//teste vi får den rigtige fejlmeddelelse og statuskoden 400, når vi prøver at registrere en bruger med en ugyldig adgangskode.",
+                      "pm.test(\"Register_WhenPasswordIsInvalid_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Adgangskoden skal være mindst 4 tegn.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"abc\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T04-Missing first name (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester [Required] på FirstName i RegisterRequest.cs.",
+                      "// ASP.NET Core afviser requesten, inden Controller-metoden kaldes.",
+                      "pm.test(\"Register_WhenFirstNameIsMissing_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Fornavnet skal udfyldes.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = pm.response.json().errors.FirstName;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T04-Missing last name (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Register_WhenLastNameIsMissing_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Efternavnet skal udfyldes.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = pm.response.json().errors.LastName;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T05-Missing birthday (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Register_WhenBirthdayIsMissing_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Fødselsdatoen skal udfyldes.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = Object.values(pm.response.json().errors).flat();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": null,\r\n    \"externalCityId\": 2618425,\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P3-T06-Missing home city (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester [Range] på ExternalCityId i RegisterRequest.cs.",
+                      "// ExternalCityId skal være større end eller lig med 1.",
+                      "pm.test(\"Register_WhenHomeCityIsMissing_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Vælg en hjemby.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = pm.response.json().errors.ExternalCityId;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"firstName\": \"Anna\",\r\n    \"lastName\": \"Jensen\",\r\n    \"birthday\": \"2000-05-10\",\r\n    \"userName\": \"{{newUserName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "//Jeg bruger adgangskoden Minpersonligkode fra jeres Black-box-skema",
+                  "pm.variables.set(\"effectivePassword\", \"Minpersonligkode\");",
+                  "",
+                  "//Scriptet genererer et nyt brugernavn før hver request",
+                  "pm.variables.set(",
+                  "    \"newUserName\",",
+                  "    `pmreg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`",
+                  ");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P8-Login-AuthController",
+          "item": [
+            {
+              "name": "P8-T01-Valid login (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const baseUrl = pm.variables.get(\"baseUrl\");",
+                      "",
+                      "// Log out",
+                      "await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "// Generate test credentials",
+                      "const userName = \"pm_\" + Date.now();",
+                      "const password = \"Minpersonligkode\";",
+                      "",
+                      "// Register test user",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/register\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            firstName: \"Anna\",",
+                      "            lastName: \"Jensen\",",
+                      "            birthday: \"2000-05-10\",",
+                      "            externalCityId: 2618425,",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "// Check that registration succeeded",
+                      "if (response.code !== 201) {",
+                      "    throw new Error(\"Arrange failed: Registration returned \" + response.code);",
+                      "}",
+                      "",
+                      "// Store test data",
+                      "pm.variables.set(\"userName\", userName);",
+                      "pm.variables.set(\"effectivePassword\", password);",
+                      "pm.variables.set(\"userId\", response.json().userId);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Login_WhenCredentialsAreValid_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"Login_WhenCredentialsAreValid_ShouldReturnCorrectUser\", function () {",
+                      "    // Arrange",
+                      "    const expectedUserId = Number(pm.variables.get(\"userId\"));",
+                      "    const expectedUserName = pm.variables.get(\"userName\");",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.userId).to.equal(expectedUserId);",
+                      "    pm.expect(actual.userName).to.equal(expectedUserName);",
+                      "});",
+                      "",
+                      "pm.test(\"Login_WhenCredentialsAreValid_ShouldIssueSessionCookie\", function () {",
+                      "    // Arrange",
+                      "    const expected = \"__Host-TravelDbSession=\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.headers.get(\"Set-Cookie\");",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.include(expected);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"userName\": \"{{userName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P8-T03-Empty username (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester [Required] på UserName i LoginRequest.cs.",
+                      "pm.test(\"Login_WhenUserNameIsEmpty_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Brugernavnet skal udfyldes.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = pm.response.json().errors.UserName;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"userName\": \"\",\r\n    \"password\": \"Minpersonligkode\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P8-T05-Empty password (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester [Required] på Password i LoginRequest.cs.",
+                      "",
+                      "pm.test(\"Login_WhenPasswordIsEmpty_ShouldReturn400\", function () {",
+                      "    // Arrange",
+                      "    const expected = 400;",
+                      "    const expectedError = \"Adgangskoden skal udfyldes.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualErrors = pm.response.json().errors.Password;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualErrors).to.include(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"userName\": \"PostmanTestUser\",\r\n    \"password\": \"\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P8-T06-Already logged in (409)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const baseUrl = pm.variables.get(\"baseUrl\");",
+                      "",
+                      "// Log out",
+                      "await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "// Generate test credentials",
+                      "const userName = \"pm_\" + Date.now();",
+                      "const password = \"Minpersonligkode\";",
+                      "",
+                      "// Register test user",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/register\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            firstName: \"Anna\",",
+                      "            lastName: \"Jensen\",",
+                      "            birthday: \"2000-05-10\",",
+                      "            externalCityId: 2618425,",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "// Check that registration succeeded",
+                      "if (response.code !== 201) {",
+                      "    throw new Error(\"Arrange failed: Registration returned \" + response.code);",
+                      "}",
+                      "",
+                      "// Log in to establish an active session",
+                      "const loginResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/login\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "// Check that login succeeded",
+                      "if (loginResponse.code !== 200) {",
+                      "    throw new Error(\"Arrange failed: Login returned \" + loginResponse.code);",
+                      "}",
+                      "",
+                      "// Store test data",
+                      "pm.variables.set(\"userName\", userName);",
+                      "pm.variables.set(\"effectivePassword\", password);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester om API'et afviser login,",
+                      "// når brugeren allerede har en aktiv session.",
+                      "",
+                      "pm.test(\"Login_WhenUserIsAlreadyAuthenticated_ShouldReturn409\", function () {",
+                      "    // Arrange",
+                      "    const expected = 409;",
+                      "    const expectedError = \"Log ud før du logger ind igen.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"userName\": \"{{userName}}\",\r\n    \"password\": \"{{effectivePassword}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "P9-Logout-AuthController",
+          "item": [
+            {
+              "name": "P9-T01-Valid logout (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Log out",
+                      "const logoutResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (![204, 401].includes(logoutResponse.code)) {",
+                      "    throw new Error(\"Arrange failed: Logout returned \" + logoutResponse.code);",
+                      "}",
+                      "",
+                      "// Generate test credentials",
+                      "const userName = \"pm_\" + Date.now();",
+                      "const password = \"Minpersonligkode\";",
+                      "",
+                      "// Register test user",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/register\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            firstName: \"Anna\",",
+                      "            lastName: \"Jensen\",",
+                      "            birthday: \"2000-05-10\",",
+                      "            externalCityId: 2618425,",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "// Check that registration succeeded",
+                      "if (response.code !== 201) {",
+                      "    throw new Error(\"Arrange failed: Registration returned \" + response.code);",
+                      "}",
+                      "",
+                      "// Log in",
+                      "const loginResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/login\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "// Check that login succeeded",
+                      "if (loginResponse.code !== 200) {",
+                      "    throw new Error(\"Arrange failed: Login returned \" + loginResponse.code);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//vi har ingen body da logout ikke kræver det",
+                      "pm.test(\"Logout_WhenSessionIsActive_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "//kontrollere, at brugeren faktisk ikke længere er autentificeret.",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Verify that the user is logged out",
+                      "const meResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/me\",",
+                      "    method: \"GET\"",
+                      "});",
+                      "",
+                      "pm.test(\"Logout_WhenSuccessful_ShouldEndSession\", function () {",
+                      "    // Arrange",
+                      "    const expected = 401;",
+                      "",
+                      "    // Act",
+                      "    const actual = meResponse.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P9-T02-No session (401)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Ensure that no user is logged in",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (![204, 401].includes(response.code)) {",
+                      "    throw new Error(\"Arrange failed: Logout returned \" + response.code);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//Fordi det er ASP.NET Cores Authentication og Authorization, der afviser requesten. derfor tester vi ikke en fejlbesked?",
+                      "// Tester [Authorize] på Logout() i AuthController.cs.",
+                      "pm.test(\"Logout_WhenNoSessionExists_ShouldReturn401\", function () {",
+                      "    // Arrange",
+                      "    const expected = 401;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "P17_P18-CreateTrip-TripsController",
+          "item": [
+            {
+              "name": "P17-T02_P18-T04-No session (401)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//ekstra beskyttelse, så hovedrequesten springes over, hvis Arrange fejler.",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Ensure that no user is logged in",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (![204, 401].includes(response.code)) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Logout returned \" + response.code);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// P17-T02 and P18-T04",
+                      "// Tester [Authorize] på TripsController.",
+                      "//Vi tester kun statuskoden, da vores Authentication-konfiguration ikke tilføjer en fejlbesked til denne type 401-response.",
+                      "pm.test(\"CreateTrip_WhenNoSessionExists_ShouldReturn401\", function () {",
+                      "    // Arrange",
+                      "    const expected = 401;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"status\": \"Planned\",\r\n    \"externalCityIds\": []\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P18-T03_T05_T06-Empty optional fields (201)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//ekstra beskyttelse, så hovedrequesten springes over, hvis Arrange fejler.",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Ensure that no user is logged in",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (![204, 401].includes(response.code)) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Logout returned \" + response.code);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// P17-T02 and P18-T04",
+                      "// Tester [Authorize] på TripsController.",
+                      "//Vi tester kun statuskoden, da vores Authentication-konfiguration ikke tilføjer en fejlbesked til denne type 401-response.",
+                      "pm.test(\"CreateTrip_WhenNoSessionExists_ShouldReturn401\", function () {",
+                      "    // Arrange",
+                      "    const expected = 401;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"status\": \"Planned\",\r\n    \"externalCityIds\": []\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "P20-DeleteTrip-TripsController",
+          "item": [
+            {
+              "name": "P20-T02-Other owners trip (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester Authorization gennem AccessRules.",
+                      "// En almindelig bruger må ikke slette en anden brugers rejse.",
+                      "",
+                      "pm.test(\"DeleteTrip_WhenUserIsNotOwner_ShouldReturn403\", function () {",
+                      "    // Arrange",
+                      "    const expected = 403;",
+                      "    const expectedError = \"Du kan ikke slette en anden brugers rejse.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//Dette er en anden bruger en i mappens before scripts, som bliver kørt først ",
+                      "//Vi ændrer ikke vores tripId, da det stadig skal være ID'et på bruger A's rejse.",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Log out as owner",
+                      "const logoutResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (logoutResponse.code !== 204) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Logout\");",
+                      "}",
+                      "",
+                      "// Generate credentials for second user",
+                      "const userName = \"pm_other_\" + Date.now();",
+                      "const password = \"Minpersonligkode\";",
+                      "",
+                      "// Register second user",
+                      "const registerResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/register\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            firstName: \"Peter\",",
+                      "            lastName: \"Jensen\",",
+                      "            birthday: \"2000-05-10\",",
+                      "            externalCityId: 2618425,",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "if (registerResponse.code !== 201) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Registration\");",
+                      "}",
+                      "",
+                      "// Log in as second user",
+                      "const loginResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/login\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "if (loginResponse.code !== 200) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Login\");",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "P20-T03-Non-existing trip (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester sletning af en ikke-eksisterende rejse.",
+                      "// En allerede slettet rejse anvendes som repræsentativ testværdi.",
+                      "//validering kommer fra DeleteTripHandler.cs",
+                      "pm.test(\"DeleteTrip_WhenTripDoesNotExist_ShouldReturn404\", function () {",
+                      "    // Arrange",
+                      "    const expected = 404;",
+                      "    const tripId = pm.variables.get(\"tripId\");",
+                      "    const expectedError = `Rejse ${tripId} blev ikke fundet.`;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//vi sletter trippen der blev lavet i mappen",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "const tripId = pm.variables.get(\"tripId\");",
+                      "",
+                      "// Delete the existing trip",
+                      "const response = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/trips/\" + tripId,",
+                      "    method: \"DELETE\"",
+                      "});",
+                      "",
+                      "// Check that deletion succeeded",
+                      "if (response.code !== 204) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: DeleteTrip\");",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                  "",
+                  "// Log out",
+                  "const logoutResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/logout\",",
+                  "    method: \"POST\"",
+                  "});",
+                  "",
+                  "if (![204, 401].includes(logoutResponse.code)) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Logout\");",
+                  "}",
+                  "",
+                  "// Generate test credentials",
+                  "const userName = \"pm_\" + Date.now();",
+                  "const password = \"Minpersonligkode\";",
+                  "",
+                  "// Register test user",
+                  "const registerResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/register\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            firstName: \"Anna\",",
+                  "            lastName: \"Jensen\",",
+                  "            birthday: \"2000-05-10\",",
+                  "            externalCityId: 2618425,",
+                  "            userName: userName,",
+                  "            password: password",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (registerResponse.code !== 201) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Registration\");",
+                  "}",
+                  "",
+                  "// Log in",
+                  "const loginResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/login\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            userName: userName,",
+                  "            password: password",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (loginResponse.code !== 200) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Login\");",
+                  "}",
+                  "",
+                  "// Create trip",
+                  "const tripResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/trips\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            status: \"Planned\",",
+                  "            externalCityIds: []",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (tripResponse.code !== 201) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: CreateTrip\");",
+                  "}",
+                  "",
+                  "// Store trip ID",
+                  "pm.variables.set(\"tripId\", tripResponse.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P19-UpdateTrip-TripsController",
+          "item": [
+            {
+              "name": "P19-T06-Other owners trip (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Tester AccessRules.RequireCurrentUserIsOwnerOrAdmin()",
+                      "// i UpdateTripHandler.cs.",
+                      "// En almindelig bruger må ikke redigere en anden brugers rejse.",
+                      "",
+                      "pm.test(\"UpdateTrip_WhenUserIsNotOwner_ShouldReturn403\", function () {",
+                      "    // Arrange",
+                      "    const expected = 403;",
+                      "    const expectedError = \"Du kan ikke opdatere en anden brugers rejse.\";",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "    const actualError = pm.response.json().error;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "//Dette er en anden bruger en i mappens before scripts, som bliver kørt først ",
+                      "//Vi ændrer ikke vores tripId, da det stadig skal være ID'et på bruger A's rejse.",
+                      "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "// Log out as owner",
+                      "const logoutResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});",
+                      "",
+                      "if (logoutResponse.code !== 204) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Logout\");",
+                      "}",
+                      "",
+                      "// Generate credentials for second user",
+                      "const userName = \"pm_other_\" + Date.now();",
+                      "const password = \"Minpersonligkode\";",
+                      "",
+                      "// Register second user",
+                      "const registerResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/register\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            firstName: \"Peter\",",
+                      "            lastName: \"Jensen\",",
+                      "            birthday: \"2000-05-10\",",
+                      "            externalCityId: 2618425,",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "if (registerResponse.code !== 201) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Registration\");",
+                      "}",
+                      "",
+                      "// Log in as second user",
+                      "const loginResponse = await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/login\",",
+                      "    method: \"POST\",",
+                      "    header: {",
+                      "        \"Content-Type\": \"application/json\"",
+                      "    },",
+                      "    body: {",
+                      "        mode: \"raw\",",
+                      "        raw: JSON.stringify({",
+                      "            userName: userName,",
+                      "            password: password",
+                      "        })",
+                      "    }",
+                      "});",
+                      "",
+                      "if (loginResponse.code !== 200) {",
+                      "    pm.execution.skipRequest();",
+                      "    throw new Error(\"Arrange failed: Login\");",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"status\": \"Planned\",\r\n    \"planNotes\": \"Opdateret rejseplan\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                  "",
+                  "// Log out",
+                  "const logoutResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/logout\",",
+                  "    method: \"POST\"",
+                  "});",
+                  "",
+                  "if (![204, 401].includes(logoutResponse.code)) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Logout\");",
+                  "}",
+                  "",
+                  "// Generate test credentials",
+                  "const userName = \"pm_\" + Date.now();",
+                  "const password = \"Minpersonligkode\";",
+                  "",
+                  "// Register test user",
+                  "const registerResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/register\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            firstName: \"Anna\",",
+                  "            lastName: \"Jensen\",",
+                  "            birthday: \"2000-05-10\",",
+                  "            externalCityId: 2618425,",
+                  "            userName: userName,",
+                  "            password: password",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (registerResponse.code !== 201) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Registration\");",
+                  "}",
+                  "",
+                  "// Log in",
+                  "const loginResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/auth/login\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            userName: userName,",
+                  "            password: password",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (loginResponse.code !== 200) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: Login\");",
+                  "}",
+                  "",
+                  "// Create trip",
+                  "const tripResponse = await pm.sendRequest({",
+                  "    url: baseUrl + \"/api/trips\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Content-Type\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            status: \"Planned\",",
+                  "            externalCityIds: []",
+                  "        })",
+                  "    }",
+                  "});",
+                  "",
+                  "if (tripResponse.code !== 201) {",
+                  "    pm.execution.skipRequest();",
+                  "    throw new Error(\"Arrange failed: CreateTrip\");",
+                  "}",
+                  "",
+                  "// Store trip ID",
+                  "pm.variables.set(\"tripId\", tripResponse.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"ResponseTime_ShouldBeWithinLimit\", function () {",
+              "    // Arrange",
+              "    const expected = 2500;",
+              "",
+              "    // Act",
+              "    const actual = pm.response.responseTime;",
+              "",
+              "    // Assert",
+              "    pm.expect(actual).to.be.below(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplementary API Tests",
+      "item": [
+        {
+          "name": "AuthController",
+          "item": [
+            {
+              "name": "Me - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Me_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"Me_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.userId).to.equal(Number(pm.variables.get(\"userId\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "Positive API test for Me(). Adapted from the existing TravelApp test: Current user - Success (200)."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TripsController",
+          "item": [
+            {
+              "name": "GetMyTrips - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetMyTrips_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetMyTrips_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.items).to.be.an(\"array\");",
+                      "    pm.expect(actual.items.some(trip => trip.id === Number(pm.variables.get(\"tripId\")))).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/mine?pageNumber=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "mine"
+                  ],
+                  "query": [
+                    {
+                      "key": "pageNumber",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Positive API test for GetMyTrips(). Adapted from the existing TravelApp test: Get my trips - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetTrip - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetTrip_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetTrip_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.id).to.equal(Number(pm.variables.get(\"tripId\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                },
+                "description": "Positive API test for GetTrip(). Adapted from the existing TravelApp test: Get trip - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "UpdateTrip - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"UpdateTrip_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"UpdateTrip_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Planned\",\n  \"planNotes\": \"Opdateret rejseplan\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                },
+                "description": "Positive API test for UpdateTrip(). Adapted from the existing TravelApp test: Update trip - Success (204)."
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteTrip - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"DeleteTrip_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"DeleteTrip_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}"
+                  ]
+                },
+                "description": "Positive API test for DeleteTrip(). Adapted from the existing TravelApp test: Delete trip - Success (204)."
+              },
+              "response": []
+            },
+            {
+              "name": "AddCity - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"AddCity_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"AddCity_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}/cities/2950159",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}",
+                    "cities",
+                    "2950159"
+                  ]
+                },
+                "description": "Positive API test for AddCity(). Adapted from the existing TravelApp test: Add trip city - Success (204)."
+              },
+              "response": []
+            },
+            {
+              "name": "RemoveCity - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "",
+                      "    await setup(\"POST\", `/api/trips/${tripId}/cities/2950159`, [204]);",
+                      "",
+                      "    const tripDetails = await setup(\"GET\", `/api/trips/${tripId}`, [200]);",
+                      "    const berlin = tripDetails.json().cities.find(city => city.city === \"Berlin\");",
+                      "    if (!berlin) {",
+                      "        throw new Error(\"Arrange: Berlin was missing from the test trip.\");",
+                      "    }",
+                      "    const tripCityId = berlin.id;",
+                      "    pm.variables.set(\"tripCityId\", String(tripCityId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"RemoveCity_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"RemoveCity_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/trips/{{tripId}}/cities/{{tripCityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "trips",
+                    "{{tripId}}",
+                    "cities",
+                    "{{tripCityId}}"
+                  ]
+                },
+                "description": "Positive API test for RemoveCity(). Adapted from the existing TravelApp test: Remove trip city - Success (204)."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "UsersController",
+          "item": [
+            {
+              "name": "GetUser - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetUser_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetUser_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.userId).to.equal(Number(pm.variables.get(\"userId\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "Positive API test for GetUser(). Adapted from the existing TravelApp test: Get profile - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetVisitedCountries - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetVisitedCountries_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetVisitedCountries_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/visited-countries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "visited-countries"
+                  ]
+                },
+                "description": "Positive API test for GetVisitedCountries(). Adapted from the existing TravelApp test: Get visited countries - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetVisitedCities - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetVisitedCities_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetVisitedCities_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/visited-cities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "visited-cities"
+                  ]
+                },
+                "description": "Positive API test for GetVisitedCities(). Adapted from the existing TravelApp test: Get visited cities - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetUserTrips - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "",
+                      "    const createdTrip = await setup(\"POST\", \"/api/trips\", [201], {",
+                      "        status: \"Planned\",",
+                      "        startDate: new Date(Date.now() + 7 * 86400000).toISOString(),",
+                      "        endDate: new Date(Date.now() + 10 * 86400000).toISOString(),",
+                      "        planNotes: \"Postman fixture\",",
+                      "        externalCityIds: []",
+                      "    });",
+                      "    const tripId = createdTrip.json().id;",
+                      "    pm.variables.set(\"tripId\", String(tripId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetUserTrips_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetUserTrips_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.items).to.be.an(\"array\");",
+                      "    pm.expect(actual.items.some(trip => trip.id === Number(pm.variables.get(\"tripId\")))).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/trips?pageNumber=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "pageNumber",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Positive API test for GetUserTrips(). Adapted from the existing TravelApp test: Get user trips - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetTravelHistory - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetTravelHistory_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetTravelHistory_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/travel-history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "travel-history"
+                  ]
+                },
+                "description": "Positive API test for GetTravelHistory(). Adapted from the existing TravelApp test: Get travel history - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "UpdateUser - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"UpdateUser_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"UpdateUser_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.id).to.equal(Number(pm.variables.get(\"userId\")));",
+                      "    pm.expect(actual.firstName).to.equal(\"Opdateret\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"firstName\":\"Opdateret\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "Positive API test for UpdateUser(). Adapted from the existing TravelApp test: Update profile - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteUser - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"DeleteUser_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"DeleteUser_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "Positive API test for DeleteUser(). Adapted from the existing TravelApp test: Delete user - Success (204)."
+              },
+              "response": []
+            },
+            {
+              "name": "SetHomeCity - Success (204)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const password = pm.variables.get(\"testPassword\") || \"Minpersonligkode\";",
+                      "",
+                      "    async function registerAccount() {",
+                      "        const userName = pm.variables.replaceIn(\"pm_{{$guid}}\").replaceAll(\"-\", \"\").slice(0, 27);",
+                      "        const response = await setup(\"POST\", \"/api/auth/register\", [201], {",
+                      "            firstName: \"Postman\",",
+                      "            lastName: \"Test\",",
+                      "            birthday: \"2000-05-15\",",
+                      "            externalCityId: 2618425,",
+                      "            userName,",
+                      "            password",
+                      "        });",
+                      "        return { userName, userId: response.json().userId };",
+                      "    }",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/logout\", [204, 401]);",
+                      "",
+                      "    const { userName, userId } = await registerAccount();",
+                      "    pm.variables.set(\"userName\", userName);",
+                      "    pm.variables.set(\"userId\", String(userId));",
+                      "    pm.variables.set(\"effectivePassword\", password);",
+                      "",
+                      "    await setup(\"POST\", \"/api/auth/login\", [200], { userName, password });",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"SetHomeCity_WhenSuccess_ShouldReturn204\", function () {",
+                      "    // Arrange",
+                      "    const expected = 204;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"SetHomeCity_WhenSuccess_ShouldReturnNoContent\", function () {",
+                      "    pm.expect(pm.response.text()).to.equal(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"externalCityId\":2950159}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/home-city",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "home-city"
+                  ]
+                },
+                "description": "Positive API test for SetHomeCity(). Adapted from the existing TravelApp test: Set home city - Success (204)."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "LocationsController",
+          "item": [
+            {
+              "name": "GetCities - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const continents = (await setup(\"GET\", \"/api/locations/continents\", [200])).json();",
+                      "    const continentId = continents.find(row => row.name === \"Europe\")?.id;",
+                      "    if (!continentId) throw new Error(\"Arrange: Europe is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"continentId\", String(continentId));",
+                      "",
+                      "    const countries = (await setup(\"GET\", `/api/locations/countries?continentId=${continentId}`, [200])).json();",
+                      "    const countryId = countries.find(row => row.name === \"Denmark\")?.id;",
+                      "    if (!countryId) throw new Error(\"Arrange: Denmark is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"countryId\", String(countryId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetCities_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetCities_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\");",
+                      "    pm.expect(actual.some(city => city.name === \"Copenhagen\")).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/cities?CountryId={{countryId}}&Search=Copenhagen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    "cities"
+                  ],
+                  "query": [
+                    {
+                      "key": "CountryId",
+                      "value": "{{countryId}}"
+                    },
+                    {
+                      "key": "Search",
+                      "value": "Copenhagen"
+                    }
+                  ]
+                },
+                "description": "Positive API test for GetCities(). Adapted from the existing TravelApp test: Get cities - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetCountries - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const continents = (await setup(\"GET\", \"/api/locations/continents\", [200])).json();",
+                      "    const continentId = continents.find(row => row.name === \"Europe\")?.id;",
+                      "    if (!continentId) throw new Error(\"Arrange: Europe is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"continentId\", String(continentId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetCountries_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetCountries_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\");",
+                      "    pm.expect(actual.some(country => country.name === \"Denmark\")).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/countries?continentId={{continentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    "countries"
+                  ],
+                  "query": [
+                    {
+                      "key": "continentId",
+                      "value": "{{continentId}}"
+                    }
+                  ]
+                },
+                "description": "Positive API test for GetCountries(). Adapted from the existing TravelApp test: Get countries - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetContinents - Success (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetContinents_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetContinents_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\");",
+                      "    pm.expect(actual.some(continent => continent.name === \"Europe\")).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/continents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    "continents"
+                  ]
+                },
+                "description": "Positive API test for GetContinents(). Adapted from the existing TravelApp test: Get continents - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetCity - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const continents = (await setup(\"GET\", \"/api/locations/continents\", [200])).json();",
+                      "    const continentId = continents.find(row => row.name === \"Europe\")?.id;",
+                      "    if (!continentId) throw new Error(\"Arrange: Europe is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"continentId\", String(continentId));",
+                      "",
+                      "    const countries = (await setup(\"GET\", `/api/locations/countries?continentId=${continentId}`, [200])).json();",
+                      "    const countryId = countries.find(row => row.name === \"Denmark\")?.id;",
+                      "    if (!countryId) throw new Error(\"Arrange: Denmark is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"countryId\", String(countryId));",
+                      "",
+                      "    const cities = (await setup(\"GET\", `/api/locations/cities?CountryId=${countryId}&Search=Copenhagen`, [200])).json();",
+                      "    const cityId = cities.find(row => row.name === \"Copenhagen\")?.id;",
+                      "    if (!cityId) throw new Error(\"Arrange: Copenhagen is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"cityId\", String(cityId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetCity_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetCity_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.id).to.equal(Number(pm.variables.get(\"cityId\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/cities/{{cityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    "cities",
+                    "{{cityId}}"
+                  ]
+                },
+                "description": "Positive API test for GetCity(). Adapted from the existing TravelApp test: Get city - Success (200)."
+              },
+              "response": []
+            },
+            {
+              "name": "GetStats - Success (200)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "try {",
+                      "    // Arrange the fixtures for this request.",
+                      "    const baseUrl = pm.variables.get(\"baseUrl\").replace(/\\/$/, \"\");",
+                      "",
+                      "    async function setup(method, path, expected, data) {",
+                      "        const request = { method, url: baseUrl + path };",
+                      "        if (data !== undefined) {",
+                      "            request.header = { \"Content-Type\": \"application/json\" };",
+                      "            request.body = { mode: \"raw\", raw: JSON.stringify(data) };",
+                      "        }",
+                      "        const response = await pm.sendRequest(request);",
+                      "        if (!expected.includes(response.code)) {",
+                      "            throw new Error(`Arrange: ${method} ${path} returned HTTP ${response.code}`);",
+                      "        }",
+                      "        return response;",
+                      "    }",
+                      "",
+                      "    const continents = (await setup(\"GET\", \"/api/locations/continents\", [200])).json();",
+                      "    const continentId = continents.find(row => row.name === \"Europe\")?.id;",
+                      "    if (!continentId) throw new Error(\"Arrange: Europe is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"continentId\", String(continentId));",
+                      "",
+                      "    const countries = (await setup(\"GET\", `/api/locations/countries?continentId=${continentId}`, [200])).json();",
+                      "    const countryId = countries.find(row => row.name === \"Denmark\")?.id;",
+                      "    if (!countryId) throw new Error(\"Arrange: Denmark is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"countryId\", String(countryId));",
+                      "",
+                      "    const cities = (await setup(\"GET\", `/api/locations/cities?CountryId=${countryId}&Search=Copenhagen`, [200])).json();",
+                      "    const cityId = cities.find(row => row.name === \"Copenhagen\")?.id;",
+                      "    if (!cityId) throw new Error(\"Arrange: Copenhagen is missing from the test catalogue.\");",
+                      "    pm.variables.set(\"cityId\", String(cityId));",
+                      "} catch (error) {",
+                      "    console.error(\"Arrange failed:\", error.message);",
+                      "    pm.test(\"Arrange_ShouldSucceed\", function () {",
+                      "        throw error;",
+                      "    });",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"GetStats_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"GetStats_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual.cityId).to.equal(Number(pm.variables.get(\"cityId\")));",
+                      "    pm.expect(actual.tripCount).to.be.a(\"number\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/locations/cities/{{cityId}}/stats",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "locations",
+                    "cities",
+                    "{{cityId}}",
+                    "stats"
+                  ]
+                },
+                "description": "Positive API test for GetStats(). Adapted from the existing TravelApp test: Get city stats - Success (200)."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "ExternalLocationsController",
+          "item": [
+            {
+              "name": "SearchCities - Success (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"SearchCities_WhenSuccess_ShouldReturn200\", function () {",
+                      "    // Arrange",
+                      "    const expected = 200;",
+                      "",
+                      "    // Act",
+                      "    const actual = pm.response.code;",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.equal(expected);",
+                      "});",
+                      "",
+                      "pm.test(\"SearchCities_WhenSuccess_ShouldReturnExpectedContent\", function () {",
+                      "    // Act",
+                      "    const actual = pm.response.json();",
+                      "",
+                      "    // Assert",
+                      "    pm.expect(actual).to.be.an(\"array\");",
+                      "    pm.expect(actual.some(city => city.externalCityId === 2618425 && city.countryCode === \"DK\")).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/external-locations/cities?CityName=Copenhagen&CountryCode=DK",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "external-locations",
+                    "cities"
+                  ],
+                  "query": [
+                    {
+                      "key": "CityName",
+                      "value": "Copenhagen"
+                    },
+                    {
+                      "key": "CountryCode",
+                      "value": "DK"
+                    }
+                  ]
+                },
+                "description": "Positive API test for SearchCities(). Adapted from the existing TravelApp test: Search external cities - Success (200)."
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Supplementary positive API tests. Copy this folder into your existing collection. Each request arranges its own test data where required. Response time limit defaults to 2500 ms; override with maxResponseTimeMs. Run only on a test environment. Test accounts and some trips remain after the run.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Shared checks for the supplementary positive API tests.",
+              "pm.test(\"ResponseTime_ShouldBeWithinLimit\", function () {",
+              "    // Arrange",
+              "    const expected = Number(pm.variables.get(\"maxResponseTimeMs\") ?? 2500);",
+              "",
+              "    // Act",
+              "    const actual = pm.response.responseTime;",
+              "",
+              "    // Assert",
+              "    pm.expect(actual).to.be.below(expected);",
+              "});",
+              "",
+              "// Only the expected JSON responses require JSON Content-Type.",
+              "if (pm.info.requestName.endsWith(\"(200)\")) {",
+              "    pm.test(\"ContentType_ShouldBeJson\", function () {",
+              "        const actual = (pm.response.headers.get(\"Content-Type\") || \"\")",
+              "            .split(\";\")[0].trim().toLowerCase();",
+              "        pm.expect(actual).to.equal(\"application/json\");",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    }
+  ]
+}
