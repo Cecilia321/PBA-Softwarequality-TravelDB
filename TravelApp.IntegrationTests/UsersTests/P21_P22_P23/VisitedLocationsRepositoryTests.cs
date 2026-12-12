@@ -9,7 +9,11 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.UsersTests.P21_P22_P23;
 
-/// <summary>Black-box SQL Server tests for P21, P22 and P23 (FR-10 and FR-11).</summary>
+/// <summary>
+/// P21-T01, P21-T02, P21-T03, P21-T04, P21-T05
+/// P22-T01, P22-T02, P22-T03, P22-T04, P22-T05
+/// P23-T01, P23-T02, P23-T03, P23-T04, P23-T05, P23-T06, P23-T07
+/// </summary>
 [Collection("Database")]
 public class VisitedLocationsRepositoryTests : IAsyncLifetime
 {
@@ -31,7 +35,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     }
 
     #region P21: Visited countries
-    // P21-T01: Ingen rejser giver en tom oversigt over besøgte lande.
+    // Test case: P21-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at en bruger uden rejser
+    // får en tom oversigt over besøgte lande fra SQL Server.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
     {
@@ -71,7 +78,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountries.Should().BeEmpty();
     }
 
-    // P21-T02: En afsluttet rejse til København viser Danmark i oversigten.
+    // Test case: P21-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at en afsluttet rejse
+    // til København giver Danmark i oversigten over besøgte lande.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenUserVisitsDenmark_ShouldReturnDenmark()
     {
@@ -129,7 +139,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
-    // P21-T03: Besøg i Danmark, Sverige og Italien viser alle tre lande.
+    // Test case: P21-T03
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at besøg i Danmark,
+    // Sverige og Italien giver alle tre lande i oversigten.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenUserVisitsThreeCountries_ShouldReturnAllThree()
     {
@@ -205,7 +218,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
-    // P21-T04: To afsluttede rejser til Danmark viser Danmark én gang.
+    // Test case: P21-T04
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at to afsluttede rejser
+    // til Danmark kun giver én forekomst af Danmark i oversigten.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenUserVisitsSameCountryTwice_ShouldReturnItOnce()
     {
@@ -265,7 +281,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryNames.Should().BeEquivalentTo(expectedCountryNames);
     }
 
-    // P21-T05: To besøg i Danmark og ét i Sverige viser hvert land én gang.
+    // Test case: P21-T05
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at to besøg i Danmark
+    // og ét i Sverige giver begge lande præcis én gang i oversigten.
     [Fact]
     public async Task GetVisitedCountriesAsync_WhenSomeCountriesRepeat_ShouldReturnEachCountryOnce()
     {
@@ -341,7 +360,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     #endregion
 
     #region P22: Visited cities
-    // P22-T01: Ingen rejser giver en tom oversigt over besøgte byer.
+    // Test case: P22-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at en bruger uden rejser
+    // får en tom oversigt over besøgte byer.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenUserHasNoTrips_ShouldReturnEmptyOverview()
     {
@@ -381,7 +403,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCities.Should().BeEmpty();
     }
 
-    // P22-T02: En afsluttet rejse til København viser byen i oversigten.
+    // Test case: P22-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at en afsluttet rejse
+    // til København viser København i oversigten over besøgte byer.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenUserVisitsCopenhagen_ShouldReturnCopenhagen()
     {
@@ -439,7 +464,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCities.Should().BeEquivalentTo(expectedCities);
     }
 
-    // P22-T03: Besøg i København og Rom viser begge byer.
+    // Test case: P22-T03
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at besøg i København
+    // og Rom giver begge byer i oversigten.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenUserVisitsTwoCities_ShouldReturnBoth()
     {
@@ -506,7 +534,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCities.Should().BeEquivalentTo(expectedCities);
     }
 
-    // P22-T04: To afsluttede rejser til samme by viser byen én gang.
+    // Test case: P22-T04
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at to afsluttede rejser
+    // til København kun giver én forekomst af byen i oversigten.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenUserVisitsSameCityTwice_ShouldReturnItOnce()
     {
@@ -565,7 +596,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCities.Should().BeEquivalentTo(expectedCities);
     }
 
-    // P22-T05: Paris i Frankrig og Paris i USA vises som to forskellige byer.
+    // Test case: P22-T05
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger SqlUserRepository til at kontrollere, at Paris i Frankrig
+    // og Paris i USA vises som to forskellige byer, selv om de har samme navn.
     [Fact]
     public async Task GetVisitedCitiesAsync_WhenTwoCitiesShareName_ShouldReturnBoth()
     {
@@ -643,7 +677,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
     #endregion
 
     #region P23: Visited country count
-    // P23-T01: Ingen rejser giver nul besøgte lande på profilen.
+    // Test case: P23-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at en bruger uden rejser har nul besøgte lande.
     [Fact]
     public async Task GetProfileAsync_WhenUserHasNoTrips_ShouldCountZeroCountries()
     {
@@ -685,7 +722,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T02: En afsluttet rejse til Danmark giver ét besøgt land.
+    // Test case: P23-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at én afsluttet rejse til Danmark giver ét besøgt land.
     [Fact]
     public async Task GetProfileAsync_WhenUserVisitsOneCountry_ShouldCountOneCountry()
     {
@@ -743,7 +783,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T03: Tre lande på samme afsluttede rejse giver tre besøgte lande.
+    // Test case: P23-T03
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at besøg i tre forskellige lande på samme rejse giver tre besøgte lande.
     [Fact]
     public async Task GetProfileAsync_WhenOneTripVisitsThreeCountries_ShouldCountThreeCountries()
     {
@@ -819,7 +862,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T04: Tre afsluttede rejser til samme land tæller landet én gang.
+    // Test case: P23-T04
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at tre afsluttede rejser til samme land kun tæller landet én gang.
     [Fact]
     public async Task GetProfileAsync_WhenUserVisitsSameCountryThreeTimes_ShouldCountOneCountry()
     {
@@ -879,7 +925,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T05: To besøg i Danmark og ét i Italien giver to besøgte lande.
+    // Test case: P23-T05
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at to besøg i Danmark og ét i Italien giver to besøgte lande.
     [Fact]
     public async Task GetProfileAsync_WhenSomeCountriesRepeat_ShouldCountEachCountryOnce()
     {
@@ -953,7 +1002,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T06: København, Aarhus og Odense tæller som ét besøgt land.
+    // Test case: P23-T06
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at København, Aarhus og Odense tilsammen tæller som ét besøgt land.
     [Fact]
     public async Task GetProfileAsync_WhenUserVisitsThreeCitiesInDenmark_ShouldCountOneCountry()
     {
@@ -1029,7 +1081,10 @@ public class VisitedLocationsRepositoryTests : IAsyncLifetime
         actualCountryCount.Should().Be(expectedCountryCount);
     }
 
-    // P23-T07: Tre separate rejser med byer i tre lande giver tre besøgte lande.
+    // Test case: P23-T07
+    // Test level: Narrow Integration Test
+    // Why: Vi læser profilen gennem SqlUserRepository og kontrollerer,
+    // at tre separate rejser til tre forskellige lande giver tre besøgte lande.
     [Fact]
     public async Task GetProfileAsync_WhenSeparateTripsVisitThreeCountries_ShouldCountThreeCountries()
     {

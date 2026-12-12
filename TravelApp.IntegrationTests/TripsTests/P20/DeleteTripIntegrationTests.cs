@@ -14,7 +14,12 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.TripsTests.P20;
 
-/// <summary>Black-box database tests for deleting an owned trip (FR-20).</summary>
+/// <summary>
+/// P20-T01
+/// P20-T02 (Postman)
+/// P20-T03 (Postman)
+/// P20-T04 (Postman)
+/// </summary>
 [Collection("Database")]
 public class DeleteTripIntegrationTests : IAsyncLifetime
 {
@@ -35,7 +40,10 @@ public class DeleteTripIntegrationTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // P20-T01: Ejeren sletter sin rejse, og rejsen kan ikke længere hentes fra databasen.
+    // Test case: P20-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi slår rejsen op i SQL Server efter sletning for at kontrollere, at den er væk.
+    // ICurrentUser er en stub for den indloggede ejer.
     [Fact]
     public async Task DeleteTripAsync_WhenUserOwnsTrip_ShouldDeleteTrip()
     {
