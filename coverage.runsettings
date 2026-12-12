@@ -6,7 +6,6 @@
         <ModulePath>.*TravelApp\.API\.dll$</ModulePath>
         <ModulePath>.*TravelApp\.BusinessLogic\.dll$</ModulePath>
         <ModulePath>.*TravelApp\.DataAccess\.dll$</ModulePath>
-        <ModulePath>.*TravelDB\.Setup\.dll$</ModulePath>
       </Include>
     </ModulePaths>
     <IncludeTestAssembly>False</IncludeTestAssembly>
