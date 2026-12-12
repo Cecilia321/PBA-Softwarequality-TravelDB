@@ -239,7 +239,7 @@ jobs:
       ### NODE_EXTRA_CA_CERTS er certifikatet fra trin 6.2. Postman CLI kører på Node og kontrollerer det.
       ### --no-report-events slår uploaden fra. CLI'en sender ikke hvilke tests der bestod og fejlede til Postman. GitHub viser stadig teksten i dette trins log.
       - name: "Run collection tests - Integration Postman API Tests"
-        uses: postmanlabs/postman-cli-action@v1
+        uses: postmanlabs/postman-cli-action@f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 # v1 (f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 er tilføjet efter SonarCloud analysen)
         env:
           NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/aspnet-dev.crt
         with:
