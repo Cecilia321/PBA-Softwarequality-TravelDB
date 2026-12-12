@@ -117,9 +117,13 @@ jobs:
       ## 2.4 Installerer de versioner fra lockfilen, som frontend-buildet bruger.
       ### Lockfilen er package-lock.json. package.json nævner pakkerne, ofte som et interval.
       ### Lockfilen skriver det præcise versionsnummer. npm ci installerer præcis det og ændrer ikke filen.
+      ### --ignore-scripts springer pakkernes egne scripts over under installationen. (Tilføjet efter SonarCloud analysen)
+      ### esbuild henter sin platform-binary i sit install-script, så kun den pakke bygges bagefter. (Tilføjet efter SonarCloud analysen)
       - name: "Install Angular dependencies - Build and static analysis"
         working-directory: TravelApp.Frontend/travel-app-frontend
-        run: npm ci
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
 
       ## 2.5 Kontrollerer, at frontend kan bygges.
       - name: "Build Angular - Build and static analysis"
