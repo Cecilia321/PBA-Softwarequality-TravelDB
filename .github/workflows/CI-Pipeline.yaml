@@ -85,19 +85,26 @@ jobs:
       # 2 Build and static analysis
 
       ## 2.1 Skal køre før build. Coverage-filen læses, når analysen afsluttes.
+      ### "/key" er projektnøglen.
+      ### "/organization" er organisationsnavnet.
+      ### "/d:sonar.host.url" er SonarCloud.
+      ### "/d:sonar.token" kommer fra GitHub secrets.
+      ### "/d:sonar.coverageReportPaths" er SonarQube.xml fra trin 7.4.
+      ### "/d:sonar.coverage.exclusions" holder Angular ude af coverage-tallet.
+      ### "/d:sonar.exclusions" holder mapperne ude af hele analysen.
       - name: "Start SonarQube analysis - Build and static analysis"
         id: sonar_begin                                                                                                 # Trin 7.5 kører end, når dette begin lykkedes.
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}                                                                       # Henter GitHub secret fra environment variables.
         run: |
           dotnet sonarscanner begin \
-            /key:"Cecilia321_PBA-Softwarequality-TravelDB" \                                                            # SonarQube projektets unikke nøgle.
-            /organization:"cecilia321" \                                                                                # SonarQube organisationsnavn.
-            /d:sonar.host.url="https://sonarcloud.io" \                                                                 # SonarQube host URL.
-            /d:sonar.token="$SONAR_TOKEN" \                                                                             # SonarQube token. Fra GitHub secret.
-            /d:sonar.coverageReportPaths="ci-results/combined-coverage/SonarQube.xml" \                                 # SonarQube.xml fra trin 7.4.
-            /d:sonar.coverage.exclusions="TravelApp.Frontend/**" \                                                      # Exclude Angular-filer fra coverage-målingen.
-            /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**" # Udelader disse mapper fra hele analysen.
+            /key:"Cecilia321_PBA-Softwarequality-TravelDB" \
+            /organization:"cecilia321" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.coverageReportPaths="ci-results/combined-coverage/SonarQube.xml" \
+            /d:sonar.coverage.exclusions="TravelApp.Frontend/**" \
+            /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**"
 
       ## 2.2 Henter NuGet-pakkerne, før solutionen bygges.
       - name: "Restore NuGet packages - Build and static analysis"
