@@ -11,36 +11,10 @@ public class DockerService
     //Finder compose.yaml og starter Docker-containeren.
     public async Task StartAsync()
     {
-        string composeFile = FindComposeFile();
+        var composeFile = FindComposeFile();
 
         // Process.Start bruges til at starte en ny proces, i dette tilfælde Docker Compose, med de angivne argumenter.
-        // FileName er en absolut sti, så processen ikke findes via PATH.
-        ProcessStartInfo startInfo = new ProcessStartInfo
-        {
-            UseShellExecute = false
-        };
-
-        if (OperatingSystem.IsWindows())
-        {
-            startInfo.FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe";
-        }
-        else
-        {
-            startInfo.FileName = "/usr/bin/docker";
-        }
-
-        if (File.Exists(startInfo.FileName) is false)
-        {
-            throw new Exception("Docker kunne ikke startes");
-        }
-
-        startInfo.ArgumentList.Add("compose");
-        startInfo.ArgumentList.Add("-f");
-        startInfo.ArgumentList.Add(composeFile);
-        startInfo.ArgumentList.Add("up");
-        startInfo.ArgumentList.Add("-d");
-
-        using Process? proces = Process.Start(startInfo);
+        using var proces = Process.Start("docker", $"compose -f \"{composeFile}\" up -d");
 
         if (proces is null)
         {
