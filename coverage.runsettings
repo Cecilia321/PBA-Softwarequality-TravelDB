@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Include>
+        <ModulePath>.*TravelApp\.API\.dll$</ModulePath>
+        <ModulePath>.*TravelApp\.BusinessLogic\.dll$</ModulePath>
+        <ModulePath>.*TravelApp\.DataAccess\.dll$</ModulePath>
+        <ModulePath>.*TravelDB\.Setup\.dll$</ModulePath>
+      </Include>
+    </ModulePaths>
+    <IncludeTestAssembly>False</IncludeTestAssembly>
+    <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
+    <EnableStaticManagedInstrumentation>False</EnableStaticManagedInstrumentation>
+  </CodeCoverage>
+</Configuration>

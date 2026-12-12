@@ -46,6 +46,7 @@ namespace TravelApp.DataAccess.DependencyInjection
         private static void RegisterRepositories(IServiceCollection services)
         {
             services.AddScoped<ILocationsRepository, SqlLocationsRepository>();
+            services.AddScoped<IReadinessRepository, SqlReadinessRepository>();
             services.AddScoped<ITripRepository, SqlTripRepository>();
             services.AddScoped<IUserRepository, SqlUserRepository>();
             services.AddScoped<IUserAccountRepository, SqlUserAccountRepository>();

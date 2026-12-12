@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
+using TravelApp.BusinessLogic.Handlers.Ready;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCities;
@@ -33,6 +34,7 @@ public static class BusinessLogicServiceCollectionExtensions
 
         RegisterAccounts(services);
         RegisterLocations(services);
+        RegisterReadiness(services);
         RegisterTrips(services);
         RegisterUsers(services);
 
@@ -45,6 +47,12 @@ public static class BusinessLogicServiceCollectionExtensions
     {
         services.AddScoped<RegisterHandler>();
         services.AddScoped<LoginHandler>();
+    }
+
+    /// <summary>Registers the readiness handler.</summary>
+    private static void RegisterReadiness(IServiceCollection services)
+    {
+        services.AddScoped<GetReadyHandler>();
     }
 
     /// <summary>Registers the location handlers.</summary>
