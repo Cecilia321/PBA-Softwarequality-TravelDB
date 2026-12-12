@@ -59,4 +59,4 @@ app.MapControllers();
 // Automatic Postman collection synchronization
 app.UsePostmanSynchronization();
 
-app.Run();
+await app.RunAsync();
