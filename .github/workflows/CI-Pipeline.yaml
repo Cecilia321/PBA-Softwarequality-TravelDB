@@ -117,9 +117,13 @@ jobs:
       ## 2.4 Installerer de versioner fra lockfilen, som frontend-buildet bruger.
       ### Lockfilen er package-lock.json. package.json nævner pakkerne, ofte som et interval.
       ### Lockfilen skriver det præcise versionsnummer. npm ci installerer præcis det og ændrer ikke filen.
+      ### --ignore-scripts springer pakkernes egne scripts over under installationen. (Tilføjet efter SonarCloud analysen)
+      ### esbuild henter sin platform-binary i sit install-script, så kun den pakke bygges bagefter. (Tilføjet efter SonarCloud analysen)
       - name: "Install Angular dependencies - Build and static analysis"
         working-directory: TravelApp.Frontend/travel-app-frontend
-        run: npm ci
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
 
       ## 2.5 Kontrollerer, at frontend kan bygges.
       - name: "Build Angular - Build and static analysis"
@@ -194,8 +198,18 @@ jobs:
         run: dotnet run --project TravelDB.Setup --configuration Release --no-build -- --test-database
 
       ## 6.2 Kestrel skal bruge dette certifikat for at lytte på https://localhost:7189.
+      ### 1. linje laver det certifikat, API'et bruger til https://localhost.
+      ### 2. linje gemmer en kopi i en midlertidig fil. Den fil har også den private nøgle.   (Tilføjet efter SonarCloud analysen)
+      ### 3. linje tager kun selve certifikatet ud, så nøglen ikke kommer med.                (Tilføjet efter SonarCloud analysen)
+      ### 4. og 5. lægger certifikatet ind i Ubuntu's liste over certifikater, den stoler på. (Tilføjet efter SonarCloud analysen)
+      ### Uden det ville curl og Postman afvise forbindelsen, eller vi skulle slå kontrollen fra.
       - name: "Prepare HTTPS certificate - Integration Postman API Tests"
-        run: dotnet dev-certs https
+        run: |
+          dotnet dev-certs https
+          dotnet dev-certs https --export-path "$RUNNER_TEMP/aspnet-dev.pem" --format PEM --no-password
+          openssl x509 -in "$RUNNER_TEMP/aspnet-dev.pem" -out "$RUNNER_TEMP/aspnet-dev.crt"
+          sudo cp "$RUNNER_TEMP/aspnet-dev.crt" /usr/local/share/ca-certificates/aspnet-dev.crt
+          sudo update-ca-certificates
 
       ## 6.3 Postman sender kun HTTP-kald og måler ikke C#-koden. Koden kører i API-processen.
       ### dotnet-coverage collect starter derfor dotnet run, så kaldene bliver målt i den proces.
@@ -222,21 +236,22 @@ jobs:
       ## 6.4 curl venter på Postman-API'et, indtil GET /api/ready svarer.
       ### GET /api/ready har 3 ting: 1. Kræver ikke login, 2. Har ingen parametre, 3. Kører SELECT 1 på databasen.
       - name: "Wait for API - Integration Postman API Tests"
-        run: curl --insecure --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$API_BASE_URL/api/ready"
+        run: curl --fail --silent --show-error --retry 60 --retry-all-errors --retry-delay 2 --retry-max-time 150 "$API_BASE_URL/api/ready"
 
       ## 6.5 Kører Postman-collectionen. Mappen Tests indeholder de positive og negative API-tests.
       ### -i er mappen inde i postman/collections/TravelApp.
-      ### --insecure accepterer udviklingscertifikatet.
+      ### NODE_EXTRA_CA_CERTS er certifikatet fra trin 6.2. Postman CLI kører på Node og kontrollerer det.
       ### --no-report-events slår uploaden fra. CLI'en sender ikke hvilke tests der bestod og fejlede til Postman. GitHub viser stadig teksten i dette trins log.
       - name: "Run collection tests - Integration Postman API Tests"
-        uses: postmanlabs/postman-cli-action@v1
+        uses: postmanlabs/postman-cli-action@f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 # v1 (f4cd5fda93190809fff5a5ea6a9a5c5d3d8ef1e8 er tilføjet efter SonarCloud analysen)
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/aspnet-dev.crt
         with:
           postman-cli-version: "1.86.0"
           command: >-
             collection run postman/collections/TravelApp
             -i Tests
             --env-var baseUrl=${{ env.API_BASE_URL }}
-            --insecure
             --no-report-events
 
       ## 6.6 Stopper Postman-API'et fra trin 6.3 og skriver Cobertura-filen.
@@ -251,13 +266,13 @@ jobs:
       # 7 Reporting
       ### always() gør, at GitHub stadig må køre trinnet, efter et tidligere trin er fejlet. Uden den kigger GitHub slet ikke på filen, når jobbet allerede er rødt.
       ### hashFiles(...) != '' spørger, om filen findes. Den spørger ikke, om filen har indhold. En tom fil giver stadig et fingeraftryk. Kun en manglende fil giver ''.
-      ### danielpalme/ReportGenerator-GitHub-Action@5.5.11. Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
+      ### danielpalme/ReportGenerator-GitHub-Action version 5.5.11. (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen) Den læser Cobertura-filen i "reports" og skriver de valgte "reporttypes" i "targetdir".
 
       ## 7.1 Html- og TextSummary-rapport for C#-unit tests. Springer over, hvis coverage-filen mangler.
       ### Læser ci-results/unit-tests/coverage.cobertura.xml og skriver i ci-results/unit-tests/coverage-report.
       - name: "Generate unit coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/unit-tests/coverage.cobertura.xml
           targetdir: ci-results/unit-tests/coverage-report
@@ -267,7 +282,7 @@ jobs:
       ### Læser ci-results/integration-tests/database/coverage.cobertura.xml og skriver i ci-results/integration-tests/database/coverage-report.
       - name: "Generate database integration coverage report - Reporting"
         if: always() && hashFiles('ci-results/integration-tests/database/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/integration-tests/database/coverage.cobertura.xml
           targetdir: ci-results/integration-tests/database/coverage-report
@@ -277,7 +292,7 @@ jobs:
       ### Læser ci-results/integration-tests/postman/coverage.cobertura.xml og skriver i ci-results/integration-tests/postman/coverage-report.
       - name: "Generate Postman coverage report - Reporting"
         if: always() && hashFiles('ci-results/integration-tests/postman/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/integration-tests/postman/coverage.cobertura.xml
           targetdir: ci-results/integration-tests/postman/coverage-report
@@ -288,7 +303,7 @@ jobs:
       ### reporttypes tilføjer SonarQube, så SonarQube.xml bliver skrevet sammen med Html og TextSummary.
       - name: "Generate combined coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != '' && hashFiles('ci-results/integration-tests/database/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/**/coverage.cobertura.xml
           targetdir: ci-results/combined-coverage

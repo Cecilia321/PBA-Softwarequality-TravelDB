@@ -47,10 +47,10 @@ namespace TravelApp.API.Development
                         // Get the name of the collection
                         string collectionName = app.Configuration["Postman:CollectionName"] ?? throw new InvalidOperationException("Postman collection name is not configured.");
 
-                        // ProcessStartInfo is for starting the PowerShell script
-                        var processStartInfo = new ProcessStartInfo
+                        // ProcessStartInfo is for starting the PowerShell script.
+                        // Stien er absolut, så pwsh ikke findes via PATH. (Tilføjet efter SonarCloud analysen)
+                        ProcessStartInfo processStartInfo = new ProcessStartInfo
                         {
-                            FileName = "pwsh",
                             WorkingDirectory = app.Environment.ContentRootPath,
                             UseShellExecute = false,
                             CreateNoWindow = true,
@@ -59,6 +59,20 @@ namespace TravelApp.API.Development
                             StandardOutputEncoding = Encoding.UTF8,
                             StandardErrorEncoding = Encoding.UTF8
                         };
+
+                        if (OperatingSystem.IsWindows())
+                        {
+                            processStartInfo.FileName = @"C:\Program Files\PowerShell\7\pwsh.exe";
+                        }
+                        else
+                        {
+                            processStartInfo.FileName = "/usr/bin/pwsh";
+                        }
+
+                        if (File.Exists(processStartInfo.FileName) is false)
+                        {
+                            throw new InvalidOperationException($"Could not start Postman synchronization. PowerShell was not found at {processStartInfo.FileName}.");
+                        }
 
                         processStartInfo.ArgumentList.Add("-NoProfile");
                         processStartInfo.ArgumentList.Add("-NonInteractive");
