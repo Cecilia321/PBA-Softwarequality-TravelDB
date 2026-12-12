@@ -37,8 +37,6 @@ public class DeleteTripIntegrationTests : IAsyncLifetime
 
     public ValueTask DisposeAsync()
     {
-        // SuppressFinalize, så en senere nedarvet finalizer ikke skal kalde den selv. (Tilføjet efter SonarCloud analysen)
-        GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
     }
 
