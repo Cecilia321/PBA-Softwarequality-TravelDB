@@ -268,7 +268,7 @@ jobs:
       ### Læser ci-results/unit-tests/coverage.cobertura.xml og skriver i ci-results/unit-tests/coverage-report.
       - name: "Generate unit coverage report - Reporting"
         if: always() && hashFiles('ci-results/unit-tests/coverage.cobertura.xml') != ''
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.5.11
+        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # 5.5.11 (d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 er tilføjet efter SonarCloud analysen)
         with:
           reports: ci-results/unit-tests/coverage.cobertura.xml
           targetdir: ci-results/unit-tests/coverage-report
