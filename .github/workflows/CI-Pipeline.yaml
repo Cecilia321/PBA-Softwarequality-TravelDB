@@ -90,7 +90,7 @@ jobs:
       ### "/d:sonar.host.url" er SonarCloud.
       ### "/d:sonar.token" kommer fra GitHub secrets.
       ### "/d:sonar.coverageReportPaths" er SonarQube.xml fra trin 7.4.
-      ### "/d:sonar.coverage.exclusions" holder Angular og TravelDB.Setup ude af coverage-tallet.
+      ### "/d:sonar.coverage.exclusions" holder Angular, TravelDB.Setup og TravelApp.API/Development ude af coverage-tallet.
       ### "/d:sonar.exclusions" holder mapperne ude af hele analysen.
       - name: "Start SonarQube analysis - Build and static analysis"
         id: sonar_begin                           # Trin 7.5 kører end, når dette begin lykkedes.
@@ -103,7 +103,7 @@ jobs:
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.coverageReportPaths="ci-results/combined-coverage/SonarQube.xml" \
-            /d:sonar.coverage.exclusions="TravelApp.Frontend/**,TravelDB.Setup/**" \
+            /d:sonar.coverage.exclusions="TravelApp.Frontend/**,TravelDB.Setup/**,TravelApp.API/Development/**" \
             /d:sonar.exclusions="ci-results/**,**/node_modules/**,**/dist/**,**/coverage/**,.angular/**,**/.angular/**"
 
       ## 2.2 Henter NuGet-pakkerne, før solutionen bygges.
@@ -115,6 +115,8 @@ jobs:
         run: dotnet build PBA-Softwarequality-TravelDB.slnx --configuration Release --no-restore
 
       ## 2.4 Installerer de versioner fra lockfilen, som frontend-buildet bruger.
+      ### Lockfilen er package-lock.json. package.json nævner pakkerne, ofte som et interval.
+      ### Lockfilen skriver det præcise versionsnummer. npm ci installerer præcis det og ændrer ikke filen.
       - name: "Install Angular dependencies - Build and static analysis"
         working-directory: TravelApp.Frontend/travel-app-frontend
         run: npm ci
