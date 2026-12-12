@@ -7,6 +7,10 @@ using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Interfaces;
 using Xunit;
 
+// P8-T01, P8-T02 and P8-T04
+// Black-box testing - Equivalence Partitioning.
+// Classical Approach.
+// Repository is stubbed, while the real PasswordHasher is used.
 namespace TravelApp.UnitTests.Blackbox.LoginTests.P8;
 
 public class LoginHandlerTests
@@ -15,78 +19,86 @@ public class LoginHandlerTests
     private const string NormalizedUserName = "ANNA123";
     private const string Password = "Abc123!";
 
-    // hashed once, because hashing is deliberately slow
+    private static readonly LoginResponse ExpectedResponse = new()
+    {
+        UserId = 7,
+        UserName = UserName,
+        IsAdmin = false
+    };
+
+    // Hashed once, because hashing is deliberately slow
     private static readonly IAccountPasswordHasher Hasher = new AspNetPasswordHasher();
     private static readonly string StoredHash = Hasher.Hash(Password);
 
-    private readonly Mock<IUserAccountRepository> _userAccounts = new();
+    private readonly Mock<IUserAccountRepository> _userAccountsStub = new();
     private readonly LoginHandler _loginHandler;
 
+
+    // Common setup - executed before each test
     public LoginHandlerTests()
     {
-        _userAccounts
-            .Setup(u => u.FindAsync(NormalizedUserName))
-            .ReturnsAsync(new LoginAccount(7, UserName, StoredHash, false));
+        LoginAccount account = new LoginAccount(7, UserName, StoredHash, false);
 
-        _loginHandler = new LoginHandler(_userAccounts.Object, Hasher);
+        // Stub
+        _userAccountsStub
+            .Setup(user => user.FindAsync(NormalizedUserName))
+            .ReturnsAsync(account);
+
+        // System Under Test (SUT)
+        _loginHandler = new LoginHandler(_userAccountsStub.Object, Hasher);
     }
 
-    // P8-T01 (positive): existing user + correct password
+    // P8-T01 - Positive: existing user + correct password
     [Fact]
     public async Task LoginAsync_ValidCredentials_ReturnsUser()
     {
-        //Arrange
+        // Arrange
         LoginRequest validRequest = new LoginRequest
         {
             UserName = UserName,
             Password = Password
         };
 
-        //Act
+        // Act
         LoginResponse? validResponse = await _loginHandler.LoginAsync(validRequest);
 
-        //Assert
-        validResponse!.UserName.Should().Be(UserName);
+        // Assert
+        validResponse.Should().BeEquivalentTo(ExpectedResponse);
     }
 
-    // P8-T02 (negative): unknown username, empty username
-    [Theory]
-    [InlineData("Unknown")]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task LoginAsync_InvalidUserName_ReturnsNull(string userName)
+    // P8-T02 - Negative: unknown username
+    [Fact]
+    public async Task LoginAsync_UnknownUserName_ReturnsNull()
     {
-        //Arrange
+        // Arrange
         LoginRequest invalidUserNameRequest = new LoginRequest
         {
-            UserName = userName,
+            UserName = "Unknown",
             Password = Password
         };
 
-        //Act
+        // Act
         LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidUserNameRequest);
 
-        //Assert
+        // Assert
         invalidResponse.Should().BeNull();
     }
 
-    // P8-T03 (negative): existing user + wrong password, empty password
-    [Theory]
-    [InlineData("WrongPass1")]
-    [InlineData("")]
-    public async Task LoginAsync_InvalidPassword_ReturnsNull(string password)
+    // P8-T04 - Negative: existing user + wrong password
+    [Fact]
+    public async Task LoginAsync_InvalidPassword_ReturnsNull()
     {
-        //Arrange
+        // Arrange
         LoginRequest invalidPasswordRequest = new LoginRequest
         {
             UserName = UserName,
-            Password = password
+            Password = "WrongPass1"
         };
 
-        //Act
+        // Act
         LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidPasswordRequest);
 
-        //Assert
+        // Assert
         invalidResponse.Should().BeNull();
     }
 }

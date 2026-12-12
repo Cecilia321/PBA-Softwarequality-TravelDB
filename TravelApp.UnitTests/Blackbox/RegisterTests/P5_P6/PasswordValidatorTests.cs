@@ -4,7 +4,12 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 
 namespace TravelApp.UnitTests.Blackbox.RegisterTests.P5_P6;
 
-// P5 and P6 - Password validation.
+// P5 - Password length.
+// P6 - Allowed password characters.
+// Black-box Testing - Equivalence Partitioning and Boundary Value Analysis.
+// Classical Approach.
+// Partitioned Parameterised Tests.
+// No dependencies or test doubles.
 public class PasswordValidatorTests
 {
     // P5 - Valid password lengths

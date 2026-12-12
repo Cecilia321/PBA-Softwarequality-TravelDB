@@ -5,14 +5,11 @@ using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests.P10_P11_P12_P14_P16;
 
-// P10 - FR-13: A trip must contain between 0 and 100 destinations.
-// Classical approach:
-// Real business logic is used.
-// No mocks are needed because TripRules has no dependencies.
-
-// P11 - FR-17: The start date must be today or later.
-
-// P12 - FR-18: The end date must be at least one day after the start date.
+// P10, P11, P12, P14 and P16.
+// Black-box Testing - Equivalence Partitioning and Boundary Value Analysis.
+// Classical Approach.
+// Parameterised Tests.
+// No dependencies or test doubles.
 
 /// <summary>
 /// P14-T01
@@ -28,6 +25,7 @@ namespace TravelApp.UnitTests.Blackbox.TripsTests.P10_P11_P12_P14_P16;
 /// </summary>
 public class TripRulesTests
 {
+    #region P10
     // P10 - positive tests
     [Theory]
     [InlineData(0)]
@@ -62,7 +60,10 @@ public class TripRulesTests
         // Assert
         act.Should().Throw<TravelAppValidationException>();
     }
+    #endregion
 
+
+    #region P11
     // P11 - positive tests
     [Theory]
     [InlineData(0)]
@@ -113,7 +114,9 @@ public class TripRulesTests
         // Assert
         act.Should().NotThrow();
     }
+    #endregion
 
+    #region P12
     // P12 - positive tests
     [Theory]
     [InlineData(1)]
@@ -194,8 +197,10 @@ public class TripRulesTests
         // Assert
         act.Should().NotThrow();
     }
+    #endregion
 
 
+    #region P14
     // Test case: P14
     // Test level: Unit Test
     // Why: Varigheden er en ren regel uden afhængigheder. Derfor bruger vi Classical tilgang og ingen Mock eller Stub.
@@ -217,7 +222,9 @@ public class TripRulesTests
         // Assert
         actualDurationDays.Should().Be(expectedDurationDays);
     }
+    #endregion
 
+    #region P16
     // Test case: P16-T01, P16-T02, P16-T03
     // Test level: Unit Test
     // Why: Oprettelse beholder den givne status i TripRules. Reglen har ingen afhængigheder, så Classical tilgang passer.
@@ -285,6 +292,6 @@ public class TripRulesTests
         // Assert
         act.Should().Throw<TravelAppValidationException>();
     }
-
+    #endregion
 
 }

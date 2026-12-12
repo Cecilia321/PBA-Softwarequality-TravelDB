@@ -6,106 +6,84 @@ using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
-using TravelApp.BusinessLogic.Models;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Models;
+using Xunit;
+
+// P10 - Missing destinations (null).
+// Black-box Testing - Equivalence Partitioning.
+// Classical Approach (Sociable Unit Test).
+// External dependencies are stubbed, and FakeTimeProvider replaces the clock.
 
 namespace TravelApp.UnitTests.Blackbox.TripsTests.P10;
 
-/// <summary>Black-box tests for P10 (oprettelse af rejse, FR-13). P16 lives in <see cref="TripRulesTests"/>. P18-T01 and P18-T02 are integration tests. P17-T02 and P18-T03–T06 are Postman tests.</summary>
 public class CreateTripHandlerTests
 {
+    // Hardcoded test values
     private const int OwnerId = 15;
     private const int CreatedTripId = 101;
-    private const int CopenhagenId = 1;
 
-    private readonly Mock<IUserRepository> _users = new();
-    private readonly Mock<ITripRepository> _trips = new();
-    private readonly Mock<ICurrentUser> _currentUser = new();
-    private readonly GetExternalCityAndCountryHandler _cities;
-    private readonly FakeTimeProvider _clock;
+    // Test doubles replace external dependencies
+    private readonly Mock<IUserRepository> _usersStub = new();
+    private readonly Mock<ITripRepository> _tripsStub = new();
+    private readonly Mock<ICurrentUser> _currentUserStub = new();
+    private readonly Mock<IExternalLocationsClient> _locationsStub = new();
 
+    private readonly CreateTripHandler _handler;
+
+    // Common setup - executed before each test
     public CreateTripHandlerTests()
     {
-        int clockYear = 2026;
-        int clockMonth = 12;
-        int clockDay = 3;
-        DateTimeOffset clockTime = new DateTimeOffset(clockYear, clockMonth, clockDay, 0, 0, 0, TimeSpan.Zero);
-        _clock = new FakeTimeProvider(clockTime);
+        // Simulates an authenticated user
+        _currentUserStub
+            .Setup(user => user.UserId)
+            .Returns(OwnerId);
 
-        // Setup City and Country objects
-        ExternalCityDTO copenhagen = new ExternalCityDTO
-        {
-            ExternalCityId = CopenhagenId,
-            Name = "København",
-            CountryCode = "DK"
-        };
+        // Simulates that the user exists in the database
+        _usersStub
+            .Setup(users => users.UserExistsAsync(OwnerId))
+            .ReturnsAsync(true);
 
-        ExternalCountryDTO denmark = new ExternalCountryDTO
-        {
-            Name = "Denmark",
-            Alpha2Code = copenhagen.CountryCode,
-            Region = "Europe",
-            Subregion = "Northern Europe"
-        };
-
-        // Setup Mock for ExternalLocationsClient
-        Mock<IExternalLocationsClient> locations = new Mock<IExternalLocationsClient>();
-        locations
-            .Setup(client => client.GetCityByIdAsync(It.IsAny<int>()))
-            .ReturnsAsync((int id) => new ExternalCityDTO
-            {
-                ExternalCityId = id,
-                Name = $"By {id}",
-                CountryCode = copenhagen.CountryCode
-            });
-        locations
-            .Setup(client => client.GetCountryByCodeAsync(copenhagen.CountryCode))
-            .ReturnsAsync(denmark);
-
-        // Setup Mock for CurrentUser
-        _currentUser.Setup(user => user.UserId).Returns(OwnerId);
-        _users.Setup(users => users.UserExistsAsync(OwnerId)).ReturnsAsync(true);
-
-        // Setup Mock for TripRepository
-        _trips.Setup(trips => trips
-            .CreateTripForUserAndAddCitiesInATranscationAsync(It.IsAny<CreateTripDTO>(), OwnerId, It.IsAny<IReadOnlyList<ImportedCityDTO>>()))
+        // Simulates creating a trip in the database.
+        // Returns the expected trip ID when the destination list is empty.
+        _tripsStub
+            .Setup(trips => trips.CreateTripForUserAndAddCitiesInATranscationAsync(
+                It.IsAny<CreateTripDTO>(),
+                OwnerId,
+                It.Is<IReadOnlyList<ImportedCityDTO>>(cities => cities.Count == 0)))
             .ReturnsAsync(CreatedTripId);
 
-        _cities = new GetExternalCityAndCountryHandler(locations.Object);
+        // Uses the real handler without connecting to the external API
+        GetExternalCityAndCountryHandler cities =
+            new GetExternalCityAndCountryHandler(_locationsStub.Object);
+
+        // System Under Test (SUT).
+        // Dependencies are injected, and the system clock is replaced.
+        _handler = new CreateTripHandler(
+            _usersStub.Object,
+            _tripsStub.Object,
+            _currentUserStub.Object,
+            cities,
+            new FakeTimeProvider());
     }
 
-    // P10 - edgecase - positive test for Null
-    // valid partition: destinations missing (null) is treated as no destinations
+    // P10 - Positive: missing destinations
     [Fact]
     public async Task CreateTripAsync_WhenDestinationsAreNull_ShouldCreateTrip()
     {
         // Arrange
-        CreateTripHandler handler = new CreateTripHandler(_users.Object, _trips.Object, _currentUser.Object, _cities, _clock);
-
-        int startYear = 2026;
-        int startMonth = 12;
-        int startDay = 13;
-        DateTime startDate = new DateTime(startYear, startMonth, startDay);
-
-        int endYear = 2026;
-        int endMonth = 12;
-        int endDay = 18;
-        DateTime endDate = new DateTime(endYear, endMonth, endDay);
-
-        CreateTripRequest request = new CreateTripRequest()
+        // Create a valid request with a missing destination list
+        CreateTripRequest request = new CreateTripRequest
         {
             Status = TripStatus.Planned,
-            StartDate = startDate,
-            EndDate = endDate,
-            PlanNotes = "Besøg Tivoli",
-            ExperienceNotes = "God mad",
             ExternalCityIds = null!
         };
 
         // Act
-        CreateTripDTO trip = await handler.CreateTripAsync(request);
+        CreateTripDTO trip = await _handler.CreateTripAsync(request);
 
         // Assert
+        // Verify that the trip was successfully created with the expected ID
         trip.Id.Should().Be(CreatedTripId);
     }
 }

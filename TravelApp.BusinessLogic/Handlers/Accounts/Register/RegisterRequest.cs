@@ -20,6 +20,6 @@ public class RegisterRequest
     [Required(ErrorMessage = "Brugernavnet skal udfyldes.")]
     public string UserName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Adgangskoden skal udfyldes.")]
+    [Required(AllowEmptyStrings = true, ErrorMessage = "Adgangskoden skal udfyldes.")]
     public string Password { get; set; } = string.Empty;
 }

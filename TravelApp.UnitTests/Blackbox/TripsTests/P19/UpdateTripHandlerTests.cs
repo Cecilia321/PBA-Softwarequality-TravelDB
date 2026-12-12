@@ -7,96 +7,115 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
+using Xunit;
 
+// P19-T03, P19-T04, P19-T05 and P19-T06.
+// Black-box Testing - Equivalence Partitioning.
+// Classical Approach.
+// Repository and current user are stubbed.
+// FakeTimeProvider replaces the system clock.
 namespace TravelApp.UnitTests.Blackbox.TripsTests.P19;
 
-/// <summary>
-/// P19-T01 (Integration)
-/// P19-T02 (Integration)
-/// P19-T03
-/// P19-T04
-/// P19-T05
-/// P19-T06
-/// </summary>
 public class UpdateTripHandlerTests
 {
+    // Hardcoded test values
     private const int TripId = 101;
     private const int OwnerId = 15;
+    private const int OtherUserId = 16;
+    private const int UnknownTripId = 999;
 
-    private readonly Mock<ITripRepository> _trips = new();
-    private readonly Mock<ICurrentUser> _currentUser = new();
-    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+    private static readonly DateTime StartDate = new(2026, 12, 13);
+    private static readonly DateTime PastStartDate = new(2026, 12, 2);
 
-    // Test case: P19-T03
-    // Test level: Unit Test
-    // Why: Repositoryet giver handleren den gemte startdato, så vi kan
-    // kontrollere, at en slutdato på samme dag bliver afvist.
+    // Test doubles
+    private readonly Mock<ITripRepository> _tripsStub = new();
+    private readonly Mock<ICurrentUser> _currentUserStub = new();
+
+    private readonly UpdateTripHandler _handler;
+
+    // Common setup - executed before each test
+    public UpdateTripHandlerTests()
+    {
+        // Fixed date makes the tests independent of the system clock
+        FakeTimeProvider clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+
+        // Simulates an authenticated user without admin rights
+        _currentUserStub
+            .Setup(user => user.UserId)
+            .Returns(OwnerId);
+
+        _currentUserStub
+            .Setup(user => user.IsAdmin)
+            .Returns(false);
+
+        // Simulates an existing trip owned by the current user
+        _tripsStub
+            .Setup(trips => trips.GetTripOwnerIdAsync(TripId))
+            .ReturnsAsync((int?)OwnerId);
+
+        // System Under Test (SUT)
+        _handler = new UpdateTripHandler(
+            _tripsStub.Object,
+            _currentUserStub.Object,
+            clock);
+    }
+
+    // P19-T03 - Negative: end date equals existing start date
     [Fact]
     public async Task UpdateTripAsync_WhenEndDateEqualsStartDate_ShouldRejectUpdate()
     {
         // Arrange
-        DateTime startDate = new DateTime(2026, 12, 13);
+        TripDetailsDTO existingTrip = new TripDetailsDTO
+        {
+            Id = TripId,
+            StartDate = StartDate
+        };
 
-        _currentUser.Setup(user => user.UserId).Returns(OwnerId);
-        _trips.Setup(repository => repository.GetTripOwnerIdAsync(TripId)).ReturnsAsync((int?)OwnerId);
-        _trips.Setup(repository => repository.GetDetailsAsync(TripId)).ReturnsAsync(new TripDetailsDTO
-            {
-                Id = TripId,
-                StartDate = startDate,
-                EndDate = startDate.AddDays(2),
-                Status = TripStatus.Planned
-            });
-
-        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+        // Stub returns the existing trip from the database
+        _tripsStub
+            .Setup(trips => trips.GetDetailsAsync(TripId))
+            .ReturnsAsync(existingTrip);
 
         UpdateTripRequest request = new UpdateTripRequest
         {
-            EndDate = startDate
+            Status = TripStatus.Planned,
+            EndDate = StartDate
         };
 
         // Act
-        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
     }
 
-    // Test case: P19-T04
-    // Test level: Unit Test
-    // Why: FakeTimeProvider fastlåser dags dato, så vi kan kontrollere,
-    // at handleren afviser en ny startdato i går.
+    // P19-T04 - Negative: new start date is in the past
     [Fact]
     public async Task UpdateTripAsync_WhenNewStartDateIsInThePast_ShouldRejectUpdate()
     {
         // Arrange
-        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
-
         UpdateTripRequest request = new UpdateTripRequest
         {
-            StartDate = _clock.GetUtcNow().UtcDateTime.Date.AddDays(-1)
+            Status = TripStatus.Planned,
+            StartDate = PastStartDate
         };
 
         // Act
-        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppValidationException>();
     }
 
-    // Test case: P19-T05
-    // Test level: Unit Test
-    // Why: Repositoryet returnerer ingen ejer for rejse-ID'et, så vi kan
-    // kontrollere, at handleren melder rejsen som manglende.
+    // P19-T05 - Negative: trip does not exist
     [Fact]
     public async Task UpdateTripAsync_WhenTripDoesNotExist_ShouldThrowNotFound()
     {
         // Arrange
-        const int unknownTripId = 999;
-
-        _currentUser.Setup(user => user.UserId).Returns(OwnerId);
-        _trips.Setup(repository => repository.GetTripOwnerIdAsync(unknownTripId)).ReturnsAsync((int?)null);
-
-        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+        // Simulates a trip that does not exist in the database
+        _tripsStub
+            .Setup(trips => trips.GetTripOwnerIdAsync(UnknownTripId))
+            .ReturnsAsync((int?)null);
 
         UpdateTripRequest request = new UpdateTripRequest
         {
@@ -104,27 +123,21 @@ public class UpdateTripHandlerTests
         };
 
         // Act
-        Func<Task> act = () => handler.UpdateTripAsync(unknownTripId, request);
+        Func<Task> act = () => _handler.UpdateTripAsync(UnknownTripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppNotFoundException>();
     }
 
-    // Test case: P19-T06
-    // Test level: Unit Test
-    // Why: Vi simulerer en almindelig bruger og en anden ejer for at
-    // kontrollere, at handleren afviser redigeringen.
+    // P19-T06 - Negative: trip belongs to another user
     [Fact]
     public async Task UpdateTripAsync_WhenUserIsNeitherOwnerNorAdmin_ShouldThrowForbidden()
     {
         // Arrange
-        const int otherUserId = 16;
-
-        _currentUser.Setup(user => user.UserId).Returns(otherUserId);
-        _currentUser.Setup(user => user.IsAdmin).Returns(false);
-        _trips.Setup(repository => repository.GetTripOwnerIdAsync(TripId)).ReturnsAsync((int?)OwnerId);
-
-        UpdateTripHandler handler = new UpdateTripHandler(_trips.Object, _currentUser.Object, _clock);
+        // Changes the owner of the trip to another user
+        _tripsStub
+            .Setup(trips => trips.GetTripOwnerIdAsync(TripId))
+            .ReturnsAsync((int?)OtherUserId);
 
         UpdateTripRequest request = new UpdateTripRequest
         {
@@ -132,7 +145,7 @@ public class UpdateTripHandlerTests
         };
 
         // Act
-        Func<Task> act = () => handler.UpdateTripAsync(TripId, request);
+        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
 
         // Assert
         await act.Should().ThrowAsync<TravelAppForbiddenException>();
