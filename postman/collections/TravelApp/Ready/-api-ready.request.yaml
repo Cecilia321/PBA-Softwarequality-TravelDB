@@ -1,0 +1,10 @@
+$kind: http-request
+name: /api/ready
+description: ""
+url: "{{baseUrl}}/api/ready"
+method: GET
+headers:
+  Accept: text/plain
+settings: {}
+examples: ./.resources/-api-ready.resources/examples
+order: 1000
