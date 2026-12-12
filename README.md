@@ -9,9 +9,8 @@ The solution is a .NET 10 Web API. The code is split in the spirit of clean arch
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), running before you start the database
-- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) (`pwsh`), used when the API syncs the Postman collection
 
-Postman itself is optional. [Scalar](https://scalar.com/) is built into the API and is enough to try the endpoints in a browser. The Postman sync also expects the [Postman CLI](https://learning.postman.com/docs/developer/postman-cli/postman-cli-overview/). If `postman` is missing, the sync script tries to install Node.js and `postman-cli`.
+[Scalar](https://scalar.com/) is built into the API and is enough to try the endpoints in a browser. The API tests are the Postman collection `Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json`.
 
 ## Documentation
 
@@ -67,11 +66,7 @@ The browser opens Scalar. Protected endpoints use a cookie, and that cookie is o
 
 `POST /api/auth/register` and `POST /api/auth/login` are anonymous. The other routes expect that cookie.
 
-**Postman.** In Development, with `Postman:Enabled` set to `true`, the API syncs a collection named `TravelApp` when it starts. The script reads the live OpenAPI document and writes the collection under `postman/collections`. Import that collection in Postman, or open the local Postman workspace if you already use one.
-
-The sync needs `pwsh` and a Postman workspace file at `.postman/resources.yaml`. If either is missing, Scalar still works, and the API log shows `[PostmanSync]` with the reason.
-
-In Postman, send login first. Postman stores the session cookie and sends it on the next requests to `https://localhost:7189`.
+**Postman.** Import `Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json`. Set `baseUrl` to `https://localhost:7189`. Send login first. Postman stores the session cookie and sends it on the next requests.
 
 The endpoint groups are:
 
