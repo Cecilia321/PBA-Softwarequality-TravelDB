@@ -36,7 +36,7 @@ public class TestDatabaseService
         // Lokalt starter Compose containeren. I pipelinen kører GitHubs service-container allerede.
         if (string.IsNullOrWhiteSpace(githubPipelineConnectionString))
         {
-            await new DockerService().StartAsync();
+            await DockerService.StartAsync();
         }
 
         await DatabaseService.WaitUntilReadyAsync(masterConnectionString);

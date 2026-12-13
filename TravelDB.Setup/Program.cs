@@ -21,7 +21,6 @@ var travelDbConnectionString =
     $"TrustServerCertificate=True;" +
     $"Encrypt=False;";
 
-DockerService dockerService = new DockerService();
 MigrationService migrationService = new MigrationService();
 
 try
@@ -40,7 +39,7 @@ try
 
     // 1. Start Dcker - container
     Console.WriteLine("Starter SQL Server Docker-container...");
-    await dockerService.StartAsync();
+    await DockerService.StartAsync();
     Console.WriteLine("SQL Server Docker-container startet");
 
     // 2. Vent på SQL Server
