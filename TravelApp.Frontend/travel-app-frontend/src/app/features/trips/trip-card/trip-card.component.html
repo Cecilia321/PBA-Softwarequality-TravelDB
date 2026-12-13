@@ -5,11 +5,11 @@
   <h4>{{ title() }}</h4>
   <p class="text-secondary">
     @if (trip().startDate && trip().endDate) {
-      {{ trip().startDate | date:'dd/MM/yyyy':'UTC' }} – {{ trip().endDate | date:'dd/MM/yyyy':'UTC' }}
+      {{ formatCalendarDate(trip().startDate) }} – {{ formatCalendarDate(trip().endDate) }}
     } @else if (trip().startDate) {
-      Fra {{ trip().startDate | date:'dd/MM/yyyy':'UTC' }}
+      Fra {{ formatCalendarDate(trip().startDate) }}
     } @else if (trip().endDate) {
-      Til {{ trip().endDate | date:'dd/MM/yyyy':'UTC' }}
+      Til {{ formatCalendarDate(trip().endDate) }}
     } @else {
       Ingen datoer
     }
