@@ -24,9 +24,8 @@ public class AuthSignInServiceTests
         };
 
         AuthSignInService authSignInService = new AuthSignInService(httpContextAccessor);
-
-        ClaimsPrincipal sessionUser = new ClaimsPrincipal(
-            new ClaimsIdentity());
+        ClaimsIdentity claimsIdentity = new ClaimsIdentity();
+        ClaimsPrincipal sessionUser = new ClaimsPrincipal(claimsIdentity);
 
         // Act
         Func<Task> signInAction = () => authSignInService.SignInAsync(sessionUser);
