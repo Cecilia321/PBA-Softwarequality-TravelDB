@@ -29,6 +29,13 @@ public class EndToEndFixture : IAsyncLifetime
         EnsureBackendPortsAreAvailable();
         EnsureFrontendPortIsAvailable();
 
+        int installExitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
+
+        if (installExitCode != 0)
+        {
+            throw new InvalidOperationException($"Playwright kunne ikke installere Chromium (exitkode {installExitCode}).");
+        }
+
         string connectionString = ConnectionString;
 
         await TestDatabaseService.RecreateAsync(

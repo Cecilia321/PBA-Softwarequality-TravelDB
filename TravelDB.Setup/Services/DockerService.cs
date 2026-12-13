@@ -15,25 +15,12 @@ public class DockerService
         string composeFile = FindComposeFile();
 
         // Process.Start bruges til at starte en ny proces, i dette tilfælde Docker Compose, med de angivne argumenter.
-        // Stien er absolut, så docker ikke findes via PATH. (Tilføjet efter SonarCloud analysen)
+        // Docker findes via PATH.
         ProcessStartInfo startInfo = new ProcessStartInfo
         {
+            FileName = "docker",
             UseShellExecute = false
         };
-
-        if (OperatingSystem.IsWindows())
-        {
-            startInfo.FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe";
-        }
-        else
-        {
-            startInfo.FileName = "/usr/bin/docker";
-        }
-
-        if (File.Exists(startInfo.FileName) is false)
-        {
-            throw new Exception("Docker kunne ikke startes");
-        }
 
         startInfo.ArgumentList.Add("compose");
         startInfo.ArgumentList.Add("-f");
@@ -50,7 +37,7 @@ public class DockerService
 
         // WaitForExitAsync venter på, at processen afsluttes, før den fortsætter. Dette sikrer, at Docker-containeren er startet, før vi går videre.
         await proces.WaitForExitAsync();
-        
+
         if (proces.ExitCode != 0)
         {
             throw new Exception("Docker-containeren kunne ikke startes. " + "Kontroller at Docker Desktop kører.");
@@ -75,9 +62,9 @@ public class DockerService
             {
                 return path;
             }
-           //går "op" i mappestrukturen indtil den finder compose.yaml
-           directory = directory.Parent;
-            
+            //går "op" i mappestrukturen indtil den finder compose.yaml
+            directory = directory.Parent;
+
         }
         throw new FileNotFoundException("Kunne ikke finde compose.yaml.");
     }

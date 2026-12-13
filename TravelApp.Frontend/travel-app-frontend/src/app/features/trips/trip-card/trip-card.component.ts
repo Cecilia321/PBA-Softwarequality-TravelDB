@@ -1,12 +1,11 @@
 import { Component, computed, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { GetTripsResponse, GetVisitedCitiesResponse } from '../../../api';
 import { tripStatusClass, tripStatusLabel } from '../trip-status-display';
 
 @Component({
   selector: 'app-trip-card',
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink],
   host: { class: 'd-block h-100' },
   templateUrl: './trip-card.component.html'
 })
@@ -16,6 +15,15 @@ export class TripCardComponent {
   readonly visitedCities = input<GetVisitedCitiesResponse[]>([]);
   protected readonly statusLabel = tripStatusLabel;
   protected readonly statusClass = tripStatusClass;
+  protected formatCalendarDate(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+
+    const [year, month, day] = value.slice(0, 10).split('-');
+    return `${day}/${month}/${year}`;
+  }
+
   protected readonly title = computed(() => {
     const cities = this.trip().cities ?? [];
     if (cities.length === 0) {
