@@ -16,10 +16,9 @@ using TravelApp.IntegrationTests;
 namespace TravelApp.IntegrationTests.TripsTests.P20;
 
 /// <summary>
-/// P20-T01
+/// P20-T01 (Narrow Integration Test)
 /// P20-T02 (Postman)
 /// P20-T03 (Postman)
-/// P20-T04 (Postman)
 /// </summary>
 [Collection("Database")]
 public class DeleteTripIntegrationTests : IAsyncLifetime
