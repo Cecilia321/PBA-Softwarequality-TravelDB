@@ -6,14 +6,15 @@ api/api.ts
 api/auth.service.ts
 api/externalLocations.service.ts
 api/locations.service.ts
+api/ready.service.ts
 api/trips.service.ts
 api/users.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/createTripDTO.ts
 model/createTripRequest.ts
-model/createTripResponse.ts
 model/currentUserResponse.ts
 model/errorResponse.ts
 model/externalCityDTO.ts

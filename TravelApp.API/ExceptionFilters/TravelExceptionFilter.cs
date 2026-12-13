@@ -35,12 +35,23 @@ namespace TravelApp.API.ExceptionFilters
             Exception exception = context.Exception;
             int statusCode;
             string errorMessage;
+            string logMessage = string.Empty;
 
             switch (exception)
             {
                 case TravelAppValidationException validationException:
                     statusCode = StatusCodes.Status400BadRequest;
                     errorMessage = validationException.Message;
+                    break;
+
+                case TravelAppUnauthorizedException unauthorizedException:
+                    statusCode = StatusCodes.Status401Unauthorized;
+                    errorMessage = unauthorizedException.Message;
+                    break;
+
+                case TravelAppForbiddenException forbiddenException:
+                    statusCode = StatusCodes.Status403Forbidden;
+                    errorMessage = forbiddenException.Message;
                     break;
 
                 case TravelAppNotFoundException notFoundException:
@@ -53,10 +64,6 @@ namespace TravelApp.API.ExceptionFilters
                     errorMessage = conflictException.Message;
                     break;
 
-                case TravelAppForbiddenException forbiddenException:
-                    statusCode = StatusCodes.Status403Forbidden;
-                    errorMessage = forbiddenException.Message;
-                    break;
 
                 case UnauthorizedAccessException:
                     statusCode = StatusCodes.Status401Unauthorized;
@@ -66,22 +73,22 @@ namespace TravelApp.API.ExceptionFilters
                 case DbUpdateConcurrencyException concurrencyException:
                     statusCode = StatusCodes.Status409Conflict;
                     errorMessage = concurrencyException.Message;
-                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
-                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
+                    logMessage = $"{nameof(OnException)}: {errorMessage}";
+                    _logger.LogWarning(logMessage);
                     break;
 
                 case DbUpdateException updateException:
                     statusCode = StatusCodes.Status500InternalServerError;
                     errorMessage = updateException.Message;
-                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
-                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
+                    logMessage = $"{nameof(OnException)}: {errorMessage}";
+                    _logger.LogWarning(logMessage);
                     break;
 
                 case JsonException jsonException:
                     statusCode = StatusCodes.Status500InternalServerError;
                     errorMessage = jsonException.Message;
-                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
-                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
+                    logMessage = $"{nameof(OnException)}: {errorMessage}";
+                    _logger.LogWarning(logMessage);
                     break;
 
                 default:

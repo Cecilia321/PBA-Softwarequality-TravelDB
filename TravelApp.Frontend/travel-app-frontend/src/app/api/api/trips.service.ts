@@ -17,9 +17,9 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { CreateTripRequest } from '../model/createTripRequest';
+import { CreateTripDTO } from '../model/createTripDTO';
 // @ts-ignore
-import { CreateTripResponse } from '../model/createTripResponse';
+import { CreateTripRequest } from '../model/createTripRequest';
 // @ts-ignore
 import { ErrorResponse } from '../model/errorResponse';
 // @ts-ignore
@@ -174,9 +174,9 @@ export class TripsService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateTripResponse>;
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateTripResponse>>;
-    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateTripResponse>>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateTripDTO>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateTripDTO>>;
+    public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateTripDTO>>;
     public apiTripsPost(requestParameters: ApiTripsPostRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/plain' | 'application/json' | 'text/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         const createTripRequest = requestParameters?.createTripRequest;
         if (createTripRequest === null || createTripRequest === undefined) {
@@ -223,7 +223,7 @@ export class TripsService extends BaseService {
 
         let localVarPath = `/api/trips`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<CreateTripResponse>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<CreateTripDTO>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: createTripRequest,

@@ -1,5 +1,5 @@
+export * from './createTripDTO';
 export * from './createTripRequest';
-export * from './createTripResponse';
 export * from './currentUserResponse';
 export * from './errorResponse';
 export * from './externalCityDTO';

@@ -15,7 +15,7 @@ public class TripPageLoadTests : EndToEndTestBase
     public async Task MyTrips_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
     {
         // Arrange - Log ind med den seedede testbruger.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
 
         await Page.GotoAsync("/login");
@@ -46,7 +46,7 @@ public class TripPageLoadTests : EndToEndTestBase
     public async Task CreateTrip_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
     {
         // Arrange - Log ind og åbn rejselisten.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
 
         await Page.GotoAsync("/login");
@@ -85,7 +85,7 @@ public class TripPageLoadTests : EndToEndTestBase
     public async Task TripDetails_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
     {
         // Arrange - Log ind og åbn rejselisten.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
         const string planNotes = "Book hotel and plan sightseeing.";
 
@@ -125,7 +125,7 @@ public class TripPageLoadTests : EndToEndTestBase
     public async Task TripHistory_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
     {
         // Arrange - Log ind med den seedede testbruger.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
 
         await Page.GotoAsync("/login");

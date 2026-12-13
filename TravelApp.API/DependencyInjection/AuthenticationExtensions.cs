@@ -17,6 +17,7 @@ public static class AuthenticationExtensions
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<IAuthSignInService, AuthSignInService>();
 
         services.AddSingleton<IAccountPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<MemoryTicketStore>();

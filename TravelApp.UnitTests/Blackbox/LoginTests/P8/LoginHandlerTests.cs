@@ -3,6 +3,7 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Interfaces;
 using Xunit;
@@ -60,7 +61,7 @@ public class LoginHandlerTests
         };
 
         // Act
-        LoginResponse? validResponse = await _loginHandler.LoginAsync(validRequest);
+        LoginResponse validResponse = await _loginHandler.LoginAsync(validRequest);
 
         // Assert
         validResponse.Should().BeEquivalentTo(ExpectedResponse);
@@ -68,7 +69,7 @@ public class LoginHandlerTests
 
     // P8-T02 - Negative: unknown username
     [Fact]
-    public async Task LoginAsync_UnknownUserName_ReturnsNull()
+    public async Task LoginAsync_UnknownUserName_ThrowsUnauthorized()
     {
         // Arrange
         LoginRequest invalidUserNameRequest = new LoginRequest
@@ -78,15 +79,15 @@ public class LoginHandlerTests
         };
 
         // Act
-        LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidUserNameRequest);
+        Func<Task> act = () => _loginHandler.LoginAsync(invalidUserNameRequest);
 
         // Assert
-        invalidResponse.Should().BeNull();
+        await act.Should().ThrowAsync<TravelAppUnauthorizedException>();
     }
 
     // P8-T04 - Negative: existing user + wrong password
     [Fact]
-    public async Task LoginAsync_InvalidPassword_ReturnsNull()
+    public async Task LoginAsync_InvalidPassword_ThrowsUnauthorized()
     {
         // Arrange
         LoginRequest invalidPasswordRequest = new LoginRequest
@@ -96,9 +97,27 @@ public class LoginHandlerTests
         };
 
         // Act
-        LoginResponse? invalidResponse = await _loginHandler.LoginAsync(invalidPasswordRequest);
+        Func<Task> act = () => _loginHandler.LoginAsync(invalidPasswordRequest);
 
         // Assert
-        invalidResponse.Should().BeNull();
+        await act.Should().ThrowAsync<TravelAppUnauthorizedException>();
+    }
+
+    // P8-T03 - Negative: empty username (handler validation, parity with Register)
+    [Fact]
+    public async Task LoginAsync_EmptyUserName_ThrowsValidation()
+    {
+        // Arrange
+        LoginRequest request = new LoginRequest
+        {
+            UserName = "   ",
+            Password = Password
+        };
+
+        // Act
+        Func<Task> act = () => _loginHandler.LoginAsync(request);
+
+        // Assert
+        await act.Should().ThrowAsync<TravelAppValidationException>();
     }
 }
