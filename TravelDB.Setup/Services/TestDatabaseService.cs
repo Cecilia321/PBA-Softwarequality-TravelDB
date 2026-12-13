@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace TravelDb.Setup.Services;
 
-/// <summary>Creates a fresh, migrated database for integration tests.</summary>
+/// <summary>Creates a fresh, migrated database for automated tests.</summary>
 public class TestDatabaseService
 {
     /// <summary>Connection string for the test database.</summary>
@@ -22,29 +22,42 @@ public class TestDatabaseService
             return GetAppSettingsConnectionString();
         }
     }
-
-    /// <summary>Drops and recreates the test database and runs all scripts. Starts the local SQL Server container only when no CI connection string is set.</summary>
-    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
-    public static async Task RecreateAsync()
+    /// <summary>
+    /// Drops and recreates the specified test database and runs all scripts.
+    /// </summary>
+    public static async Task RecreateAsync(string connectionStringForTests, bool startDocker)
     {
-        string connectionStringForTests = ConnectionString;
         string masterConnectionString = GetMasterConnectionString(connectionStringForTests);
         string databaseName = GetDatabaseName(connectionStringForTests);
 
-        string? githubPipelineConnectionString = Environment.GetEnvironmentVariable("TRAVELAPP_TEST_CONNECTION_STRING");
+        if (databaseName is not ("TravelAppDB_Test" or "TravelAppDB_E2E" or "TravelDB_Integration" or "TravelDB_Postman"))
+        {
+            throw new InvalidOperationException("Only dedicated test databases may be recreated.");
+        }
 
-        // Lokalt starter Compose containeren. I pipelinen kører GitHubs service-container allerede.
-        if (string.IsNullOrWhiteSpace(githubPipelineConnectionString))
+        if (startDocker)
         {
             await DockerService.StartAsync();
         }
 
         await DatabaseService.WaitUntilReadyAsync(masterConnectionString);
-
         await DropIfExistsAsync(masterConnectionString, databaseName);
         await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
-
         MigrationService.Run(connectionStringForTests);
+    }
+
+
+    /// <summary>
+    /// Drops and recreates the test database and runs all scripts.
+    /// Starts the local SQL Server container only when no CI connection string is set.
+    /// </summary>
+    public static async Task RecreateAsync()
+    {
+        string? githubPipelineConnectionString = Environment.GetEnvironmentVariable("TRAVELAPP_TEST_CONNECTION_STRING");
+
+        bool startDocker = string.IsNullOrWhiteSpace(githubPipelineConnectionString);
+
+        await RecreateAsync(ConnectionString, startDocker);
     }
 
     private static string GetMasterConnectionString(string testConnectionString)

@@ -12,13 +12,22 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Playwright" Version="1.66.0" />
 		<PackageReference Include="Microsoft.Playwright.Xunit.v3" Version="1.66.0" />
-
-		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
 		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="Respawn" Version="7.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\TravelDB.Setup\TravelDB.Setup.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Xunit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\TravelDB.Setup\appsettings.json"
+              Link="appsettings.json"
+              CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
