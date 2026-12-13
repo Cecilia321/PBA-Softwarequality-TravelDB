@@ -15,20 +15,20 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
         // Hardcoded test values
         private const int TripId = 101;
         private const int OwnerId = 15;
-        private static readonly DateTime StartDate = new(2026, 12, 13);
 
         // Test doubles
         private readonly Mock<ITripRepository> _tripsStub = new();
         private readonly Mock<ICurrentUser> _currentUserStub = new();
+
+        // Fixed date makes the tests independent of the system clock
+        private readonly FakeTimeProvider _clock = new(
+            new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
 
         private readonly UpdateTripHandler _handler;
 
         // Common setup - executed before each test
         public UpdateTripHandlerTests()
         {
-            // Fixed date makes the tests independent of the system clock
-            FakeTimeProvider clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
-
             // Simulates an authenticated user without admin rights
             _currentUserStub
                 .Setup(user => user.UserId)
@@ -43,20 +43,11 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
                 .Setup(trips => trips.GetTripOwnerIdAsync(TripId))
                 .ReturnsAsync(OwnerId);
 
-            // Simulates the existing trip details
-            _tripsStub
-                .Setup(trips => trips.GetDetailsAsync(TripId))
-                .ReturnsAsync(new TripDetailsDTO
-                {
-                    StartDate = StartDate,
-                    EndDate = StartDate.AddDays(3)
-                });
-
             // System Under Test (SUT)
             _handler = new UpdateTripHandler(
                 _tripsStub.Object,
                 _currentUserStub.Object,
-                clock);
+                _clock);
         }
 
         // WB01-S1 - Only status is updated
@@ -89,15 +80,26 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
             actual.Should().BeEquivalentTo(expected);
         }
 
-        // WB01-S2 - Only EndDate is updated
+        // WB01-S2 - Only EndDate is updated.
         // Closer to London approach, verifies interaction with a mocked dependency.
         [Fact]
         public async Task UpdateTripAsync_WhenOnlyEndDateChanges_UpdatesOnlyEndDate()
         {
             // Arrange
+            DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+
+            // Simulates the existing trip dates
+            _tripsStub
+                .Setup(trips => trips.GetDetailsAsync(TripId))
+                .ReturnsAsync(new TripDetailsDTO
+                {
+                    StartDate = startDate,
+                    EndDate = startDate.AddDays(3)
+                });
+
             UpdateTripRequest request = new()
             {
-                EndDate = StartDate.AddDays(5)
+                EndDate = startDate.AddDays(5)
             };
 
             UpdateTripDTO expected = new()
@@ -119,12 +121,22 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
             actual.Should().BeEquivalentTo(expected);
         }
 
-        // WB01-S3 - Only PlanNotes is updated
+        // WB01-S3 - Only PlanNotes is updated.
         // Closer to London approach, verifies interaction with a mocked dependency.
         [Fact]
         public async Task UpdateTripAsync_WhenOnlyPlanNotesChanges_UpdatesOnlyPlanNotes()
         {
             // Arrange
+            DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+
+            // Simulates a trip that has not started yet
+            _tripsStub
+                .Setup(trips => trips.GetDetailsAsync(TripId))
+                .ReturnsAsync(new TripDetailsDTO
+                {
+                    StartDate = startDate
+                });
+
             UpdateTripRequest request = new()
             {
                 PlanNotes = "Updated notes"
