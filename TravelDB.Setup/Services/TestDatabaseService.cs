@@ -39,11 +39,10 @@ public class TestDatabaseService
             await new DockerService().StartAsync();
         }
 
-        DatabaseService databaseService = new DatabaseService();
-        await databaseService.WaitUntilReadyAsync(masterConnectionString);
+        await DatabaseService.WaitUntilReadyAsync(masterConnectionString);
 
         await DropIfExistsAsync(masterConnectionString, databaseName);
-        await databaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
+        await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
 
         new MigrationService().Run(connectionStringForTests);
     }

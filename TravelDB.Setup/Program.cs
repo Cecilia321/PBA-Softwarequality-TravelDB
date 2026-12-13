@@ -22,7 +22,6 @@ var travelDbConnectionString =
     $"Encrypt=False;";
 
 DockerService dockerService = new DockerService();
-DatabaseService databaseService = new DatabaseService();
 MigrationService migrationService = new MigrationService();
 
 try
@@ -46,12 +45,12 @@ try
 
     // 2. Vent på SQL Server
     Console.WriteLine("Venter på SQL Server...");
-    await databaseService.WaitUntilReadyAsync(masterConnectionString);
+    await DatabaseService.WaitUntilReadyAsync(masterConnectionString);
     Console.WriteLine("SQL Server er klar.");
 
     // 3. Opret databasen hvis den ikke findes 
     Console.WriteLine($"Kontrollerer database '{databaseName}'");
-    await databaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
+    await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
     Console.WriteLine($"Database '{databaseName}' er klar.");
 
     // 4. Kør DbUp migrations
