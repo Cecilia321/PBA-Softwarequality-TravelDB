@@ -5,6 +5,8 @@ using TravelApp.API.Auth;
 
 namespace TravelApp.UnitTests.Whitebox.AuthTests.WB02
 {
+    // Classical Approach (Sociable Unit Test).
+    // Uses real dependencies and verifies observable behaviour.
     public class CurrentUserTests
     {
         // WB02-1: Test that UserId throws UnauthorizedAccessException when HttpContext is null

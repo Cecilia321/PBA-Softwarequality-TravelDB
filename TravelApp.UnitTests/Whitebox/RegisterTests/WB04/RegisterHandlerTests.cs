@@ -64,7 +64,8 @@ public class RegisterHandlerTests
             clock);
     }
 
-    // WB04-S1 - Missing birthday
+    // WB04-S1 - Missing birthday.
+    // Classical approach, verifies observable behaviour.
     [Fact]
     public async Task RegisterAsync_WhenBirthdayIsMissing_ThrowsValidationException()
     {
@@ -81,7 +82,8 @@ public class RegisterHandlerTests
         await act.Should().ThrowExactlyAsync<TravelAppValidationException>();
     }
 
-    // WB04-S2 - Future birthday
+    // WB04-S2 - Future birthday.
+    // Classical approach, verifies observable behaviour.
     [Fact]
     public async Task RegisterAsync_WhenBirthdayIsInFuture_ThrowsValidationException()
     {

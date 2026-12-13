@@ -150,6 +150,7 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
         }
 
         // WB01-S4 - Trip disappears between lookups, throws exception
+        // Classical approach, verifies observable behaviour.
         [Fact]
         public async Task UpdateTripAsync_WhenTripDisappearsBetweenLookups_ThrowsNotFoundException()
         {
