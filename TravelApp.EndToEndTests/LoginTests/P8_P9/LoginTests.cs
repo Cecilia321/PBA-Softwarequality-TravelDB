@@ -7,7 +7,7 @@ namespace TravelApp.EndToEndTests.LoginTests.P8_P9;
 public class LoginTests : EndToEndTestBase
 {
     // Loginoplysninger til den seedede testbruger.
-    private const string UserName = "anna.test";
+    private const string UserName = "anna_test";
     private const string Password = "TravelDemo!Anna2026";
 
     // P8-T01 - FR-02: Login med gyldige legitimationsoplysninger.

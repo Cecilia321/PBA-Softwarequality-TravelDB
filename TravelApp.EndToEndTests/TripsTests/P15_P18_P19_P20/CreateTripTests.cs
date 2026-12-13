@@ -12,7 +12,7 @@ public class CreateTripTests : EndToEndTestBase
     public async Task CreateTrip_WhenUserSubmitsValidTrip_ShouldShowSavedTripAfterReload()
     {
         // Arrange - Klargør testdata og log ind.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
         const string planNotes = "Planlagt testrejse";
 
@@ -52,7 +52,7 @@ public class CreateTripTests : EndToEndTestBase
     public async Task EditTrip_WhenPlanNotesAreChanged_ShouldShowSavedNotesAfterReload()
     {
         // Arrange - Log ind og opret testens egen rejse.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
         const string originalNotes = "Oprindelig rejseplan";
         const string updatedNotes = "Opdateret rejseplan";
@@ -91,7 +91,7 @@ public class CreateTripTests : EndToEndTestBase
     public async Task DeleteTrip_WhenUserConfirmsDeletion_ShouldRemoveTripFromList()
     {
         // Arrange - Log ind og opret en rejse, der skal slettes.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
         const string planNotes = "Rejse til sletning";
 
@@ -133,7 +133,7 @@ public class CreateTripTests : EndToEndTestBase
     public async Task CompleteTrip_WhenUserSavesCompletedStatus_ShouldShowTripInHistory()
     {
         // Arrange - Log ind og åbn rejseformularen.
-        const string userName = "anna.test";
+        const string userName = "anna_test";
         const string password = "TravelDemo!Anna2026";
         const string planNotes = "Rejse til København";
         const string experienceNotes = "En god rejse til København";

@@ -5,6 +5,10 @@ namespace TravelApp.BusinessLogic.Auth
     {
         /// <summary>Gets the user id.</summary>
         public int UserId { get; }
+
+        /// <summary>Gets the user name.</summary>
+        public string UserName { get; }
+
         /// <summary>Gets whether is admin.</summary>
         public bool IsAdmin { get; }
     }

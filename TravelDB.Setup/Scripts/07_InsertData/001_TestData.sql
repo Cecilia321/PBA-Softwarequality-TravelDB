@@ -319,8 +319,8 @@ BEGIN TRY
         )
     SELECT
         u.UserId,
-        N'anna.test',
-        N'ANNA.TEST',
+        N'anna_test',
+        N'ANNA_TEST',
         N'AQAAAAIAAYagAAAAENekIzggAUbAKqLrEqKV4nF6PH7tRT0VZFZ2vJHh3UW2CbotG2reTzmCP6EuqmX1+w==',
         0
     FROM @Users u
@@ -328,7 +328,7 @@ BEGIN TRY
       AND NOT EXISTS (
           SELECT 1
           FROM dbo.UserAccount
-          WHERE NormalizedUserName = N'ANNA.TEST'
+          WHERE NormalizedUserName = N'ANNA_TEST'
       );
 
     -- Oliver
@@ -342,8 +342,8 @@ BEGIN TRY
         )
     SELECT
         u.UserId,
-        N'oliver.test',
-        N'OLIVER.TEST',
+        N'oliver_test',
+        N'oliver_test',
         N'AQAAAAIAAYagAAAAEKEGH5emS9mq/92psze05c3F2p2kCjCI4ej18SYpEDWKWia54fYIukmekaUSoFEQ1Q==',
         1
     FROM @Users u
@@ -351,7 +351,7 @@ BEGIN TRY
       AND NOT EXISTS (
           SELECT 1
           FROM dbo.UserAccount
-          WHERE NormalizedUserName = N'OLIVER.TEST'
+          WHERE NormalizedUserName = N'oliver-test'
       );
 
     --------------------------------------------------

@@ -12,7 +12,6 @@
 export interface UpdateTripRequest { 
     startDate?: string | null;
     endDate?: string | null;
-    isCompleted?: boolean | null;
     status?: UpdateTripRequest.StatusEnum | null;
     planNotes?: string | null;
     experienceNotes?: string | null;

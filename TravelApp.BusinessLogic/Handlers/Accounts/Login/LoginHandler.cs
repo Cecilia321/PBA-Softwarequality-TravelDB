@@ -1,4 +1,6 @@
 ﻿using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.DTOs.Accounts;
+using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Login;
@@ -9,7 +11,9 @@ public class LoginHandler
     private readonly IUserAccountRepository _userAccounts;
     private readonly IAccountPasswordHasher _passwords;
 
-    /// <summary>Initializes a new CreateCityHandler instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="LoginHandler"/> class.</summary>
+    /// <param name="userAccounts">Repository for account lookups.</param>
+    /// <param name="passwords">Password verification service.</param>
     public LoginHandler(IUserAccountRepository userAccounts, IAccountPasswordHasher passwords)
     {
         _userAccounts = userAccounts;
@@ -17,26 +21,38 @@ public class LoginHandler
     }
 
     /// <summary>Verifies the credentials of a user account.</summary>
-    public async Task<LoginResponse?> LoginAsync(LoginRequest request)
+    /// <param name="request">The login credentials.</param>
+    /// <returns>The authenticated user profile.</returns>
+    /// <exception cref="TravelAppValidationException">Thrown when the user name or password format is invalid.</exception>
+    /// <exception cref="TravelAppUnauthorizedException">Thrown when the credentials do not match a known account.</exception>
+    public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {
         PasswordValidator.Validate(request.Password);
 
-        string normalizedUserName = request.UserName.Trim().ToUpperInvariant();
+        string userName = request.UserName?.Trim() ?? string.Empty;
 
-        var account = await _userAccounts.FindAsync(normalizedUserName);
+        UserNameValidator.Validate(userName);
+
+        string normalizedUserName = userName.ToUpperInvariant();
+
+        LoginAccount? account = await _userAccounts.FindAsync(normalizedUserName);
 
         bool passwordMatches = _passwords.Verify(account?.PasswordHash, request.Password);
 
-        if (account is null || !passwordMatches)
+        bool credentialsAreInvalid = account is null || passwordMatches is false;
+
+        if (credentialsAreInvalid)
         {
-            return null;
+            throw new TravelAppUnauthorizedException("Ugyldigt brugernavn eller adgangskode.");
         }
 
-        return new LoginResponse
+        LoginResponse response = new LoginResponse
         {
-            UserId = account.UserId,
+            UserId = account!.UserId,
             UserName = account.UserName,
             IsAdmin = account.IsAdmin
         };
+
+        return response;
     }
 }
