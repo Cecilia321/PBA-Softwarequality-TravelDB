@@ -21,8 +21,6 @@ var travelDbConnectionString =
     $"TrustServerCertificate=True;" +
     $"Encrypt=False;";
 
-MigrationService migrationService = new MigrationService();
-
 try
 {
     // CI kalder dette, når Postman eller end-to-end skal have en ny database.
@@ -54,7 +52,7 @@ try
 
     // 4. Kør DbUp migrations
     Console.WriteLine("Kører database-scripts...");
-    migrationService.Run(travelDbConnectionString); //med docker : travelDbConnectionString
+    MigrationService.Run(travelDbConnectionString); //med docker : travelDbConnectionString
     Console.WriteLine("Databaseopdateringen blev gennemført!");
 
     // 6. Opsætning færdig

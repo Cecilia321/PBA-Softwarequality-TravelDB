@@ -44,7 +44,7 @@ public class TestDatabaseService
         await DropIfExistsAsync(masterConnectionString, databaseName);
         await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
 
-        new MigrationService().Run(connectionStringForTests);
+        MigrationService.Run(connectionStringForTests);
     }
 
     private static string GetMasterConnectionString(string testConnectionString)
