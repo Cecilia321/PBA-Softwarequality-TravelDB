@@ -13,18 +13,16 @@ using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
 namespace TravelApp.IntegrationTests.TripsTests.P19;
 
 /// <summary>
-/// P19-T01
-/// P19-T02 
-/// P19-T03 (Postman)
-/// P19-T04 (Postman)
-/// P19-T05 (Postman)
-/// P19-T06 (Postman)
-/// P19-T07 (Postman)
+/// P19-T01 (Narrow Integration Test)
+/// P19-T02 (Narrow Integration Test)
+/// P19-T03 (Unit Test)
+/// P19-T04 (Unit Test)
+/// P19-T05 (Unit Test)
+/// P19-T06 (Unit Test og Postman)
 /// </summary>
 [Collection("Database")]
 public class UpdateTripIntegrationTests : IAsyncLifetime
