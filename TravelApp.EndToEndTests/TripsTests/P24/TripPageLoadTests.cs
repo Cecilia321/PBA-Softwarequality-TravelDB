@@ -1,122 +1,161 @@
-﻿using System.Diagnostics;
+﻿using Microsoft.Playwright;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
-using Microsoft.Playwright;
-using Microsoft.Playwright.Xunit.v3;
-using Xunit;
+using TravelApp.EndToEndTests.Setup;
 
 namespace TravelApp.EndToEndTests.TripsTests.P24;
-/// <summary>
-/// P24-T01
-/// P24-T02
-/// P24-T03
-/// P24-T04
-/// </summary>
-public class TripPageLoadTests : PageTest
+
+[Collection("EndToEnd")]
+public class TripPageLoadTests : EndToEndTestBase
 {
     private const int MaximumLoadTimeMs = 3000;
 
-    public override BrowserNewContextOptions ContextOptions()
+    // P24-T01 - NFR-04: Mine rejser indlæses på højst 3 sekunder.
+    [Fact]
+    public async Task MyTrips_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
     {
-        return new BrowserNewContextOptions
-        {
-            BaseURL = "https://localhost:4200",
-            IgnoreHTTPSErrors = true
-        };
-    }
-
-    // Test case: P24-T01–P24-T04
-    // Test level: End-to-End Performance Test
-    // Why: Vi måler fra klik på linket, til sidens indhold er synligt,
-    // og kontrollerer, at hver side indlæses på højst 3000 ms under normale forhold.
-    [Theory]
-    [InlineData("Mine rejser")]        // P24-T01
-    [InlineData("Opret rejse")]        // P24-T02
-    [InlineData("Rejsedetaljer")]      // P24-T03
-    [InlineData("Min rejsehistorik")]  // P24-T04
-    public async Task Page_WhenUserClicksLink_ShouldLoadWithinThreeSeconds(string pageName)
-    {
-        // Arrange
+        // Arrange - Log ind med den seedede testbruger.
         const string userName = "anna.test";
         const string password = "TravelDemo!Anna2026";
 
         await Page.GotoAsync("/login");
-        await Page.Locator("#username").FillAsync(userName);
-        await Page.Locator("#password").FillAsync(password);
-        await Page.Locator("button[type='submit']").ClickAsync();
-        await Page.WaitForURLAsync("**/profile");
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log ind", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/profile");
 
-        ILocator myTripsLink = Page.GetByRole(AriaRole.Link, new()
-        {
-            Name = "Mine rejser",
-            Exact = true
-        });
+        ILocator link = Page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "Mine rejser", Exact = true });
 
-        if (pageName is "Opret rejse" or "Rejsedetaljer")
-        {
-            await myTripsLink.ClickAsync();
-        }
+        await Expect(link).ToBeVisibleAsync();
 
-        (ILocator Link, ILocator[] ReadyElements) navigation = pageName switch
-        {
-            "Mine rejser" => (
-                myTripsLink,
-                [
-                    Page.Locator("app-trip-card")
-                        .Or(Page.GetByText("Der er ingen rejser at vise.", new() { Exact = true }))
-                        .First
-                ]),
-
-            "Opret rejse" => (
-                Page.GetByRole(AriaRole.Link, new() { Name = "+ Opret rejse", Exact = true }),
-                [
-                    Page.GetByRole(AriaRole.Heading, new() { Name = "Opret en ny rejse", Exact = true }),
-                    Page.GetByRole(AriaRole.Button, new() { Name = "Opret rejse", Exact = true })
-                ]),
-
-            "Rejsedetaljer" => (
-                Page.GetByRole(AriaRole.Link, new() { Name = "Se rejse", Exact = true }).First,
-                [
-                    Page.GetByRole(AriaRole.Heading, new() { Name = "Rejsedetaljer", Exact = true })
-                ]),
-
-            "Min rejsehistorik" => (
-                Page.Locator("nav a[href='/history']"),
-                [
-                    Page.GetByRole(AriaRole.Heading, new()
-                    {
-                        Name = "Min rejsehistorik",
-                        Exact = true
-                    }),
-                Page.Locator(".stat-card")
-                    .Filter(new() { HasText = "Afsluttede rejser" })
-                    .Locator("h2")
-                    .Filter(new() { HasTextRegex = new Regex(@"^\s*\d+\s*$") }),
-                Page.Locator(".stat-card")
-                    .Filter(new() { HasText = "Besøgte lande" })
-                    .Locator("h2")
-                    .Filter(new() { HasTextRegex = new Regex(@"^\s*\d+\s*$") }),
-                Page.Locator(".stat-card")
-                    .Filter(new() { HasText = "Besøgte byer" })
-                    .Locator("h2")
-                    .Filter(new() { HasTextRegex = new Regex(@"^\s*\d+\s*$") })
-            ]),
-
-            _ => throw new ArgumentOutOfRangeException(nameof(pageName), pageName, "Ukendt side.")
-        };
-
-        var (link, readyElements) = navigation;
-        await link.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-
-        // Act
+        // Act - Mål tiden fra klik til rejselisten er indlæst.
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         await link.ClickAsync();
-        await Task.WhenAll(readyElements.Select(element => element.WaitForAsync(new() { State = WaitForSelectorState.Visible })));
+
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Næste", Exact = true })).ToBeVisibleAsync();
 
         stopwatch.Stop();
-        double loadTimeMs = stopwatch.Elapsed.TotalMilliseconds;
 
-        // Assert
-        Assert.True(loadTimeMs <= MaximumLoadTimeMs, $"{pageName} indlæste på {loadTimeMs:F1} ms. Grænsen er {MaximumLoadTimeMs} ms.");
+        // Assert - Kontrollér, at tidsgrænsen overholdes.
+        Assert.True(stopwatch.Elapsed.TotalMilliseconds <= MaximumLoadTimeMs, $"Mine rejser indlæste på {stopwatch.Elapsed.TotalMilliseconds:F1} ms.");
+    }
+
+    // P24-T02 - NFR-04: Opret rejse indlæses på højst 3 sekunder.
+    [Fact]
+    public async Task CreateTrip_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
+    {
+        // Arrange - Log ind og åbn rejselisten.
+        const string userName = "anna.test";
+        const string password = "TravelDemo!Anna2026";
+
+        await Page.GotoAsync("/login");
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log ind", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/profile");
+
+        await Page.GetByRole(AriaRole.Navigation)
+            .GetByRole(AriaRole.Link, new() { Name = "Mine rejser", Exact = true }).ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Næste", Exact = true }))
+            .ToBeVisibleAsync();
+
+        ILocator link = Page.GetByRole(AriaRole.Link, new() { Name = "+ Opret rejse", Exact = true });
+
+        await Expect(link).ToBeVisibleAsync();
+
+        // Act - Mål tiden fra klik til rejseformularen vises.
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        await link.ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Opret rejse", Exact = true }))
+            .ToBeVisibleAsync();
+
+        stopwatch.Stop();
+
+        // Assert - Kontrollér, at tidsgrænsen overholdes.
+        Assert.True(stopwatch.Elapsed.TotalMilliseconds <= MaximumLoadTimeMs,
+            $"Opret rejse indlæste på {stopwatch.Elapsed.TotalMilliseconds:F1} ms.");
+    }
+
+    // P24-T03 - NFR-04: Rejsedetaljer indlæses på højst 3 sekunder.
+    [Fact]
+    public async Task TripDetails_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
+    {
+        // Arrange - Log ind og åbn rejselisten.
+        const string userName = "anna.test";
+        const string password = "TravelDemo!Anna2026";
+        const string planNotes = "Book hotel and plan sightseeing.";
+
+        await Page.GotoAsync("/login");
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log ind", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/profile");
+
+        await Page.GetByRole(AriaRole.Navigation)
+            .GetByRole(AriaRole.Link, new() { Name = "Mine rejser", Exact = true }).ClickAsync();
+
+        // Find en bestemt eksisterende rejse fra Seed Data.
+        ILocator link = Page.Locator("article")
+            .Filter(new() { HasText = planNotes })
+            .GetByRole(AriaRole.Link, new() { Name = "Se rejse", Exact = true });
+
+        await Expect(link).ToBeVisibleAsync();
+
+        // Act - Mål tiden fra klik til rejsens detaljer vises.
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        await link.ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Rejsedetaljer", Exact = true }))
+            .ToBeVisibleAsync();
+
+        stopwatch.Stop();
+
+        // Assert - Kontrollér, at tidsgrænsen overholdes.
+        Assert.True(stopwatch.Elapsed.TotalMilliseconds <= MaximumLoadTimeMs,
+            $"Rejsedetaljer indlæste på {stopwatch.Elapsed.TotalMilliseconds:F1} ms.");
+    }
+
+    // P24-T04 - NFR-04: Min rejsehistorik indlæses på højst 3 sekunder.
+    [Fact]
+    public async Task TripHistory_WhenUserClicksLink_ShouldLoadWithinThreeSeconds()
+    {
+        // Arrange - Log ind med den seedede testbruger.
+        const string userName = "anna.test";
+        const string password = "TravelDemo!Anna2026";
+
+        await Page.GotoAsync("/login");
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log ind", Exact = true }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/profile");
+
+        ILocator link = Page.GetByRole(AriaRole.Navigation)
+            .GetByRole(AriaRole.Link, new() { Name = "Rejsehistorik", Exact = true });
+
+        await Expect(link).ToBeVisibleAsync();
+
+        // Act - Mål tiden fra klik til rejsehistorikkens data vises.
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        await link.ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Min rejsehistorik", Exact = true }))
+            .ToBeVisibleAsync();
+
+        // Vent på, at alle tre statistikker viser tal frem for placeholders.
+        await Expect(Page.Locator(".stat-card h2:visible")
+            .Filter(new() { HasTextRegex = new Regex(@"^\s*\d+\s*$") }))
+            .ToHaveCountAsync(3);
+
+        stopwatch.Stop();
+
+        // Assert - Kontrollér, at tidsgrænsen overholdes.
+        Assert.True(stopwatch.Elapsed.TotalMilliseconds <= MaximumLoadTimeMs,
+            $"Min rejsehistorik indlæste på {stopwatch.Elapsed.TotalMilliseconds:F1} ms.");
     }
 }

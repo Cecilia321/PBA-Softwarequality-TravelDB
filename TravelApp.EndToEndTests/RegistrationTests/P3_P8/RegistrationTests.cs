@@ -1,75 +1,102 @@
 ﻿using Microsoft.Playwright;
-using Microsoft.Playwright.Xunit.v3;
+using TravelApp.EndToEndTests.Setup;
 
 namespace TravelApp.EndToEndTests.RegistrationTests.P3_P8;
 
-/// <summary>End-to-end-test for registrering og login som ny bruger.</summary>
-public class RegistrationTests : PageTest
-{
-    public override BrowserNewContextOptions ContextOptions()
-    {
-        return new BrowserNewContextOptions
-        {
-            BaseURL = "https://localhost:4200",
-            IgnoreHTTPSErrors = true
-        };
-    }
+// P3-T01 - FR-01, FR-07: Oprettelse af bruger med gyldige oplysninger.
+// P8-T01 - FR-02: Login med gyldige legitimationsoplysninger.
+// End-to-End UI Testing - Happy Path.
 
-    // En ny bruger vælger en hjemby, opretter sin konto og ser sin profil efter login.
+[Collection("EndToEnd")]
+public class RegistrationTests : EndToEndTestBase
+{
     [Fact]
     public async Task Register_WhenNewUserSignsIn_ShouldShowTheCreatedProfile()
     {
-        // Arrange - Brug et nyt brugernavn ved hver kørsel.
+        // Arrange - Klargør gyldige registreringsoplysninger.
         const string firstName = "Playwright";
         const string lastName = "Testbruger";
         const string password = "TravelTest42!";
+        const string birthday = "2000-05-15";
+        const string homeCity = "Copenhagen";
+        const string countryCode = "DK";
+
+        // Genererer et unikt brugernavn til den nye bruger.
         string userName = $"e2e_{Guid.NewGuid():N}"[..20];
         string expectedFullName = $"{firstName} {lastName}";
 
         await Page.GotoAsync("/register");
 
-        // Act - Udfyld registreringsformularen og vælg København som hjemby.
-        await Page.Locator("#firstName").FillAsync(firstName);
-        await Page.Locator("#lastName").FillAsync(lastName);
-        await Page.Locator("#birthday").FillAsync("2000-05-15");
-        await Page.Locator("#homeCity").FillAsync("Copenhagen");
-        await Page.Locator("#homeCountryCode").FillAsync("DK");
+        // Act - Udfyld brugerens personlige oplysninger.
+        await Page.GetByLabel("Fornavn").FillAsync(firstName);
+        await Page.GetByLabel("Efternavn").FillAsync(lastName);
+        await Page.GetByLabel("Fødselsdato").FillAsync(birthday);
 
-        var citySearch = Page.Locator("app-external-city-search");
-        await citySearch.GetByRole(AriaRole.Button, new()
+        // Søg efter hjembyen gennem den eksterne API.
+        await Page.GetByLabel("Bynavn").FillAsync(homeCity);
+        await Page.GetByLabel("Landekode").FillAsync(countryCode);
+
+        await Page.GetByRole(AriaRole.Button, new()
         {
             Name = "Søg",
             Exact = true
         }).ClickAsync();
 
-        var copenhagenResult = citySearch.Locator(".list-group-item").Filter(new()
+        // Find det korrekte søgeresultat for København i Danmark.
+        ILocator cityResult = Page.Locator(".list-group-item").Filter(new()
         {
-            Has = Page.GetByText("Copenhagen – DK", new() { Exact = true })
+            HasText = $"{homeCity} – {countryCode}"
         });
 
-        await copenhagenResult.GetByRole(AriaRole.Button).ClickAsync();
+        await cityResult.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Vælg",
+            Exact = true
+        }).ClickAsync();
 
-        await Page.Locator("#registerUsername").FillAsync(userName);
-        await Page.Locator("#registerPassword").FillAsync(password);
+        // Udfyld loginoplysninger og opret brugerprofilen.
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+
         await Page.GetByRole(AriaRole.Button, new()
         {
             Name = "Opret profil",
             Exact = true
         }).ClickAsync();
 
-        // Log ind gennem formularen med den konto, testen lige har oprettet.
-        await Page.WaitForURLAsync("**/login");
-        await Page.Locator("#username").FillAsync(userName);
-        await Page.Locator("#password").FillAsync(password);
-        await Page.Locator("button[type='submit']").ClickAsync();
+        // Kontrollér, at registreringen viderestiller til login.
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/login");
 
-        // Assert - Kontrollér, at den nye brugers fulde navn vises på profilen.
-        var profileName = Page.GetByRole(AriaRole.Heading, new()
+        // Log ind med den konto, testen netop har oprettet.
+        await Page.GetByLabel("Brugernavn").FillAsync(userName);
+        await Page.GetByLabel("Adgangskode").FillAsync(password);
+
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Log ind",
+            Exact = true
+        }).ClickAsync();
+
+        // Assert - Kontrollér, at brugeren sendes til sin profil.
+        await Expect(Page).ToHaveURLAsync("https://localhost:4200/profile");
+
+        // Kontrollér, at brugerens fulde navn er gemt korrekt.
+        await Expect(Page.GetByRole(AriaRole.Heading, new()
         {
             Name = expectedFullName,
             Exact = true
-        });
+        })).ToBeVisibleAsync();
 
-        await Expect(profileName).ToBeVisibleAsync();
+        // Kontrollér, at det korrekte brugernavn vises.
+        await Expect(Page.GetByText(userName, new()
+        {
+            Exact = true
+        })).ToBeVisibleAsync();
+
+        // Kontrollér, at brugerens valgte hjemby er gemt korrekt.
+        await Expect(Page.GetByText("Hjemby: Copenhagen, Denmark", new()
+        {
+            Exact = true
+        })).ToBeVisibleAsync();
     }
 }
