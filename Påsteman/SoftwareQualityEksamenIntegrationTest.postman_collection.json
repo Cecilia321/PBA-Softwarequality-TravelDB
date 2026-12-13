@@ -1,9 +1,10 @@
 {
   "info": {
-    "_postman_id": "43889e56-fb7e-4047-88dc-722ddcee86ad",
+    "_postman_id": "dda82022-e997-4c63-a659-9c154c9a84e2",
     "name": "SoftwareQualityEksamenIntegrationTest",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "42818030"
+    "_exporter_id": "41643416",
+    "_collection_link": "https://go.postman.co/collection/41643416-dda82022-e997-4c63-a659-9c154c9a84e2?source=collection_link"
   },
   "item": [
     {
@@ -589,20 +590,35 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "// Tester [Required] på Password i LoginRequest.cs.",
-                      "",
+                      "// Tester PasswordValidator.Validate i LoginHandler.cs.",
                       "pm.test(\"Login_WhenPasswordIsEmpty_ShouldReturn400\", function () {",
                       "    // Arrange",
                       "    const expected = 400;",
                       "    const expectedError = \"Adgangskoden skal udfyldes.\";",
-                      "",
+                      "    ",
                       "    // Act",
                       "    const actual = pm.response.code;",
-                      "    const actualErrors = pm.response.json().error;",
-                      "",
+                      "    const actualError = pm.response.json().error;",
+                      "    ",
                       "    // Assert",
                       "    pm.expect(actual).to.equal(expected);",
-                      "    pm.expect(actualErrors).to.equal(expectedError);",
+                      "    pm.expect(actualError).to.equal(expectedError);",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// P8-T01 efterlader en session. Uden en logout svarer Login med 409, før PasswordValidator kører.",
+                      "",
+                      "const baseUrl = pm.variables.get(\"baseUrl\");",
+                      "",
+                      "await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
                       "});"
                     ]
                   }
@@ -4020,7 +4036,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "https://localhost:7189"
     }
   ]
 }
