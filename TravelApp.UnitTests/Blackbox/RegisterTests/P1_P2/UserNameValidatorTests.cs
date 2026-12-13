@@ -4,8 +4,12 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 
 namespace TravelApp.UnitTests.Blackbox.RegisterTests.P1_P2;
 
-//P1: User name must be between 4 and 30 characters long (inclusive). - vi tester isoleret forretningsregel. - classic approach 
-//P2: User name may only contain letters, numbers, and underscores.
+// P1 - Username length.
+// P2 - Allowed username characters.
+// Black-box Testing - Equivalence Partitioning and Boundary Value Analysis.
+// Classical Approach.
+// Partitioned Parameterised Tests.
+// No dependencies or test doubles.
 public class UserNameValidatorTests
 {
 
@@ -90,7 +94,7 @@ public class UserNameValidatorTests
     [InlineData("[[[[")]        // P2-T10
     [InlineData("''''")]        // P2-T11
     [InlineData("🌍🌍🌍🌍")]   // P2-T12
-    [InlineData("\n\n\n\n")]    // P2-T13
+    [InlineData("Travel\n")]    // P2-T13
     [InlineData("Travel!")]     // P2-T14
     [InlineData("Travel 123")]  // P2-T15
     [InlineData("Travel@123")]  // P2-T16
