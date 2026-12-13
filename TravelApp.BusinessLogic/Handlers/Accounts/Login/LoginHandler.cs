@@ -19,6 +19,8 @@ public class LoginHandler
     /// <summary>Verifies the credentials of a user account.</summary>
     public async Task<LoginResponse?> LoginAsync(LoginRequest request)
     {
+        PasswordValidator.Validate(request.Password);
+
         string normalizedUserName = request.UserName.Trim().ToUpperInvariant();
 
         var account = await _userAccounts.FindAsync(normalizedUserName);
