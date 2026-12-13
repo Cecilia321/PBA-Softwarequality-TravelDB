@@ -12,6 +12,9 @@ public class EndToEndFixture : IAsyncLifetime
     private Process? backendProcess;
     private Process? frontendProcess;
 
+    /// <summary>Installs Chromium for Playwright and starts the backend and frontend.</summary>
+    private static readonly string[] ChromiumInstallArguments = ["install", "chromium"];
+
     /// <summary>Connection string for the E2E test database.</summary>
     public static string ConnectionString
     {
@@ -29,7 +32,8 @@ public class EndToEndFixture : IAsyncLifetime
         EnsureBackendPortsAreAvailable();
         EnsureFrontendPortIsAvailable();
 
-        int installExitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
+        // Install Chromium for Playwright. This is necessary for running browser tests.
+        int installExitCode = Microsoft.Playwright.Program.Main(ChromiumInstallArguments);
 
         if (installExitCode != 0)
         {

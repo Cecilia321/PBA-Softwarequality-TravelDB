@@ -13,12 +13,36 @@ public class DockerService
     public static async Task StartAsync()
     {
         string composeFile = FindComposeFile();
+        string dockerPath;
+
+        if (OperatingSystem.IsWindows())
+        {
+            dockerPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                "Docker", "Docker", "resources", "bin", "docker.exe");
+
+            if (!File.Exists(dockerPath))
+            {
+                dockerPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Programs", "DockerDesktop", "resources", "bin", "docker.exe");
+            }
+        }
+        else
+        {
+            dockerPath = "/usr/bin/docker";
+        }
+
+        if (!File.Exists(dockerPath))
+        {
+            throw new FileNotFoundException("Docker CLI blev ikke fundet.", dockerPath);
+        }
 
         // Process.Start bruges til at starte en ny proces, i dette tilfælde Docker Compose, med de angivne argumenter.
-        // Docker findes via PATH.
+        // Docker startes via den absolutte sti til installationen.
         ProcessStartInfo startInfo = new ProcessStartInfo
         {
-            FileName = "docker",
+            FileName = dockerPath,
             UseShellExecute = false
         };
 
@@ -62,10 +86,11 @@ public class DockerService
             {
                 return path;
             }
+
             //går "op" i mappestrukturen indtil den finder compose.yaml
             directory = directory.Parent;
-
         }
+
         throw new FileNotFoundException("Kunne ikke finde compose.yaml.");
     }
 }
