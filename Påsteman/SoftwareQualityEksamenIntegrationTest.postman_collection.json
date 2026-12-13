@@ -607,6 +607,22 @@
                       "});"
                     ]
                   }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// P8-T01 efterlader en session. Uden en logout svarer Login med 409, før PasswordValidator kører.",
+                      "",
+                      "const baseUrl = pm.variables.get(\"baseUrl\");",
+                      "",
+                      "await pm.sendRequest({",
+                      "    url: baseUrl + \"/api/auth/logout\",",
+                      "    method: \"POST\"",
+                      "});"
+                    ]
+                  }
                 }
               ],
               "request": {
