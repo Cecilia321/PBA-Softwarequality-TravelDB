@@ -29,6 +29,9 @@ public partial class TravelDbContext : DbContext
 
     public virtual DbSet<VwUserProfile> VwUserProfiles { get; set; }
 
+    // Kolonnerne laves én gang, så de ikke bygges forfra hver gang modellen sættes op. (Tilføjet efter SonarCloud analysen)
+    private static readonly string[] TripStopIndexColumns = new string[] { "TripId", "CityId" };
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<City>(entity =>
@@ -58,7 +61,7 @@ public partial class TravelDbContext : DbContext
                     {
                         j.HasKey("CityId", "TripId");
                         j.ToTable("TripStop");
-                        j.HasIndex(new[] { "TripId", "CityId" }, "IX_TripStop_TripId");
+                        j.HasIndex(TripStopIndexColumns, "IX_TripStop_TripId");
                         j.IndexerProperty<int>("CityId").HasColumnName("City_Id");
                         j.IndexerProperty<int>("TripId").HasColumnName("Trip_Id");
                     });

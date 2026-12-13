@@ -5,6 +5,8 @@ using Respawn.Graph;
 using TravelApp.DataAccess.Data;
 using TravelDb.Setup.Services;
 
+namespace TravelApp.IntegrationTests;
+
 /// <summary>Provides a SQL Server test database fixture for integration tests.</summary>
 /// <remarks>Initializes the test database and supports resetting it between tests. The DbUp SchemaVersions table
 /// is preserved during resets.
@@ -22,7 +24,8 @@ public class DatabaseFixture : IAsyncLifetime
     private Respawner _respawner;
 
     /// <summary>Connection string for "TravelAppDB_Test".</summary>
-    public string ConnectionString
+    // Den læser kun en statisk værdi, så den behøver ikke et objekt. (Tilføjet efter SonarCloud analysen)
+    public static string ConnectionString
     { 
         get { return TestDatabaseService.ConnectionString; } 
     }
@@ -31,7 +34,7 @@ public class DatabaseFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         // Drops TravelAppDB_Test, creates it again, and runs the SQL scripts once for this test run.
-        await new TestDatabaseService().RecreateAsync();
+        await TestDatabaseService.RecreateAsync();
 
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();

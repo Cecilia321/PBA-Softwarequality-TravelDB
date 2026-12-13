@@ -9,7 +9,8 @@ public class DockerService
     /// <summary>Finds compose.yaml and starts the SQL Server container.</summary>
     /// <exception cref="Exception">Thrown when Docker cannot start or the container fails to start.</exception>
     //Finder compose.yaml og starter Docker-containeren.
-    public async Task StartAsync()
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static async Task StartAsync()
     {
         string composeFile = FindComposeFile();
 

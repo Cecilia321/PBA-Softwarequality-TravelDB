@@ -11,7 +11,8 @@ public class DatabaseService
     /// <exception cref="TimeoutException">Thrown when SQL Server is not ready within 60 seconds.</exception>
     //WaitUntilReady tester forbindelsen til SQL Server ved at forsøge at åbne en forbindelse. 
     //Hvis forbindelsen ikke can åbnes, venter den i 2 sekunder og prøver igen, indtil timeout-perioden på 60 sekunder er nået.
-    public async Task WaitUntilReadyAsync(string connectionString)
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static async Task WaitUntilReadyAsync(string connectionString)
     {
         TimeSpan timeout = TimeSpan.FromSeconds(60);
         DateTime startTime = DateTime.UtcNow;
@@ -39,7 +40,8 @@ public class DatabaseService
     /// <param name="databaseName">The database to create.</param>
     //CreateDatabaseIfMissingAsync laver en ny database, hvis den ikke allerede findes. 
     //Den bruger master-databasen til at kontrollere, om databasen eksisterer, og opretter den, hvis den ikke gør.
-    public async Task CreateDatabaseIfMissingAsync(string masterConnectionString, string databaseName)
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static async Task CreateDatabaseIfMissingAsync(string masterConnectionString, string databaseName)
     {
         // Opretter en forbindelse til master-databasen
         await using SqlConnection connection = new SqlConnection(masterConnectionString);

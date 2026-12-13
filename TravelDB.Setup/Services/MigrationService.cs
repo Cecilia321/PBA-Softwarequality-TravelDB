@@ -11,7 +11,8 @@ public class MigrationService
     /// <summary>Runs the embedded SQL scripts that are not already applied.</summary>
     /// <param name="connectionString">The SQL Server connection string for TravelDb.</param>
     /// <exception cref="Exception">Thrown when a database script fails.</exception>
-    public void Run(string connectionString)
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static void Run(string connectionString)
     {
         //opretter en opgraderingsinstans. til databaseændringer.
         var upgrader = DeployChanges.To

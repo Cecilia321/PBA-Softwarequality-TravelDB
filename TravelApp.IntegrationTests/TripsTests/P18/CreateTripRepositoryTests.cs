@@ -13,6 +13,7 @@ using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
+using TravelApp.IntegrationTests;
 
 namespace TravelApp.IntegrationTests.TripsTests.P18;
 
