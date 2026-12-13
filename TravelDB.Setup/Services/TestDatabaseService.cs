@@ -24,7 +24,8 @@ public class TestDatabaseService
     }
 
     /// <summary>Drops and recreates the test database and runs all scripts. Starts the local SQL Server container only when no CI connection string is set.</summary>
-    public async Task RecreateAsync()
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static async Task RecreateAsync()
     {
         string connectionStringForTests = ConnectionString;
         string masterConnectionString = GetMasterConnectionString(connectionStringForTests);

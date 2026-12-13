@@ -32,7 +32,7 @@ try
     if (args.Contains("--test-database"))
     {
         Console.WriteLine("Kører test-databaseopsætning...");
-        await new TestDatabaseService().RecreateAsync();
+        await TestDatabaseService.RecreateAsync();
         Console.WriteLine("Testdatabasen er klar.");
         return 0;
     }

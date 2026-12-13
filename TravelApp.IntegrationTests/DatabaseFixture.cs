@@ -34,7 +34,7 @@ public class DatabaseFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         // Drops TravelAppDB_Test, creates it again, and runs the SQL scripts once for this test run.
-        await new TestDatabaseService().RecreateAsync();
+        await TestDatabaseService.RecreateAsync();
 
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
