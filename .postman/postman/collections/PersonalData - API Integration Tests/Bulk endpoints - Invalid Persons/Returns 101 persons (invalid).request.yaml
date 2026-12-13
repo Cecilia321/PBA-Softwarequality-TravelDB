@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/api/personal-data/persons?count=101"
-method: GET
-queryParams:
-  count: "101"
-order: 2000

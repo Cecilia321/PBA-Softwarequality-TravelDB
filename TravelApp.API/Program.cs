@@ -2,7 +2,6 @@ using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using TravelApp.API.Auth;
 using TravelApp.API.DependencyInjection;
-using TravelApp.API.Development;
 using TravelApp.API.ExceptionFilters;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DependencyInjection;
@@ -55,8 +54,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-// Automatic Postman collection synchronization
-app.UsePostmanSynchronization();
 
 await app.RunAsync();

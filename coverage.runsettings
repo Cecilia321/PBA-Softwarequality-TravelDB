@@ -8,12 +8,6 @@
         <ModulePath>.*TravelApp\.DataAccess\.dll$</ModulePath>
       </Include>
     </ModulePaths>
-    <!-- TravelApp.API/Development måles ikke. Mappen synkroniserer kun Postman lokalt. -->
-    <Sources>
-      <Exclude>
-        <Source>.*[/\\]TravelApp\.API[/\\]Development[/\\].*</Source>
-      </Exclude>
-    </Sources>
     <IncludeTestAssembly>False</IncludeTestAssembly>
     <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
     <EnableStaticManagedInstrumentation>False</EnableStaticManagedInstrumentation>
