@@ -24,7 +24,8 @@ public class TestDatabaseService
     }
 
     /// <summary>Drops and recreates the test database and runs all scripts. Starts the local SQL Server container only when no CI connection string is set.</summary>
-    public async Task RecreateAsync()
+    // Metoden bruger ingen felter på objektet. (Tilføjet efter SonarCloud analysen)
+    public static async Task RecreateAsync()
     {
         string connectionStringForTests = ConnectionString;
         string masterConnectionString = GetMasterConnectionString(connectionStringForTests);
@@ -35,16 +36,15 @@ public class TestDatabaseService
         // Lokalt starter Compose containeren. I pipelinen kører GitHubs service-container allerede.
         if (string.IsNullOrWhiteSpace(githubPipelineConnectionString))
         {
-            await new DockerService().StartAsync();
+            await DockerService.StartAsync();
         }
 
-        DatabaseService databaseService = new DatabaseService();
-        await databaseService.WaitUntilReadyAsync(masterConnectionString);
+        await DatabaseService.WaitUntilReadyAsync(masterConnectionString);
 
         await DropIfExistsAsync(masterConnectionString, databaseName);
-        await databaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
+        await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
 
-        new MigrationService().Run(connectionStringForTests);
+        MigrationService.Run(connectionStringForTests);
     }
 
     private static string GetMasterConnectionString(string testConnectionString)

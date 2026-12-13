@@ -11,6 +11,7 @@ using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
+using TravelApp.IntegrationTests;
 
 // P7 - NFR-03: Secure password storage.
 namespace TravelApp.IntegrationTests.AuthTests.P7

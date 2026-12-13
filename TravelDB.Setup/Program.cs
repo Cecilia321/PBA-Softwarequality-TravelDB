@@ -21,10 +21,6 @@ var travelDbConnectionString =
     $"TrustServerCertificate=True;" +
     $"Encrypt=False;";
 
-DockerService dockerService = new DockerService();
-DatabaseService databaseService = new DatabaseService();
-MigrationService migrationService = new MigrationService();
-
 try
 {
     // CI kalder dette, når Postman eller end-to-end skal have en ny database.
@@ -32,7 +28,7 @@ try
     if (args.Contains("--test-database"))
     {
         Console.WriteLine("Kører test-databaseopsætning...");
-        await new TestDatabaseService().RecreateAsync();
+        await TestDatabaseService.RecreateAsync();
         Console.WriteLine("Testdatabasen er klar.");
         return 0;
     }
@@ -41,22 +37,22 @@ try
 
     // 1. Start Dcker - container
     Console.WriteLine("Starter SQL Server Docker-container...");
-    await dockerService.StartAsync();
+    await DockerService.StartAsync();
     Console.WriteLine("SQL Server Docker-container startet");
 
     // 2. Vent på SQL Server
     Console.WriteLine("Venter på SQL Server...");
-    await databaseService.WaitUntilReadyAsync(masterConnectionString);
+    await DatabaseService.WaitUntilReadyAsync(masterConnectionString);
     Console.WriteLine("SQL Server er klar.");
 
     // 3. Opret databasen hvis den ikke findes 
     Console.WriteLine($"Kontrollerer database '{databaseName}'");
-    await databaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
+    await DatabaseService.CreateDatabaseIfMissingAsync(masterConnectionString, databaseName);
     Console.WriteLine($"Database '{databaseName}' er klar.");
 
     // 4. Kør DbUp migrations
     Console.WriteLine("Kører database-scripts...");
-    migrationService.Run(travelDbConnectionString); //med docker : travelDbConnectionString
+    MigrationService.Run(travelDbConnectionString); //med docker : travelDbConnectionString
     Console.WriteLine("Databaseopdateringen blev gennemført!");
 
     // 6. Opsætning færdig

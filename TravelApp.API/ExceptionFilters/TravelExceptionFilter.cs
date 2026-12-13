@@ -66,19 +66,22 @@ namespace TravelApp.API.ExceptionFilters
                 case DbUpdateConcurrencyException concurrencyException:
                     statusCode = StatusCodes.Status409Conflict;
                     errorMessage = concurrencyException.Message;
-                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
+                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
                     break;
 
                 case DbUpdateException updateException:
                     statusCode = StatusCodes.Status500InternalServerError;
                     errorMessage = updateException.Message;
-                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
+                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
                     break;
 
                 case JsonException jsonException:
                     statusCode = StatusCodes.Status500InternalServerError;
                     errorMessage = jsonException.Message;
-                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
+                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
                     break;
 
                 default:
@@ -91,7 +94,8 @@ namespace TravelApp.API.ExceptionFilters
                     {
                         errorMessage = exception.Message;
                     }
-                    _logger.LogWarning($"{nameof(OnException)}: {errorMessage}");
+                    // Skabelonen er fast, så loggen kan samle ens fejl. (Tilføjet efter SonarCloud analysen)
+                    _logger.LogWarning("{Operation}: {ErrorMessage}", nameof(OnException), errorMessage);
                     break;
             }
 
