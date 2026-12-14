@@ -17,6 +17,10 @@ namespace TravelApp.IntegrationTests.Blackbox.UserTests.P4;
 // P4-T01: Delete a user without trips.
 // P4-T02: Delete a user with five trips.
 
+/// <summary>
+/// P4-T01
+/// P4-T02
+/// </summary>
 [Collection("Database")]
 public class DeleteUserIntegrationTests : IAsyncLifetime
 {
@@ -39,8 +43,9 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // P4-T01 - FR-12
-    // Positive test: A user without trips must be deleted.
+    // Test case: P4-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database for at sikre, at brugerens profil og konto slettes korrekt.
     [Fact]
     public async Task DeleteUserAsync_WhenUserHasNoTrips_ShouldDeleteUserAndAccount()
     {
@@ -110,9 +115,10 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
     }
 
 
-    // P4-T02 - FR-12
-    // Positive test: Deleting a user must delete all five
-    // of their trips without deleting another user's data.
+    // Test case: P4-T02
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database for at sikre, at brugerens profil, konto og rejser slettes,
+    // uden at andre brugeres data slettes.
     [Fact]
     public async Task DeleteUserAsync_WhenUserHasFiveTrips_ShouldDeleteUserAndOwnTrips()
     {

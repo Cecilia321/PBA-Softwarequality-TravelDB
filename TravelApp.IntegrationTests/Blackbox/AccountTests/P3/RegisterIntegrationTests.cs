@@ -16,6 +16,16 @@ namespace TravelApp.IntegrationTests.Blackbox.AccountTests.P3;
 
 //P3 - T01: Successful registration with profile information.
 //P3 - T07: Registration with a duplicate username.
+
+/// <summary>
+/// P3-T01 (Integration Test and Postman)
+/// P3-T02 (Postman)
+/// P3-T03 (Postman)
+/// P3-T04 (Postman)
+/// P3-T05 (Postman)
+/// P3-T06 (Postman)
+/// P3-T07
+/// </summary>
 [Collection("Database")]
 public class RegisterIntegrationTests : IAsyncLifetime
 {
@@ -76,8 +86,9 @@ public class RegisterIntegrationTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-
-    // P3-T01 - Positive test: A user with valid registration data must be stored with the correct account and profile information.
+    // Test case: P3-T01
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database for at sikre, at brugeren oprettes med de korrekte konto- og profiloplysninger.
     [Fact]
     public async Task RegisterAsync_WhenRegistrationDataIsValid_ShouldStoreUserWithProfile()
     {
@@ -142,7 +153,9 @@ public class RegisterIntegrationTests : IAsyncLifetime
         userCount.Should().Be(1);
     }
 
-    // P3-T07 - A duplicate username must be rejected without - creating an additional account or user profile.
+    // Test case: P3-T07
+    // Test level: Narrow Integration Test
+    // Why: Vi bruger en rigtig database for at sikre, at et eksisterende brugernavn afvises, uden at der oprettes en ekstra konto eller profil.
     [Fact]
     public async Task RegisterAsync_WhenUserNameAlreadyExists_ShouldRejectRegistration()
     {

@@ -17,8 +17,8 @@ using TravelApp.DataAccess.SQLRepositories;
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P19;
 
 /// <summary>
-/// P19-T01 (Narrow Integration Test)
-/// P19-T02 (Narrow Integration Test)
+/// P19-T01 
+/// P19-T02
 /// P19-T03 (Unit Test)
 /// P19-T04 (Unit Test)
 /// P19-T05 (Unit Test)

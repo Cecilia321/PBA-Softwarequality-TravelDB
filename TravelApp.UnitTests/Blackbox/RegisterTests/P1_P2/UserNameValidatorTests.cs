@@ -10,6 +10,26 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests.P1_P2;
 // Classical Approach.
 // Partitioned Parameterised Tests.
 // No dependencies or test doubles.
+
+/// <summary>
+/// P1
+/// P2-T01
+/// P2-T02
+/// P2-T03
+/// P2-T04
+/// P2-T05
+/// P2-T06
+/// P2-T07
+/// P2-T08
+/// P2-T09
+/// P2-T10
+/// P2-T11
+/// P2-T12
+/// P2-T13
+/// P2-T14
+/// P2-T15
+/// P2-T16
+/// </summary>
 public class UserNameValidatorTests
 {
 

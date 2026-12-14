@@ -10,6 +10,25 @@ namespace TravelApp.UnitTests.Blackbox.RegisterTests.P5_P6;
 // Classical Approach.
 // Partitioned Parameterised Tests.
 // No dependencies or test doubles.
+
+/// <summary>
+/// P5
+/// P6-T01
+/// P6-T02
+/// P6-T03
+/// P6-T04
+/// P6-T05
+/// P6-T06
+/// P6-T07
+/// P6-T08
+/// P6-T09
+/// P6-T10
+/// P6-T11
+/// P6-T12
+/// P6-T13
+/// P6-T14
+/// P6-T15
+/// </summary>
 public class PasswordValidatorTests
 {
     // P5 - Valid password lengths

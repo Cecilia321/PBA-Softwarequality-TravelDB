@@ -15,7 +15,7 @@ using TravelApp.DataAccess.SQLRepositories;
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P20;
 
 /// <summary>
-/// P20-T01 (Narrow Integration Test)
+/// P20-T01
 /// P20-T02 (Postman)
 /// P20-T03 (Postman)
 /// </summary>

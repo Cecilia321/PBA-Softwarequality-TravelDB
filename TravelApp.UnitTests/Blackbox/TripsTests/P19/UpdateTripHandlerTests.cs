@@ -15,6 +15,12 @@ using TravelApp.BusinessLogic.Models;
 // FakeTimeProvider replaces the system clock.
 namespace TravelApp.UnitTests.Blackbox.TripsTests.P19;
 
+/// <summary>
+/// P19-T03
+/// P19-T04
+/// P19-T05
+/// P19-T06
+/// </summary>
 public class UpdateTripHandlerTests
 {
     // Hardcoded test values
@@ -59,7 +65,9 @@ public class UpdateTripHandlerTests
             clock);
     }
 
-    // P19-T03 - Negative: end date equals existing start date
+    // Test case: P19-T03
+    // Test level: Unit Test
+    // Why: Classical Approach. Vi bruger en stub til at levere rejsens startdato og verificerer, at en ugyldig slutdato afvises.
     [Fact]
     public async Task UpdateTripAsync_WhenEndDateEqualsStartDate_ShouldRejectUpdate()
     {
@@ -88,7 +96,9 @@ public class UpdateTripHandlerTests
         await act.Should().ThrowAsync<TravelAppValidationException>();
     }
 
-    // P19-T04 - Negative: new start date is in the past
+    // Test case: P19-T04
+    // Test level: Unit Test
+    // Why: Vi bruger FakeTimeProvider for at sikre, at en startdato i fortiden afvises.
     [Fact]
     public async Task UpdateTripAsync_WhenNewStartDateIsInThePast_ShouldRejectUpdate()
     {
@@ -106,7 +116,9 @@ public class UpdateTripHandlerTests
         await act.Should().ThrowAsync<TravelAppValidationException>();
     }
 
-    // P19-T05 - Negative: trip does not exist
+    // Test case: P19-T05
+    // Test level: Unit Test
+    // Why: Vi bruger en stub til at simulere en ukendt rejse og verificerer den forventede exception.
     [Fact]
     public async Task UpdateTripAsync_WhenTripDoesNotExist_ShouldThrowNotFound()
     {
@@ -128,7 +140,9 @@ public class UpdateTripHandlerTests
         await act.Should().ThrowAsync<TravelAppNotFoundException>();
     }
 
-    // P19-T06 - Negative: trip belongs to another user
+    // Test case: P19-T06
+    // Test level: Unit Test
+    // Why: Vi bruger stubs til at simulere en anden ejer og verificerer, at opdateringen afvises.
     [Fact]
     public async Task UpdateTripAsync_WhenUserIsNeitherOwnerNorAdmin_ShouldThrowForbidden()
     {

@@ -10,13 +10,20 @@ using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 
+
+
+namespace TravelApp.UnitTests.Blackbox.TripsTests.P10;
+
 // P10 - Missing destinations (null).
+// Rest of P10 is covered in TripRulesTests
 // Black-box Testing - Equivalence Partitioning.
 // Classical Approach (Sociable Unit Test).
 // External dependencies are stubbed, and FakeTimeProvider replaces the clock.
 
-namespace TravelApp.UnitTests.Blackbox.TripsTests.P10;
-
+/// <summary>
+/// P10 - Missing destinations (null).
+/// Remaining P10 test cases are covered in TripRulesTests.
+/// </summary>
 public class CreateTripHandlerTests
 {
     // Hardcoded test values

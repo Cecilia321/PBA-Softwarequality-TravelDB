@@ -13,6 +13,10 @@ using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
 // P7 - NFR-03: Secure password storage.
+
+/// <summary>
+/// P7-T01
+/// </summary>
 namespace TravelApp.IntegrationTests.Blackbox.AuthTests.P7
 {
     [Collection("Database")]
@@ -75,8 +79,10 @@ namespace TravelApp.IntegrationTests.Blackbox.AuthTests.P7
         }
 
 
-        // P7-T01 - Positive test:
-        // A registered user's password must be stored as a valid password hash and never as plain text.
+        // Test case: P7-T01
+        // Test level: Narrow Integration Test
+        // Why: Vi bruger en rigtig database og password hasher for at sikre,
+        // at adgangskoden gemmes som en verificerbar hash og ikke i ren tekst.
         [Fact]
         public async Task RegisterAsync_WhenUserIsRegistered_ShouldStorePasswordAsHash()
         {

@@ -7,12 +7,21 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Interfaces;
 
+namespace TravelApp.UnitTests.Blackbox.LoginTests.P8;
+
 // P8-T01, P8-T02 and P8-T04
 // Black-box testing - Equivalence Partitioning.
 // Classical Approach.
 // Repository is stubbed, while the real PasswordHasher is used.
-namespace TravelApp.UnitTests.Blackbox.LoginTests.P8;
 
+/// <summary>
+/// P8-T01 (Unit Test and Postman)
+/// P8-T02
+/// P8-T03 (Postman)
+/// P8-T04
+/// P8-T05 (Postman)
+/// P8-T06 (Postman)
+/// </summary>
 public class LoginHandlerTests
 {
     private const string UserName = "Anna123";
