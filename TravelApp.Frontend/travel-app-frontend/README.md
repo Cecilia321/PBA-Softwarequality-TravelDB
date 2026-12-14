@@ -4,18 +4,34 @@ Angular 21 (existing project version), standalone components, Bootstrap 5, RxJS,
 
 ## Run locally
 
+Make sure the API is running at `https://localhost:7189`.
+
 From `TravelApp.Frontend/travel-app-frontend`:
 
-```sh
-npm install
-# Start the existing API on https://localhost:7189 first.
-npm run update-openapi
+```bash
+npm ci
 npm start
+```
+
+Open the application at `https://localhost:4200`.
+
+## Build
+
+```bash
 npm run build
 ```
 
-The development proxy continues to target the existing API. The generated `src/app/api` directory and `openapi.json` are untouched; never edit generated code by hand. The archive excludes frontend `node_modules`, `dist` and `.angular` caches.
+## Update the OpenAPI client
 
+If the backend API contract changes, start the API and run:
+
+```bash
+npm run update-openapi
+```
+
+The generated client is located in `src/app/api`. Never edit generated code by hand.
+
+Regenerating the OpenAPI client is not required for normal application startup or end-to-end testing.
 ## Navigation and responsibilities
 
 ```text

@@ -8,9 +8,18 @@ The solution is a .NET 10 Web API. The code is split in the spirit of clean arch
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), running before you start the database
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), running before starting the database or running integration and end-to-end tests.
+- [Node.js](https://nodejs.org/) 22.12 or later within the 22.x release series, including npm.
+- [Postman](https://www.postman.com/downloads/) for running API tests locally.
+- Internet connection for restoring dependencies, installing Chromium, and accessing countries.dev.
 
 [Scalar](https://scalar.com/) is built into the API and is enough to try the endpoints in a browser. The API tests are the Postman collection `Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json`.
+
+If the local HTTPS development certificate has not been configured, run:
+
+```bash
+dotnet dev-certs https --trust
+```
 
 ## Documentation
 
@@ -22,10 +31,12 @@ System documentation lives in `TravelApp.Docs`. The documents are written in Dan
 | [Review af SRS](TravelApp.Docs/2.%20Review%20af%20SRS%20for%20TravelApp.md) | Review of the requirements |
 | [Risk analysis](TravelApp.Docs/3.%20TravelApp-Risk-Analysis.md) | Risks and how they are treated |
 | [Black-box analysis](TravelApp.Docs/4.%20TravelApp-Black-Box-Analysis.md) | Equivalence partitions and test cases |
+| [Acceptance testing](TravelApp.Docs/5.%20TravelApp-Acceptance-Testing.md) | Acceptance tests |
+| [White-box test design](TravelApp.Docs/8.%20TravelApp-White-box%20Test%20Design.md) | White-box test design |
 
 ## Run the project
 
-Start the database first, then the API.
+Start the database first, then the API and frontend.
 
 ### 1. Database
 
@@ -44,7 +55,7 @@ Run the setup project again after you add or change a script in `TravelDB.Setup/
 ### 2. API
 
 ```bash
-dotnet run --project TravelApp.API
+dotnet run --project TravelApp.API --launch-profile https
 ```
 
 Use the `https` launch profile. The app listens on:
@@ -56,7 +67,21 @@ The browser opens Scalar. Protected endpoints use a cookie, and that cookie is o
 
 `Program.cs` is the composition root. It registers authentication, business logic, and data access, then maps the controllers.
 
-### 3. Try the API
+### 3. Frontend
+
+Open a separate terminal and run the following from the repository root:
+
+```bash
+cd TravelApp.Frontend/travel-app-frontend
+npm ci
+npm start
+```
+
+Open the application at `https://localhost:4200`.
+
+For more information about the frontend architecture and OpenAPI client, see the [Frontend README](TravelApp.Frontend/travel-app-frontend/README.md).
+
+### 4. Try the API
 
 **Scalar.** Open [https://localhost:7189/scalar](https://localhost:7189/scalar). The OpenAPI document is at `/openapi/v1.json`.
 
@@ -77,6 +102,68 @@ The endpoint groups are:
 | `/api/trips` | Trips and their destinations |
 | `/api/locations` | Countries, cities, and visit stats |
 | `/api/external-locations` | City search against countries.dev |
+
+## Running the tests
+
+Run the following commands from the repository root. The C# tests can also be run through Test Explorer in Visual Studio or Rider.
+
+### Unit tests
+
+```bash
+dotnet test --project TravelApp.UnitTests/TravelApp.UnitTests.csproj
+```
+
+No running database, backend, or frontend is required.
+
+### Database integration tests
+
+Make sure Docker Desktop is running.
+
+```bash
+dotnet test --project TravelApp.IntegrationTests/TravelApp.IntegrationTests.csproj
+```
+
+The test fixture automatically creates the dedicated `TravelAppDB_Test` database. Respawn resets the database between tests.
+
+### API tests
+
+The Postman collection is located at:
+
+`Påsteman/SoftwareQualityEksamenIntegrationTest.postman_collection.json`
+
+Import the collection into Postman, set `baseUrl` to `https://localhost:7189`, and run the collection against a running API with a dedicated test database.
+
+The CI pipeline automatically prepares the API test database and executes the collection.
+
+### End-to-end tests
+
+Make sure Docker Desktop is running and that the backend and frontend are stopped.
+
+Install the frontend dependencies if they have not already been installed:
+
+```bash
+cd TravelApp.Frontend/travel-app-frontend
+npm ci
+cd ../..
+```
+
+From the repository root, run:
+
+```bash
+dotnet test --project TravelApp.EndToEndTests/TravelApp.EndToEndTests.csproj
+```
+
+The test fixture automatically installs Chromium, recreates the dedicated `TravelAppDB_E2E` database, and starts the backend and frontend.
+
+Respawn resets the database and restores seed data before each test. The backend and frontend are stopped automatically after the test run.
+
+### Continuous integration
+
+The GitHub Actions pipeline is defined in `.github/workflows/CI-Pipeline.yaml`.
+
+It automatically builds the application, executes unit tests, database integration tests and API tests, calculates code coverage, and performs static analysis using SonarCloud.
+
+End-to-end tests are executed locally.
 
 ## How the code is organized
 
