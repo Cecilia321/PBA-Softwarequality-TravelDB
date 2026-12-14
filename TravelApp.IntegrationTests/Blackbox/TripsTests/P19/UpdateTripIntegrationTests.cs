@@ -14,7 +14,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.TripsTests.P19;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P19;
 
 /// <summary>
 /// P19-T01 (Narrow Integration Test)

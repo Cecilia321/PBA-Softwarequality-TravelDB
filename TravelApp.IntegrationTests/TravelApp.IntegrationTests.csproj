@@ -37,8 +37,4 @@
 		<None Include="..\TravelDB.Setup\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Blackbox\" />
-	</ItemGroup>
-
 </Project>

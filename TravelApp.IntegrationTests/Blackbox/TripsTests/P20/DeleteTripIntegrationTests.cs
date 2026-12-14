@@ -11,9 +11,8 @@ using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.TripsTests.P20;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P20;
 
 /// <summary>
 /// P20-T01 (Narrow Integration Test)

@@ -10,9 +10,8 @@ using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.TripsTests.P13;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P13;
 
 /// <summary>
 /// P13-T01
