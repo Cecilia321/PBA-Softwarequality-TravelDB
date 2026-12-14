@@ -3,7 +3,7 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;

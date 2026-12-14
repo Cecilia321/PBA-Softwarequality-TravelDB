@@ -1,5 +1,4 @@
-﻿
-namespace TravelApp.BusinessLogic.DTOs.ExternalLocations
+﻿namespace TravelApp.BusinessLogic.DTOs.Locations
 {
     /// <summary>Represents a country returned by countries.dev.</summary>
     public class ExternalCountryDTO

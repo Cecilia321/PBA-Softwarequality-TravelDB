@@ -1,7 +1,7 @@
 ﻿using FluentAssertions;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;

@@ -1,8 +1,6 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using TravelApp.API.ExceptionFilters;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
 
 namespace TravelApp.API.Controllers

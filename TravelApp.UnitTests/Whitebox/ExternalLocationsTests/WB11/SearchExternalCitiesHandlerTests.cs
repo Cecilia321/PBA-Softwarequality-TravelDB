@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
 using Moq;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 
 namespace TravelApp.UnitTests.Whitebox.ExternalLocationsTests.WB11;
 

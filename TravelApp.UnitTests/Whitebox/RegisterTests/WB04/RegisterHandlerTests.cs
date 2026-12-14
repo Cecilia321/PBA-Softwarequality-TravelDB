@@ -1,13 +1,14 @@
 ﻿using FluentAssertions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
-using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.Auth.IAccountPasswordHasher.cs;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 
 namespace TravelApp.UnitTests.Whitebox.RegisterTests.WB04;

@@ -1,12 +1,12 @@
 using FluentAssertions;
 using Moq;
 using TravelApp.API.Auth;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.DTOs.Users;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;

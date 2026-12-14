@@ -1,4 +1,4 @@
-﻿namespace TravelApp.BusinessLogic.Handlers.Users.SetHomeCity
+﻿namespace TravelApp.BusinessLogic.DTOs.Users
 {
     public class SetHomeCityRequest
     {

@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using TravelApp.BusinessLogic.Auth;
 
 namespace TravelApp.BusinessLogic.Handlers.Accounts.Register;
 

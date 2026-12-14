@@ -1,4 +1,4 @@
-﻿using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 
 namespace TravelApp.BusinessLogic.DTOs.Accounts;
 

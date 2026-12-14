@@ -1,4 +1,4 @@
-namespace TravelApp.BusinessLogic.DTOs.ExternalLocations
+namespace TravelApp.DataAccess.ExternalServices
 {
     /// <summary>Represents a city from the external catalogue.</summary>
     public class CountryDevCityDTO

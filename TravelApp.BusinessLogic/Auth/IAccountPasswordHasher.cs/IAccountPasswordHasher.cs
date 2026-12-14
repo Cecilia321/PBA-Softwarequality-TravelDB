@@ -1,4 +1,4 @@
-﻿namespace TravelApp.BusinessLogic.Auth;
+﻿namespace TravelApp.BusinessLogic.Auth.IAccountPasswordHasher.cs;
 
 /// <summary> Provides methods for hashing and verifying account passwords. </summary>
 public interface IAccountPasswordHasher

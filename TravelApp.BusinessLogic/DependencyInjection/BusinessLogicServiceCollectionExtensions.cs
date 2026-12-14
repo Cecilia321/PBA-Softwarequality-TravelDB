@@ -2,7 +2,6 @@
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
 using TravelApp.BusinessLogic.Handlers.Ready;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCities;
 using TravelApp.BusinessLogic.Handlers.Locations.GetCity;
@@ -21,6 +20,7 @@ using TravelApp.BusinessLogic.Handlers.Users.GetTravelHistory;
 using TravelApp.BusinessLogic.Handlers.Users.GetUserProfile;
 using TravelApp.BusinessLogic.Handlers.Users.SetHomeCity;
 using TravelApp.BusinessLogic.Handlers.Users.UpdateUser;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 
 namespace TravelApp.BusinessLogic.DependencyInjection;
 

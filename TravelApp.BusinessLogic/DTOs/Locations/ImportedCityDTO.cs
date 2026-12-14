@@ -1,5 +1,4 @@
-﻿
-namespace TravelApp.BusinessLogic.DTOs.ExternalLocations
+﻿namespace TravelApp.BusinessLogic.DTOs.Locations
 {
     /// <summary>Verified geographic information ready for local persistence.</summary>
     public class ImportedCityDTO

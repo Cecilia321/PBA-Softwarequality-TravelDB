@@ -1,7 +1,6 @@
-﻿
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 
 namespace TravelApp.BusinessLogic.Handlers.ExternalLocations.SearchExternalCities
 {
