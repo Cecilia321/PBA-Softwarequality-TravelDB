@@ -22,9 +22,13 @@ public class CurrentUserTests
         _currentUser = new CurrentUser(_httpContextAccessor);
     }
 
-    // Test case: WB02-S1
-    // Test level: Unit Test - Classical
-    // Why: Bruger-ID må ikke kunne hentes uden en aktiv HttpContext. Tilgangen er Classical.
+    // Test case: ......... WB02-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Bruger-ID må ikke kunne hentes uden en aktiv HttpContext. Tilgangen er Classical.
     [Fact]
     public void UserId_WhenHttpContextIsMissing_ShouldThrowUnauthorizedAccessException()
     {
@@ -40,9 +44,13 @@ public class CurrentUserTests
         act.Should().ThrowExactly<UnauthorizedAccessException>();
     }
 
-    // Test case: WB02-S2
-    // Test level: Unit Test - Classical
-    // Why: Bruger-ID må ikke kunne hentes, hvis sessionen mangler det nødvendige claim. Tilgangen er Classical.
+    // Test case: ......... WB02-S2
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Bruger-ID må ikke kunne hentes, hvis sessionen mangler det nødvendige claim. Tilgangen er Classical.
     [Fact]
     public void UserId_WhenNameIdentifierClaimIsMissing_ShouldThrowUnauthorizedAccessException()
     {
@@ -67,9 +75,13 @@ public class CurrentUserTests
         act.Should().ThrowExactly<UnauthorizedAccessException>();
     }
 
-    // Test case: WB02-S3, WB02-S4
-    // Test level: Unit Test - Classical
-    // Why: Ugyldige bruger-ID'er må ikke accepteres som en gyldig brugeridentitet. Tilgangen er Classical.
+    // Test case: ......... WB02-S3, WB02-S4
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Ugyldige bruger-ID'er må ikke accepteres som en gyldig brugeridentitet. Tilgangen er Classical.
     [Theory]
     [InlineData("abc")] // WB02-S3
     [InlineData("")]    // WB02-S3
