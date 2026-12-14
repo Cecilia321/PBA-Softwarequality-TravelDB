@@ -14,7 +14,7 @@ public class LoginCookieSignInHelperTests
     // Test level: ........ Unit Test
     // Layer: ............. Presentation
     // Testing Approach: .. Classical
-    // Verification: ...... State-based
+    // Verification: ...... Output-based Verification
     // Test Doubles: ...... Ingen
     // Why: ............... Verificerer, at administratorer får den nødvendige Admin-rolle i deres session. Tilgangen er Classical.
     [Fact]

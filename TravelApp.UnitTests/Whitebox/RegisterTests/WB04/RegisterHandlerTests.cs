@@ -44,7 +44,7 @@ public class RegisterHandlerTests
     // Layer: ............. BusinessLogic
     // Testing Approach: .. Classical
     // Verification: ...... Output-based
-    // Test Doubles: ...... Fake (TimeProvider), uopsatte Moq-doubles
+    // Test Doubles: ...... Fake (TimeProvider), Dummies
     // Why: ............... Registrering må ikke acceptere en fødselsdato i fremtiden. Tilgangen er Classical.
     [Fact]
     public async Task RegisterAsync_WhenBirthdayIsInFuture_ShouldThrowTravelAppValidationException()
