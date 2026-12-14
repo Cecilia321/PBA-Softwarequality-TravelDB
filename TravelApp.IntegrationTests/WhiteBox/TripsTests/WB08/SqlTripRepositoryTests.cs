@@ -34,9 +34,14 @@ public class SqlTripRepositoryTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    // Test case: WB08-S1
-    // Test level: Narrow Database Integration Test
-    // Why: Verificerer at hele transaktionen rulles tilbage, hvis en destination fejler efter oprettelsen af rejsen.
+    // Test case: ......... WB08-S1
+    // Test level: ........ Narrow Database Integration Test
+    // Layer: ............. DataAccess
+    // Testing Approach: .. Classical-inspireret
+    // Verification: ...... Output-based, State-based
+    // Test Doubles: ...... Ingen
+    // Real Dependencies: . Repository, DbContext, SQL Server, PasswordHasher
+    // Why: ............... Hele databasetransaktionen skal rulles tilbage, hvis tilføjelse af en destination fejler efter oprettelsen af rejsen.
     [Fact]
     public async Task CreateTripForUserAndAddCitiesInATranscationAsync_WhenDuplicateDestinationFails_ShouldRollBackTransaction()
     {
@@ -52,14 +57,12 @@ public class SqlTripRepositoryTests : IAsyncLifetime
             ContinentName = "Europe"
         };
 
-        // Create the user required for the test.
         await using (TravelDbContext userContext = _databaseFixture.CreateContext())
         {
             SqlUserAccountRepository accounts = new SqlUserAccountRepository(userContext);
             AspNetPasswordHasher passwordHasher = new AspNetPasswordHasher();
 
             string passwordHash = passwordHasher.Hash("Abc123!");
-
             DateTime createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
             NewAccount account = new NewAccount(
@@ -77,9 +80,9 @@ public class SqlTripRepositoryTests : IAsyncLifetime
             userId = user.Id;
         }
 
-        // Prepare valid trip data.
         DateTime startDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified);
         DateTime endDate = new DateTime(2027, 7, 6, 0, 0, 0, DateTimeKind.Unspecified);
+
         CreateTripDTO trip = new CreateTripDTO
         {
             StartDate = startDate,
@@ -90,7 +93,6 @@ public class SqlTripRepositoryTests : IAsyncLifetime
             Status = TripStatus.Planned
         };
 
-        // Prepare a destination that does not exist in the database.
         ImportedCityDTO destination = new ImportedCityDTO
         {
             ExternalCityId = 900005,
@@ -107,26 +109,28 @@ public class SqlTripRepositoryTests : IAsyncLifetime
             destination
         };
 
+        Exception? actualException;
+
+        // Act
         await using (TravelDbContext tripContext = _databaseFixture.CreateContext())
         {
             SqlTripRepository tripRepository = new SqlTripRepository(tripContext);
 
-            // Act
-            Func<Task> act = () => tripRepository.CreateTripForUserAndAddCitiesInATranscationAsync(trip, userId, destinations);
-
-            // Assert - verify that the duplicate destination causes a conflict.
-            await act.Should().ThrowExactlyAsync<TravelAppConflictException>();
+            // Record.ExceptionAsync() opsamler exception, så testen kan fortsætte til Assert uden try/catch.
+            actualException = await Record.ExceptionAsync(() =>
+                tripRepository.CreateTripForUserAndAddCitiesInATranscationAsync(trip, userId, destinations));
         }
 
-        // Assert - verify the persisted database state after rollback.
-        await using (TravelDbContext queryContext = _databaseFixture.CreateContext())
-        {
-            bool tripExists = await queryContext.Trips.AsNoTracking().AnyAsync(savedTrip => savedTrip.UserId == userId, TestContext.Current.CancellationToken);
+        // Read the persisted database state after the transaction.
+        await using TravelDbContext queryContext = _databaseFixture.CreateContext();
 
-            bool destinationExists = await queryContext.Cities.AsNoTracking().AnyAsync(city => city.ExternalCityId == destination.ExternalCityId, TestContext.Current.CancellationToken);
+        bool tripExists = await queryContext.Trips.AsNoTracking().AnyAsync(savedTrip => savedTrip.UserId == userId, TestContext.Current.CancellationToken);
 
-            tripExists.Should().BeFalse();
-            destinationExists.Should().BeFalse();
-        }
+        bool destinationExists = await queryContext.Cities.AsNoTracking().AnyAsync(city => city.ExternalCityId == destination.ExternalCityId, TestContext.Current.CancellationToken);
+
+        // Assert
+        actualException.Should().BeOfType<TravelAppConflictException>();
+        tripExists.Should().BeFalse();
+        destinationExists.Should().BeFalse();
     }
 }
