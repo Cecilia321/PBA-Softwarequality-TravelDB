@@ -11,11 +11,14 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P17;
 
-/// <summary>
-/// P17-T01
-/// P17-T02 (Postman)
-/// P17-T03
-/// </summary>
+// P17-T01 - Create a trip with an existing owner.
+// P17-T03 - Reject trip creation with a non-existing owner.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repositories and SQL Server database.
+// No test doubles.
+// Verifies the relationship between a trip and its owner,
+// including enforcement of the foreign key constraint.
 [Collection("Database")]
 public class CreateTripOwnerRepositoryTests : IAsyncLifetime
 {

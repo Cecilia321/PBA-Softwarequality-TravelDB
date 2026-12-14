@@ -14,11 +14,13 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P20;
 
-/// <summary>
-/// P20-T01 (Narrow Integration Test)
-/// P20-T02 (Postman)
-/// P20-T03 (Postman)
-/// </summary>
+// P20-T01 - Delete a trip owned by the current user.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real handler, repositories and SQL Server database.
+// Current user and External Locations API are stubbed.
+// FakeTimeProvider replaces the system clock during registration.
+// State-based verification of trip deletion.
 [Collection("Database")]
 public class DeleteTripIntegrationTests : IAsyncLifetime
 {
@@ -48,40 +50,49 @@ public class DeleteTripIntegrationTests : IAsyncLifetime
     {
         // Arrange
         const int copenhagenId = 2618425;
+
         var clock = new FakeTimeProvider(
             new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
 
-        var locations = new Mock<IExternalLocationsClient>();
-        locations
+        ExternalCityDTO city = new ExternalCityDTO
+        {
+            ExternalCityId = copenhagenId,
+            Name = "Copenhagen",
+            CountryCode = "DK"
+        };
+
+        ExternalCountryDTO country = new ExternalCountryDTO
+        {
+            Alpha2Code = "DK",
+            Name = "Denmark",
+            Region = "Europe",
+            Subregion = "Northern Europe"
+        };
+
+        // Stub returns predefined city and country data.
+        var locationsStub = new Mock<IExternalLocationsClient>();
+
+        locationsStub
             .Setup(client => client.GetCityByIdAsync(copenhagenId))
-            .ReturnsAsync(new ExternalCityDTO
-            {
-                ExternalCityId = copenhagenId,
-                Name = "Copenhagen",
-                CountryCode = "DK"
-            });
-        locations
+            .ReturnsAsync(city);
+
+        locationsStub
             .Setup(client => client.GetCountryByCodeAsync("DK"))
-            .ReturnsAsync(new ExternalCountryDTO
-            {
-                Alpha2Code = "DK",
-                Name = "Denmark",
-                Region = "Europe",
-                Subregion = "Northern Europe"
-            });
+            .ReturnsAsync(country);
 
-        var cities = new GetExternalCityAndCountryHandler(locations.Object);
+        var cities = new GetExternalCityAndCountryHandler(locationsStub.Object);
 
+        // Create the user who will own the trip.
         int userId;
+
         await using (var userContext = _databaseFixture.CreateContext())
         {
-            var registerHandler = new RegisterHandler(
-                cities,
-                new SqlUserAccountRepository(userContext),
-                new AspNetPasswordHasher(),
-                clock);
+            var repository = new SqlUserAccountRepository(userContext);
+            var passwordHasher = new AspNetPasswordHasher();
 
-            userId = await registerHandler.RegisterAsync(new RegisterRequest
+            var registerHandler = new RegisterHandler(cities, repository, passwordHasher, clock);
+
+            RegisterRequest request = new RegisterRequest
             {
                 FirstName = "Anna",
                 LastName = "Hansen",
@@ -89,37 +100,48 @@ public class DeleteTripIntegrationTests : IAsyncLifetime
                 UserName = "anna123",
                 ExternalCityId = copenhagenId,
                 Password = "Abc123!"
-            });
+            };
+
+            userId = await registerHandler.RegisterAsync(request);
         }
 
+        // Create a trip owned by the registered user.
         int tripId;
+
         await using (var tripContext = _databaseFixture.CreateContext())
         {
             var repository = new SqlTripRepository(tripContext);
 
-            tripId = await repository.CreateTripForUserAsync(new CreateTripDTO
+            CreateTripDTO trip = new CreateTripDTO
             {
-                StartDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                EndDate = new DateTime(2027, 7, 31, 0, 0, 0, DateTimeKind.Unspecified),
+                StartDate = new DateTime(2027, 7, 1),
+                EndDate = new DateTime(2027, 7, 31),
                 IsCompleted = false,
                 Status = TripStatus.Planned
-            }, userId);
+            };
+
+            tripId = await repository.CreateTripForUserAsync(trip, userId);
         }
 
-        var currentUser = new Mock<ICurrentUser>();
-        currentUser.Setup(user => user.UserId).Returns(userId);
+        // Stub simulates the authenticated owner of the trip.
+        var currentUserStub = new Mock<ICurrentUser>();
+
+        currentUserStub
+            .Setup(user => user.UserId)
+            .Returns(userId);
 
         // Act
         await using (var deleteContext = _databaseFixture.CreateContext())
         {
             var repository = new SqlTripRepository(deleteContext);
-            var handler = new DeleteTripHandler(repository, currentUser.Object);
+            var handler = new DeleteTripHandler(repository, currentUserStub.Object);
 
             await handler.DeleteTripAsync(tripId);
         }
 
-        // Assert
+        // Assert - verify that the deleted trip can no longer be retrieved.
         await using var verifyContext = _databaseFixture.CreateContext();
+
         var verifyRepository = new SqlTripRepository(verifyContext);
         var actualTrip = await verifyRepository.GetDetailsAsync(tripId);
 
