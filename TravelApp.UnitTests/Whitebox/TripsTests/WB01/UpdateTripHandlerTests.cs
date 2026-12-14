@@ -13,6 +13,7 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01;
 /// <summary>
 /// WB01-S1: Updating only the trip status.
 /// WB01-S2: Updating only the trip end date.
+/// WB01-S3: Updating only the trip planning notes.
 /// WB01-S4: Trip disappears between repository lookups.
 /// </summary>
 public class UpdateTripHandlerTests
@@ -108,6 +109,52 @@ public class UpdateTripHandlerTests
         UpdateTripDTO expectedUpdate = new UpdateTripDTO
         {
             EndDate = updatedEndDate
+        };
+
+        UpdateTripDTO? actualUpdate = null;
+
+        _tripsMock.Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
+            .Callback<int, UpdateTripDTO>((updatedTripId, update) =>
+            {
+                actualUpdate = update;
+            })
+            .Returns(Task.CompletedTask);
+
+        // Act
+        await _handler.UpdateTripAsync(TripId, request);
+
+        // Assert
+        actualUpdate.Should().BeEquivalentTo(expectedUpdate);
+    }
+
+    // Test case: ......... WB01-S3
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. London-inspireret
+    // Verification: ...... Interaction-based
+    // Test Doubles: ...... Mock, Stub, Fake
+    // Why: ............... Når brugeren kun ændrer planlægningsnoten, må øvrige felter ikke sendes som ændringer til repository.
+    [Fact]
+    public async Task UpdateTripAsync_WhenOnlyPlanNotesChanges_ShouldUpdateOnlyPlanNotes()
+    {
+        // Arrange
+        DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+
+        TripDetailsDTO existingTrip = new TripDetailsDTO
+        {
+            StartDate = startDate
+        };
+
+        _tripsMock.Setup(trips => trips.GetDetailsAsync(TripId)).ReturnsAsync(existingTrip);
+
+        UpdateTripRequest request = new UpdateTripRequest
+        {
+            PlanNotes = "Updated notes"
+        };
+
+        UpdateTripDTO expectedUpdate = new UpdateTripDTO
+        {
+            PlanNotes = request.PlanNotes
         };
 
         UpdateTripDTO? actualUpdate = null;
