@@ -13,11 +13,12 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P13;
 
-/// <summary>
-/// P13-T01
-/// P13-T02
-/// P13-T03
-/// </summary>
+// P13-T01, P13-T02 and P13-T03 - Overview of own trips.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repositories and SQL Server database.
+// Current user is stubbed.
+// Verifies that only the current user's trips are returned.
 [Collection("Database")]
 public class GetTripsHandlerTests : IAsyncLifetime
 {
@@ -113,6 +114,7 @@ public class GetTripsHandlerTests : IAsyncLifetime
     {
         // Arrange
         int userId;
+        int tripId;
 
         int birthdayYear = 2000;
         int birthdayMonth = 5;
@@ -162,7 +164,7 @@ public class GetTripsHandlerTests : IAsyncLifetime
                 IsCompleted = false,
                 Status = TripStatus.Planned
             };
-            await tripRepository.CreateTripForUserAsync(trip, userId);
+            tripId = await tripRepository.CreateTripForUserAsync(trip, userId);
         }
 
         _currentUser.Setup(user => user.UserId).Returns(userId);
@@ -176,7 +178,8 @@ public class GetTripsHandlerTests : IAsyncLifetime
             PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
             // Assert
-            actualOverview.Items.Should().HaveCount(1);
+            // Assert
+            actualOverview.Items.Select(trip => trip.Id).Should().Equal(tripId);
         }
     }
 
@@ -188,6 +191,7 @@ public class GetTripsHandlerTests : IAsyncLifetime
     {
         // Arrange
         int userId;
+        List<int> expectedTripIds = new List<int>();
 
         int birthdayYear = 2000;
         int birthdayMonth = 5;
@@ -262,11 +266,11 @@ public class GetTripsHandlerTests : IAsyncLifetime
                 Status = TripStatus.Planned
             };
 
-            await tripRepository.CreateTripForUserAsync(firstTrip, userId);
-            await tripRepository.CreateTripForUserAsync(secondTrip, userId);
-            await tripRepository.CreateTripForUserAsync(thirdTrip, userId);
-            await tripRepository.CreateTripForUserAsync(fourthTrip, userId);
-            await tripRepository.CreateTripForUserAsync(fifthTrip, userId);
+            expectedTripIds.Add(await tripRepository.CreateTripForUserAsync(firstTrip, userId));
+            expectedTripIds.Add(await tripRepository.CreateTripForUserAsync(secondTrip, userId));
+            expectedTripIds.Add(await tripRepository.CreateTripForUserAsync(thirdTrip, userId));
+            expectedTripIds.Add(await tripRepository.CreateTripForUserAsync(fourthTrip, userId));
+            expectedTripIds.Add(await tripRepository.CreateTripForUserAsync(fifthTrip, userId));
         }
 
         _currentUser.Setup(user => user.UserId).Returns(userId);
@@ -280,7 +284,7 @@ public class GetTripsHandlerTests : IAsyncLifetime
             PagedResultDTO<GetTripsResponse> actualOverview = await handler.GetTripsAsync();
 
             // Assert
-            actualOverview.Items.Should().HaveCount(5);
+            actualOverview.Items.Select(trip => trip.Id).Should().BeEquivalentTo(expectedTripIds);
         }
     }
 

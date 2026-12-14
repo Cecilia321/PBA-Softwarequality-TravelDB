@@ -1,10 +1,9 @@
 {
   "info": {
-    "_postman_id": "dda82022-e997-4c63-a659-9c154c9a84e2",
+    "_postman_id": "2d2f1ad6-2bb0-49bd-8c3f-b2e1b6ddcda4",
     "name": "SoftwareQualityEksamenIntegrationTest",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "41643416",
-    "_collection_link": "https://go.postman.co/collection/41643416-dda82022-e997-4c63-a659-9c154c9a84e2?source=collection_link"
+    "_exporter_id": "42818030"
   },
   "item": [
     {
@@ -4035,7 +4034,6 @@
   ],
   "variable": [
     {
-      "key": "baseUrl",
       "value": "https://localhost:7189"
     }
   ]

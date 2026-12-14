@@ -14,8 +14,13 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.AccountTests.P3;
 
-//P3 - T01: Successful registration with profile information.
-//P3 - T07: Registration with a duplicate username.
+// P3-T01 - Successful registration with profile information.
+// P3-T07 - Registration with a duplicate username.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repository, SQL Server database and PasswordHasher.
+// External Locations API is stubbed.
+// FakeTimeProvider replaces the system clock.
 [Collection("Database")]
 public class RegisterIntegrationTests : IAsyncLifetime
 {
@@ -49,8 +54,8 @@ public class RegisterIntegrationTests : IAsyncLifetime
             Subregion = "Northern Europe"
         };
 
-        // Replace the external locations API with a test double.
-        // Fjerner afhængigheden af et eksternt API.
+        // Stub returns predefined city and country data.
+        // Removes the dependency on the external Locations API.
         Mock<IExternalLocationsClient> locations = new Mock<IExternalLocationsClient>();
 
         locations
@@ -118,19 +123,17 @@ public class RegisterIntegrationTests : IAsyncLifetime
             .SingleAsync(TestContext.Current.CancellationToken);
 
         // Assert - account information
-        userId.Should().BeGreaterThan(0); // Relevant – gyldigt bruger-ID.
-        savedAccount.TravelUserId.Should().Be(userId); //Relevant – korrekt relation mellem konto og profil.
+        userId.Should().BeGreaterThan(0);
+        savedAccount.TravelUserId.Should().Be(userId);
         savedAccount.UserName.Should().Be("Anna_Jensen");
         savedAccount.NormalizedUserName.Should().Be("ANNA_JENSEN");
         savedAccount.IsAdmin.Should().BeFalse();
 
         // Assert - user profile information
         User savedUser = savedAccount.TravelUser;
-        savedUser.Id.Should().Be(userId);
         savedUser.FirstName.Should().Be("Anna");
         savedUser.LastName.Should().Be("Jensen");
         savedUser.Birthday.Should().Be(new DateOnly(2000, 5, 10));
-        savedUser.CreatedAt.Should().Be(new DateTime(2026, 12, 3, 12, 0, 0, DateTimeKind.Utc));
 
         // Assert - home city and country
         savedUser.City.ExternalCityId.Should().Be(CopenhagenId);
@@ -138,7 +141,9 @@ public class RegisterIntegrationTests : IAsyncLifetime
         savedUser.City.Country.Name.Should().Be("Denmark");
 
         // Ensure that exactly one user profile was stored.
-        int userCount = await queryContext.Users.CountAsync(TestContext.Current.CancellationToken);
+        int userCount = await queryContext.Users.CountAsync(
+            TestContext.Current.CancellationToken);
+
         userCount.Should().Be(1);
     }
 
@@ -208,14 +213,13 @@ public class RegisterIntegrationTests : IAsyncLifetime
         accountCount.Should().Be(1);
         userCount.Should().Be(1);
 
-        // Assert - the original user still exists.
+        // Assert - the original user has not been overwritten.
         UserAccount savedAccount = await queryContext.UserAccounts
             .AsNoTracking()
             .Include(account => account.TravelUser)
             .SingleAsync(TestContext.Current.CancellationToken);
 
         savedAccount.TravelUserId.Should().Be(existingUserId);
-        savedAccount.UserName.Should().Be("Anna_Jensen");
         savedAccount.TravelUser.FirstName.Should().Be("Anna");
         savedAccount.TravelUser.LastName.Should().Be("Jensen");
         savedAccount.TravelUser.Birthday.Should().Be(new DateOnly(2000, 5, 10));

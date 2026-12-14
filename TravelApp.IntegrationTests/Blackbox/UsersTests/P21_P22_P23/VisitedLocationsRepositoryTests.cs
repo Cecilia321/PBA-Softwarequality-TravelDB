@@ -9,11 +9,14 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.UsersTests.P21_P22_P23;
 
-/// <summary>
-/// P21-T01, P21-T02, P21-T03, P21-T04, P21-T05
-/// P22-T01, P22-T02, P22-T03, P22-T04, P22-T05
-/// P23-T01, P23-T02, P23-T03, P23-T04, P23-T05, P23-T06, P23-T07
-/// </summary>
+// P21 - Overview of visited countries.
+// P22 - Overview of visited cities.
+// P23 - Number of visited countries.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repositories and SQL Server database.
+// No test doubles.
+// Verifies filtering, uniqueness and counting of visited locations.
 [Collection("Database")]
 public class VisitedLocationsRepositoryTests : IAsyncLifetime
 {

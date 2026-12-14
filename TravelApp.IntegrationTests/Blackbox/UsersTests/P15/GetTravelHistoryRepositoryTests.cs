@@ -13,13 +13,12 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.UsersTests.P15;
 
-/// <summary>
-/// P15-T01
-/// P15-T02
-/// P15-T03
-/// P15-T04
-/// P15-T05
-/// </summary>
+// P15-T01, P15-T02, P15-T03, P15-T04 and P15-T05.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repositories and SQL Server database.
+// External Locations API is stubbed.
+// Verifies that only the user's completed destination visits are returned.
 [Collection("Database")]
 public class GetTravelHistoryRepositoryTests : IAsyncLifetime
 {
@@ -32,7 +31,7 @@ public class GetTravelHistoryRepositoryTests : IAsyncLifetime
     {
         _databaseFixture = databaseFixture;
 
-        // Setup mock external locations client
+        // Stub returns predefined city and country data.
         ExternalCityDTO copenhagen = new ExternalCityDTO
         {
             ExternalCityId = CopenhagenId,

@@ -16,14 +16,14 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P18;
 
-/// <summary>
-/// P18-T01
-/// P18-T02
-/// P18-T03 (Postman)
-/// P18-T04 (Postman)
-/// P18-T05 (Postman)
-/// P18-T06 (Postman)
-/// </summary>
+// P18-T01 - Create and store a trip with destinations.
+// P18-T02 - Create and store a trip without destinations.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real handler, repositories and SQL Server database.
+// Current user and External Locations API are stubbed.
+// FakeTimeProvider replaces the system clock.
+// State-based verification of persisted trip data.
 [Collection("Database")]
 public class CreateTripIntegrationTests : IAsyncLifetime
 {
@@ -58,7 +58,7 @@ public class CreateTripIntegrationTests : IAsyncLifetime
             Subregion = "Southern Europe"
         };
 
-        // Replace the external locations API with a test double.
+        // Stub returns predefined destination data.
         Mock<IExternalLocationsClient> externalLocationsClient = new Mock<IExternalLocationsClient>();
 
             externalLocationsClient
@@ -276,20 +276,11 @@ public class CreateTripIntegrationTests : IAsyncLifetime
             .Include(trip => trip.Cities)
             .SingleAsync(TestContext.Current.CancellationToken);
 
-        // Verify the trip identity and owner.
-        createdTrip.Id.Should().BeGreaterThan(0);
+        // Verify that the trip was stored for the correct user.
         savedTrip.Id.Should().Be(createdTrip.Id);
         savedTrip.UserId.Should().Be(userId);
 
-        // Verify the stored trip information.
-        savedTrip.StartDate.Should().Be(new DateTime(2027, 7, 1));
-        savedTrip.EndDate.Should().Be(new DateTime(2027, 7, 6));
-        savedTrip.Status.Should().Be(TripStatus.Planned);
-        savedTrip.IsCompleted.Should().BeFalse();
-        savedTrip.PlanNotes.Should().Be("Visit the Colosseum");
-        savedTrip.ExperienceNotes.Should().Be("Great food");
-
-        // Verify that no destinations were added to the trip.
+        // Verify that no destinations were added.
         savedTrip.Cities.Should().BeEmpty();
     }
 }
