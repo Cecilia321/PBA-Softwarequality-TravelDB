@@ -7,13 +7,16 @@ namespace TravelApp.UnitTests.Whitebox.AuthTests.WB03;
 
 /// <summary>
 /// WB03-S1: Administrator role assignment during session creation.
-/// Uses the Classical approach with real dependencies.
 /// </summary>
 public class LoginCookieSignInHelperTests
 {
-    // Test case: WB03-S1
-    // Test level: Unit Test
-    // Why: Dækker administratorgrenen, som ikke testes ved almindeligt login.
+    // Test case: ......... WB03-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... State-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Verificerer, at administratorer får den nødvendige Admin-rolle i deres session. Tilgangen er Classical.
     [Fact]
     public void BuildSessionUserFromSuccessfulLogin_WhenUserIsAdmin_ShouldIncludeAdminRole()
     {
