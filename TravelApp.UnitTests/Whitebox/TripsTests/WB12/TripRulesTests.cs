@@ -3,7 +3,7 @@ using TravelApp.BusinessLogic.Handlers.Trips;
 
 namespace TravelApp.UnitTests.Whitebox.TripsTests.WB12;
 
-public class TripDurationTests
+public class TripRulesTests
 {
     // Test case: WB12-S1
     // Test level: Unit Test
@@ -13,7 +13,7 @@ public class TripDurationTests
     {
         // Arrange
         DateTime? startDate = null;
-        DateTime endDate = new DateTime(2026, 6, 13);
+        DateTime endDate = new DateTime(2026, 6, 13, 0, 0, 0, DateTimeKind.Unspecified);
         int expectedDurationDays = 0;
 
         // Act
@@ -30,7 +30,7 @@ public class TripDurationTests
     public void CountInclusiveDurationDays_WhenEndDateIsMissing_ShouldReturnZero()
     {
         // Arrange
-        DateTime startDate = new DateTime(2026, 6, 10);
+        DateTime startDate = new DateTime(2026, 6, 10, 0, 0, 0, DateTimeKind.Unspecified);
         DateTime? endDate = null;
         int expectedDurationDays = 0;
 

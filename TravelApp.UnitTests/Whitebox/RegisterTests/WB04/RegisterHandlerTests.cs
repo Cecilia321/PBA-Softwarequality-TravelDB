@@ -10,7 +10,7 @@ using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 
-namespace TravelApp.UnitTests.Whitebox.AccountsTests.WB03;
+namespace TravelApp.UnitTests.Whitebox.AccountsTests.WB04;
 
 public class RegisterHandlerTests
 {
@@ -52,16 +52,12 @@ public class RegisterHandlerTests
         GetExternalCityAndCountryHandler cities =
             new GetExternalCityAndCountryHandler(_locationsStub.Object);
 
-        // Fixed date makes the tests independent of the system clock
-        FakeTimeProvider clock = new(
-            new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
-
         // System Under Test (SUT)
         _handler = new RegisterHandler(
             cities,
             _userAccountsStub.Object,
             _passwordsStub.Object,
-            clock);
+            _clock);
     }
 
     // WB04-S1 - Missing birthday.
