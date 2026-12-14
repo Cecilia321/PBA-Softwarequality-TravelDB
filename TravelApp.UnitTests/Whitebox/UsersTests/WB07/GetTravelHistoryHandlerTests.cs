@@ -24,9 +24,13 @@ public class GetTravelHistoryHandlerTests
         _handler = new GetTravelHistoryHandler(_usersStub.Object, _currentUserStub.Object);
     }
 
-    // Test case: WB07-S1
-    // Test level: Unit Test
-    // Why: Dækker exception-grenen ved forespørgsel på en ikke-eksisterende bruger. Tilgangen er Classical.
+    // Test case: ......... WB07-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Stub, Dummy
+    // Why: ............... Rejsehistorik for en ikke-eksisterende bruger skal afvises med en specifik exception frem for at returnere en tom rejsehistorik.
     [Fact]
     public async Task GetTravelHistoryAsync_WhenUserDoesNotExist_ShouldThrowTravelAppNotFoundException()
     {
