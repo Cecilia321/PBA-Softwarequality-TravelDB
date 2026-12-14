@@ -9,7 +9,7 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.WhiteBox.TripsTests.WB08;
+namespace TravelApp.IntegrationTests.Whitebox.TripsTests.WB08;
 
 /// <summary>
 /// WB08-S1: Transaction rollback when adding a duplicate destination fails.
