@@ -1,4 +1,3 @@
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Users;
 

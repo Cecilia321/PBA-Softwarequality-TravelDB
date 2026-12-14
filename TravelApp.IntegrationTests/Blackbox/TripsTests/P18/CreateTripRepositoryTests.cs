@@ -5,17 +5,16 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.TripsTests.P18;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P18;
 
 /// <summary>
 /// P18-T01

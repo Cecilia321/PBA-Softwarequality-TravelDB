@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 

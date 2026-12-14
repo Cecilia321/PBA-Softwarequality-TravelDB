@@ -7,7 +7,6 @@ using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
-using Xunit;
 
 // P19-T03, P19-T04, P19-T05 and P19-T06.
 // Black-box Testing - Equivalence Partitioning.

@@ -1,10 +1,8 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
-using TravelApp.BusinessLogic.Exceptions.BaseCustomException;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.DTOs.Locations;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 
 namespace TravelApp.DataAccess.ExternalServices
 {

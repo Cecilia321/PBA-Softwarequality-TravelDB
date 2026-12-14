@@ -3,17 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.API.Auth;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.AccountTests.P3;
+namespace TravelApp.IntegrationTests.Blackbox.AccountTests.P3;
 
 //P3 - T01: Successful registration with profile information.
 //P3 - T07: Registration with a duplicate username.

@@ -1,9 +1,7 @@
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
-using TravelApp.API.Auth;
 using TravelApp.API.DependencyInjection;
 using TravelApp.API.ExceptionFilters;
-using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DependencyInjection;
 using TravelApp.DataAccess.DependencyInjection;
 

@@ -1,7 +1,6 @@
-﻿
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 
-namespace TravelApp.BusinessLogic.Interfaces
+namespace TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces
 {
     /// <summary>Defines operations against the external geography API.</summary>
     public interface IExternalLocationsClient

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.Auth.IAccountPasswordHasher.cs;
 
 namespace TravelApp.API.Auth;
 

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace TravelApp.BusinessLogic.Models;
+﻿namespace TravelApp.BusinessLogic.Models;
 
 public partial class Trip
 {

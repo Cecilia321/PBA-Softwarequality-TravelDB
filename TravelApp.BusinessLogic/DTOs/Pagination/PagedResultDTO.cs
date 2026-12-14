@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace TravelApp.BusinessLogic.DTOs.Pagination
+﻿namespace TravelApp.BusinessLogic.DTOs.Pagination
 {
     /// <summary>Represents a paginated result set.</summary>
     public class PagedResultDTO<T>

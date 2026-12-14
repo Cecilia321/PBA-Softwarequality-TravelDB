@@ -3,16 +3,15 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Trips.GetTrip;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.TripsTests.P13;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P13;
 
 /// <summary>
 /// P13-T01

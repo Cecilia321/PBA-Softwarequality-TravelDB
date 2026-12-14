@@ -2,13 +2,13 @@ using FluentAssertions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 using TravelApp.BusinessLogic.Handlers.Trips.CreateTrip;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
-using Xunit;
 
 // P10 - Missing destinations (null).
 // Black-box Testing - Equivalence Partitioning.

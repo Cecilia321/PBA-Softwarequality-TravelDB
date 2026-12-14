@@ -1,12 +1,11 @@
 ﻿using FluentAssertions;
 using Moq;
 using TravelApp.API.Auth;
-using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.Auth.IAccountPasswordHasher.cs;
 using TravelApp.BusinessLogic.DTOs.Accounts;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Handlers.Accounts.Login;
 using TravelApp.BusinessLogic.Interfaces;
-using Xunit;
 
 // P8-T01, P8-T02 and P8-T04
 // Black-box testing - Equivalence Partitioning.

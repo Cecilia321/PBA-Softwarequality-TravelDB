@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
+using TravelApp.BusinessLogic.Auth.IAccountPasswordHasher.cs;
 
 namespace TravelApp.API.DependencyInjection;
 

@@ -4,17 +4,17 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 using TravelApp.BusinessLogic.Handlers.Trips.TripCity;
 using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.TripsTests.P19;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P19;
 
 /// <summary>
 /// P19-T01 (Narrow Integration Test)
@@ -91,8 +91,8 @@ public class UpdateTripIntegrationTests : IAsyncLifetime
             {
                 Status = TripStatus.Planned,
                 IsCompleted = false,
-                StartDate = new DateTime(2027, 7, 1),
-                EndDate = new DateTime(2027, 7, 6),
+                StartDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified),
+                EndDate = new DateTime(2027, 7, 6, 0, 0, 0, DateTimeKind.Unspecified),
                 PlanNotes = "Besøg Tivoli"
             }, owner.Id);
         }
@@ -172,8 +172,8 @@ public class UpdateTripIntegrationTests : IAsyncLifetime
             {
                 Status = TripStatus.Planned,
                 IsCompleted = false,
-                StartDate = new DateTime(2027, 7, 1),
-                EndDate = new DateTime(2027, 7, 6)
+                StartDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified),
+                EndDate = new DateTime(2027, 7, 6, 0, 0, 0, DateTimeKind.Unspecified)
             };
 
             tripId = await trips.CreateTripForUserAndAddCitiesInATranscationAsync(trip, owner.Id, [destination]);

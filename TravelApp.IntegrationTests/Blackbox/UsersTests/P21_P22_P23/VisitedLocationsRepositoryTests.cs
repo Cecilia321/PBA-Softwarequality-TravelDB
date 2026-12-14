@@ -1,14 +1,13 @@
 ﻿using FluentAssertions;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.UsersTests.P21_P22_P23;
+namespace TravelApp.IntegrationTests.Blackbox.UsersTests.P21_P22_P23;
 
 /// <summary>
 /// P21-T01, P21-T02, P21-T03, P21-T04, P21-T05

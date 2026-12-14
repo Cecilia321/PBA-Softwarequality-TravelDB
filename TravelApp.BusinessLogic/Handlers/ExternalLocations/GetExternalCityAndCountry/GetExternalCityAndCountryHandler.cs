@@ -1,9 +1,8 @@
-﻿
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 
-namespace TravelApp.BusinessLogic.Handlers.ExternalLocations
+namespace TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry
 {
     /// <summary>Resolves and validates a selected external city.</summary>
     public class GetExternalCityAndCountryHandler

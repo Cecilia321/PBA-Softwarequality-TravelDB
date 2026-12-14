@@ -2,14 +2,14 @@
 using Microsoft.EntityFrameworkCore;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.TripsTests.WB08;
+namespace TravelApp.IntegrationTests.WhiteBox.TripsTests.WB08;
 
 /// <summary>
 /// WB08-S1: Transaction rollback when adding a duplicate destination fails.

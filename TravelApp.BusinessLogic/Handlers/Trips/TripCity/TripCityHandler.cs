@@ -1,11 +1,10 @@
 
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.Handlers.Trips;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Exceptions.SpecificCustomException;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.DTOs.Locations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 
 namespace TravelApp.BusinessLogic.Handlers.Trips.TripCity
 {

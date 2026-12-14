@@ -3,17 +3,16 @@ using Microsoft.Extensions.Time.Testing;
 using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Accounts.Register;
-using TravelApp.BusinessLogic.Handlers.ExternalLocations;
+using TravelApp.BusinessLogic.Handlers.ExternalLocations.GetExternalCityAndCountry;
 using TravelApp.BusinessLogic.Handlers.Trips.DeleteTrip;
-using TravelApp.BusinessLogic.Interfaces;
+using TravelApp.BusinessLogic.Interfaces.ExternalApiInterfaces;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.TripsTests.P20;
+namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P20;
 
 /// <summary>
 /// P20-T01 (Narrow Integration Test)
@@ -100,8 +99,8 @@ public class DeleteTripIntegrationTests : IAsyncLifetime
 
             tripId = await repository.CreateTripForUserAsync(new CreateTripDTO
             {
-                StartDate = new DateTime(2027, 7, 1),
-                EndDate = new DateTime(2027, 7, 31),
+                StartDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified),
+                EndDate = new DateTime(2027, 7, 31, 0, 0, 0, DateTimeKind.Unspecified),
                 IsCompleted = false,
                 Status = TripStatus.Planned
             }, userId);

@@ -1,4 +1,4 @@
-﻿using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+﻿using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Pagination;
 using TravelApp.BusinessLogic.DTOs.Trips;
 

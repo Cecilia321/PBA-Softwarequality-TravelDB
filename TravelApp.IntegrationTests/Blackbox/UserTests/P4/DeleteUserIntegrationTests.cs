@@ -4,15 +4,14 @@ using Moq;
 using TravelApp.API.Auth;
 using TravelApp.BusinessLogic.Auth;
 using TravelApp.BusinessLogic.DTOs.Accounts;
-using TravelApp.BusinessLogic.DTOs.ExternalLocations;
+using TravelApp.BusinessLogic.DTOs.Locations;
 using TravelApp.BusinessLogic.DTOs.Trips;
 using TravelApp.BusinessLogic.Handlers.Users.DeleteUser;
 using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
-using TravelApp.IntegrationTests;
 
-namespace TravelApp.IntegrationTests.UserTests.P4;
+namespace TravelApp.IntegrationTests.Blackbox.UserTests.P4;
 
 // Black-box database integration tests for P4 (FR-12).
 // P4-T01: Delete a user without trips.
@@ -69,7 +68,7 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
                 FirstName: "Anna",
                 LastName: "Jensen",
                 Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                CreatedAt: new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Unspecified),
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -142,7 +141,7 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
                 FirstName: "Anna",
                 LastName: "Jensen",
                 Birthday: new DateOnly(2000, 5, 10),
-                CreatedAt: new DateTime(2026, 12, 3),
+                CreatedAt: new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Unspecified),
                 HomeCity: homeCity,
                 UserName: "Anna_Jensen",
                 NormalizedUserName: "ANNA_JENSEN",
@@ -157,7 +156,7 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
                 FirstName: "Emma",
                 LastName: "Hansen",
                 Birthday: new DateOnly(2001, 6, 15),
-                CreatedAt: new DateTime(2026, 12, 3),
+                CreatedAt: new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Unspecified),
                 HomeCity: homeCity,
                 UserName: "Emma_Hansen",
                 NormalizedUserName: "EMMA_HANSEN",
@@ -172,8 +171,8 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
 
             CreateTripDTO trip = new CreateTripDTO
             {
-                StartDate = new DateTime(2027, 1, 10),
-                EndDate = new DateTime(2027, 1, 15),
+                StartDate = new DateTime(2027, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                EndDate = new DateTime(2027, 1, 15, 0, 0, 0, DateTimeKind.Unspecified),
                 Status = TripStatus.Planned,
                 IsCompleted = false
             };
