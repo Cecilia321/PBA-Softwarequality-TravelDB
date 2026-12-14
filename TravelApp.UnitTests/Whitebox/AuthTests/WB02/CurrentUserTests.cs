@@ -3,80 +3,105 @@ using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using TravelApp.API.Auth;
 
-namespace TravelApp.UnitTests.Whitebox.AuthTests.WB02
+namespace TravelApp.UnitTests.Whitebox.AuthTests.WB02;
+
+/// <summary>
+/// WB02-S1: Missing HTTP context.
+/// WB02-S2: Missing NameIdentifier claim.
+/// WB02-S3: Empty or non-numeric user ID.
+/// WB02-S4: Zero or negative user ID.
+/// </summary>
+public class CurrentUserTests
 {
-    // Classical Approach (Sociable Unit Test).
-    // Uses real dependencies and verifies observable behaviour.
-    public class CurrentUserTests
+    private readonly HttpContextAccessor _httpContextAccessor;
+    private readonly CurrentUser _currentUser;
+
+    public CurrentUserTests()
     {
-        // WB02-1: Test that UserId throws UnauthorizedAccessException when HttpContext is null
-        [Fact]
-        public void UserId_WhenHttpContextIsMissing_ThrowsUnauthorizedAccessException()
+        _httpContextAccessor = new HttpContextAccessor();
+        _currentUser = new CurrentUser(_httpContextAccessor);
+    }
+
+    // Test case: WB02-S1
+    // Test level: Unit Test - Classical
+    // Why: Bruger-ID må ikke kunne hentes uden en aktiv HttpContext. Tilgangen er Classical.
+    [Fact]
+    public void UserId_WhenHttpContextIsMissing_ShouldThrowUnauthorizedAccessException()
+    {
+        // Arrange
+        _httpContextAccessor.HttpContext = null;
+
+        // Act
+        Action act = () =>
         {
-            // Arrange
-            HttpContextAccessor accessor = new()
-            {
-                HttpContext = null
-            };
+            int retrievedUserId = _currentUser.UserId;
+        };
+        // Assert
+        act.Should().ThrowExactly<UnauthorizedAccessException>();
+    }
 
-            CurrentUser currentUser = new(accessor);
+    // Test case: WB02-S2
+    // Test level: Unit Test - Classical
+    // Why: Bruger-ID må ikke kunne hentes, hvis sessionen mangler det nødvendige claim. Tilgangen er Classical.
+    [Fact]
+    public void UserId_WhenNameIdentifierClaimIsMissing_ShouldThrowUnauthorizedAccessException()
+    {
+        // Arrange
+        ClaimsIdentity claimsIdentity = new ClaimsIdentity();
+        ClaimsPrincipal sessionUser = new ClaimsPrincipal(claimsIdentity);
 
-            // Act
-            Action act = () => _ = currentUser.UserId;
-
-            // Assert
-            act.Should().ThrowExactly<UnauthorizedAccessException>();
-        }
-
-        // WB02-2: Test that UserId throws UnauthorizedAccessException when NameIdentifier claim is missing
-        [Fact]
-        public void UserId_WhenClaimIsMissing_ThrowsUnauthorizedAccessException()
+        DefaultHttpContext httpContext = new DefaultHttpContext
         {
-            // Arrange
-            HttpContextAccessor accessor = new()
-            {
-                HttpContext = new DefaultHttpContext
-                {
-                    User = new ClaimsPrincipal(new ClaimsIdentity())
-                }
-            };
+            User = sessionUser
+        };
 
-            CurrentUser currentUser = new(accessor);
+        _httpContextAccessor.HttpContext = httpContext;
 
-            // Act
-            Action act = () => _ = currentUser.UserId;
-
-            // Assert
-            act.Should().ThrowExactly<UnauthorizedAccessException>();
-        }
-
-        // WB02-S3 & WB02-S4: Invalid user ID
-        [Theory]
-        [InlineData("abc")] // WB02-S3: Non-numeric user ID
-        [InlineData("")]    // WB02-S3: Empty user ID
-        [InlineData("0")]   // WB02-S4: Zero user ID
-        [InlineData("-1")]  // WB02-S4: Negative user ID
-        public void UserId_WhenClaimIsInvalid_ThrowsUnauthorizedAccessException(string userId)
+        // Act
+        Action act = () =>
         {
-            // Arrange
-            HttpContextAccessor accessor = new()
-            {
-                HttpContext = new DefaultHttpContext
-                {
-                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
-                    {
-                new Claim(ClaimTypes.NameIdentifier, userId)
-            }))
-                }
-            };
+            int retrievedUserId = _currentUser.UserId;
+        };
 
-            CurrentUser currentUser = new(accessor);
+        // Assert
+        act.Should().ThrowExactly<UnauthorizedAccessException>();
+    }
 
-            // Act
-            Action act = () => _ = currentUser.UserId;
+    // Test case: WB02-S3, WB02-S4
+    // Test level: Unit Test - Classical
+    // Why: Ugyldige bruger-ID'er må ikke accepteres som en gyldig brugeridentitet. Tilgangen er Classical.
+    [Theory]
+    [InlineData("abc")] // WB02-S3
+    [InlineData("")]    // WB02-S3
+    [InlineData("0")]   // WB02-S4
+    [InlineData("-1")]  // WB02-S4
+    public void UserId_WhenNameIdentifierClaimIsInvalid_ShouldThrowUnauthorizedAccessException(string userId)
+    {
+        // Arrange
+        Claim userIdClaim = new Claim(ClaimTypes.NameIdentifier, userId);
 
-            // Assert
-            act.Should().ThrowExactly<UnauthorizedAccessException>();
-        }
+        List<Claim> claims = new List<Claim>
+        {
+            userIdClaim
+        };
+
+        ClaimsIdentity claimsIdentity = new ClaimsIdentity(claims);
+        ClaimsPrincipal sessionUser = new ClaimsPrincipal(claimsIdentity);
+
+        DefaultHttpContext httpContext = new DefaultHttpContext
+        {
+            User = sessionUser
+        };
+
+        _httpContextAccessor.HttpContext = httpContext;
+
+        // Act
+        Action act = () =>
+        {
+            int retrievedUserId = _currentUser.UserId;
+        };
+
+        // Assert
+        act.Should().ThrowExactly<UnauthorizedAccessException>();
     }
 }
