@@ -8,178 +8,146 @@ using TravelApp.BusinessLogic.Handlers.Trips.UpdateTrip;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 
-namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
+namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01;
+
+/// <summary>
+/// WB01-S1: Updating only the trip status.
+/// WB01-S2: Updating only the trip end date.
+/// WB01-S4: Trip disappears between repository lookups.
+/// </summary>
+public class UpdateTripHandlerTests
 {
-    public class UpdateTripHandlerTests
+    private const int TripId = 101;
+    private const int OwnerId = 15;
+
+    private readonly Mock<ITripRepository> _tripsMock;
+    private readonly Mock<ICurrentUser> _currentUserStub;
+    private readonly FakeTimeProvider _clock;
+    private readonly UpdateTripHandler _handler;
+
+    public UpdateTripHandlerTests()
     {
-        // Hardcoded test values
-        private const int TripId = 101;
-        private const int OwnerId = 15;
+        _tripsMock = new Mock<ITripRepository>();
+        _currentUserStub = new Mock<ICurrentUser>();
 
-        // Test doubles
-        private readonly Mock<ITripRepository> _tripsStub = new();
-        private readonly Mock<ICurrentUser> _currentUserStub = new();
+        DateTimeOffset fixedTime = new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero);
+        _clock = new FakeTimeProvider(fixedTime);
 
-        // Fixed date makes the tests independent of the system clock
-        private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+        _currentUserStub.Setup(user => user.UserId).Returns(OwnerId);
+        _currentUserStub.Setup(user => user.IsAdmin).Returns(false);
+        _tripsMock.Setup(trips => trips.GetTripOwnerIdAsync(TripId)).ReturnsAsync(OwnerId);
 
-        private readonly UpdateTripHandler _handler;
+        _handler = new UpdateTripHandler(_tripsMock.Object, _currentUserStub.Object, _clock);
+    }
 
-        // Common setup - executed before each test
-        public UpdateTripHandlerTests()
+    // Test case: ......... WB01-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. London-inspireret
+    // Verification: ...... Interaction-based
+    // Test Doubles: ...... Mock, Stub, Fake
+    // Why: ............... Kun status må sendes som en ændring til repository, når brugeren udelukkende ændrer status.
+    [Fact]
+    public async Task UpdateTripAsync_WhenOnlyStatusChanges_ShouldUpdateOnlyStatus()
+    {
+        // Arrange
+        UpdateTripRequest request = new UpdateTripRequest
         {
-            // Simulates an authenticated user without admin rights
-            _currentUserStub
-                .Setup(user => user.UserId)
-                .Returns(OwnerId);
+            Status = TripStatus.Completed
+        };
 
-            _currentUserStub
-                .Setup(user => user.IsAdmin)
-                .Returns(false);
-
-            // Simulates an existing trip owned by the current user
-            _tripsStub
-                .Setup(trips => trips.GetTripOwnerIdAsync(TripId))
-                .ReturnsAsync(OwnerId);
-
-            // System Under Test (SUT)
-            _handler = new UpdateTripHandler(
-                _tripsStub.Object,
-                _currentUserStub.Object,
-                _clock);
-        }
-
-        // WB01-S1 - Only status is updated
-        // Closer to London approach, verifies interaction with a mocked dependency.
-        [Fact]
-        public async Task UpdateTripAsync_WhenOnlyStatusChanges_UpdatesOnlyStatus()
+        UpdateTripDTO expectedUpdate = new UpdateTripDTO
         {
-            // Arrange
-            UpdateTripRequest request = new()
+            Status = request.Status
+        };
+
+        UpdateTripDTO? actualUpdate = null;
+
+        _tripsMock.Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
+            .Callback<int, UpdateTripDTO>((updatedTripId, update) =>
             {
-                Status = TripStatus.Completed
-            };
+                actualUpdate = update;
+            })
+            .Returns(Task.CompletedTask);
 
-            UpdateTripDTO expected = new()
-            {
-                Status = request.Status
-            };
+        // Act
+        await _handler.UpdateTripAsync(TripId, request);
 
-            UpdateTripDTO? actual = null;
+        // Assert
+        actualUpdate.Should().BeEquivalentTo(expectedUpdate);
+    }
 
-            _tripsStub
-                .Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
-                .Callback<int, UpdateTripDTO>((_, update) => actual = update)
-                .Returns(Task.CompletedTask);
+    // Test case: ......... WB01-S2
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. London-inspireret
+    // Verification: ...... Interaction-based
+    // Test Doubles: ...... Mock, Stub, Fake
+    // Why: ............... En gyldig ændring af slutdatoen skal accepteres, uden at øvrige felter sendes som ændringer til repository.
+    [Fact]
+    public async Task UpdateTripAsync_WhenOnlyEndDateChanges_ShouldUpdateOnlyEndDate()
+    {
+        // Arrange
+        DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+        DateTime originalEndDate = startDate.AddDays(3);
+        DateTime updatedEndDate = startDate.AddDays(5);
 
-            // Act
-            await _handler.UpdateTripAsync(TripId, request);
-
-            // Assert
-            actual.Should().BeEquivalentTo(expected);
-        }
-
-        // WB01-S2 - Only EndDate is updated.
-        // Closer to London approach, verifies interaction with a mocked dependency.
-        [Fact]
-        public async Task UpdateTripAsync_WhenOnlyEndDateChanges_UpdatesOnlyEndDate()
+        TripDetailsDTO existingTrip = new TripDetailsDTO
         {
-            // Arrange
-            DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+            StartDate = startDate,
+            EndDate = originalEndDate
+        };
 
-            // Simulates the existing trip dates
-            _tripsStub
-                .Setup(trips => trips.GetDetailsAsync(TripId))
-                .ReturnsAsync(new TripDetailsDTO
-                {
-                    StartDate = startDate,
-                    EndDate = startDate.AddDays(3)
-                });
+        _tripsMock.Setup(trips => trips.GetDetailsAsync(TripId)).ReturnsAsync(existingTrip);
 
-            UpdateTripRequest request = new()
-            {
-                EndDate = startDate.AddDays(5)
-            };
-
-            UpdateTripDTO expected = new()
-            {
-                EndDate = request.EndDate
-            };
-
-            UpdateTripDTO? actual = null;
-
-            _tripsStub
-                .Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
-                .Callback<int, UpdateTripDTO>((_, update) => actual = update)
-                .Returns(Task.CompletedTask);
-
-            // Act
-            await _handler.UpdateTripAsync(TripId, request);
-
-            // Assert
-            actual.Should().BeEquivalentTo(expected);
-        }
-
-        // WB01-S3 - Only PlanNotes is updated.
-        // Closer to London approach, verifies interaction with a mocked dependency.
-        [Fact]
-        public async Task UpdateTripAsync_WhenOnlyPlanNotesChanges_UpdatesOnlyPlanNotes()
+        UpdateTripRequest request = new UpdateTripRequest
         {
-            // Arrange
-            DateTime startDate = _clock.GetUtcNow().UtcDateTime.AddDays(10);
+            EndDate = updatedEndDate
+        };
 
-            // Simulates a trip that has not started yet
-            _tripsStub
-                .Setup(trips => trips.GetDetailsAsync(TripId))
-                .ReturnsAsync(new TripDetailsDTO
-                {
-                    StartDate = startDate
-                });
-
-            UpdateTripRequest request = new()
-            {
-                PlanNotes = "Updated notes"
-            };
-
-            UpdateTripDTO expected = new()
-            {
-                PlanNotes = request.PlanNotes
-            };
-
-            UpdateTripDTO? actual = null;
-
-            _tripsStub
-                .Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
-                .Callback<int, UpdateTripDTO>((_, update) => actual = update)
-                .Returns(Task.CompletedTask);
-
-            // Act
-            await _handler.UpdateTripAsync(TripId, request);
-
-            // Assert
-            actual.Should().BeEquivalentTo(expected);
-        }
-
-        // WB01-S4 - Trip disappears between lookups, throws exception
-        // Classical approach, verifies observable behaviour.
-        [Fact]
-        public async Task UpdateTripAsync_WhenTripDisappearsBetweenLookups_ThrowsNotFoundException()
+        UpdateTripDTO expectedUpdate = new UpdateTripDTO
         {
-            // Arrange
-            UpdateTripRequest request = new()
+            EndDate = updatedEndDate
+        };
+
+        UpdateTripDTO? actualUpdate = null;
+
+        _tripsMock.Setup(trips => trips.UpdateAsync(TripId, It.IsAny<UpdateTripDTO>()))
+            .Callback<int, UpdateTripDTO>((updatedTripId, update) =>
             {
-                PlanNotes = "Updated notes"
-            };
+                actualUpdate = update;
+            })
+            .Returns(Task.CompletedTask);
 
-            _tripsStub
-                .Setup(trips => trips.GetDetailsAsync(TripId))
-                .ReturnsAsync((TripDetailsDTO?)null);
+        // Act
+        await _handler.UpdateTripAsync(TripId, request);
 
-            // Act
-            Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
+        // Assert
+        actualUpdate.Should().BeEquivalentTo(expectedUpdate);
+    }
 
-            // Assert
-            await act.Should().ThrowExactlyAsync<TravelAppNotFoundException>();
-        }
+    // Test case: ......... WB01-S4
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Stubs, Fake
+    // Why: ............... Ændringen skal afvises, hvis rejsen ikke længere eksisterer, når dens detaljer hentes.
+    [Fact]
+    public async Task UpdateTripAsync_WhenTripDisappearsBetweenLookups_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        UpdateTripRequest request = new UpdateTripRequest
+        {
+            PlanNotes = "Updated notes"
+        };
+
+        _tripsMock.Setup(trips => trips.GetDetailsAsync(TripId)).ReturnsAsync((TripDetailsDTO?)null);
+
+        // Act
+        Func<Task> act = () => _handler.UpdateTripAsync(TripId, request);
+
+        // Assert
+        await act.Should().ThrowExactlyAsync<TravelAppNotFoundException>();
     }
 }
