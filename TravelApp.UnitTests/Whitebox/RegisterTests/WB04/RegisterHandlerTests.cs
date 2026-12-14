@@ -10,66 +10,51 @@ using TravelApp.BusinessLogic.Handlers.ExternalLocations;
 using TravelApp.BusinessLogic.Interfaces;
 using TravelApp.BusinessLogic.Models;
 
-namespace TravelApp.UnitTests.Whitebox.AccountsTests.WB04;
+namespace TravelApp.UnitTests.Whitebox.RegisterTests.WB04;
 
+/// <summary>
+/// WB04-S2: Registration with a future birthday.
+/// WB04-S3: Trimming and normalization of a username containing whitespace and mixed case.
+/// </summary>
 public class RegisterHandlerTests
 {
-    private const int ExternalCityId = 101;
-
-    // Test doubles replace external dependencies
-    private readonly Mock<IUserAccountRepository> _userAccountsStub = new();
-    private readonly Mock<IAccountPasswordHasher> _passwordsStub = new();
-    private readonly Mock<IExternalLocationsClient> _locationsStub = new();
-
-    private readonly FakeTimeProvider _clock = new(
-    new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+    private readonly Mock<IUserAccountRepository> _userAccountsMock;
+    private readonly Mock<IAccountPasswordHasher> _passwordsStub;
+    private readonly Mock<IExternalLocationsClient> _locationsStub;
+    private readonly FakeTimeProvider _clock;
     private readonly RegisterHandler _handler;
 
-    // Common setup - executed before each test
     public RegisterHandlerTests()
     {
-        // Simulates an existing city returned by the external API
-        _locationsStub
-            .Setup(locations => locations.GetCityByIdAsync(ExternalCityId))
-            .ReturnsAsync(new ExternalCityDTO
-            {
-                ExternalCityId = ExternalCityId,
-                Name = "Copenhagen",
-                CountryCode = "DK"
-            });
+        _userAccountsMock = new Mock<IUserAccountRepository>();
+        _passwordsStub = new Mock<IAccountPasswordHasher>();
+        _locationsStub = new Mock<IExternalLocationsClient>();
 
-        // Simulates an existing country returned by the external API
-        _locationsStub
-            .Setup(locations => locations.GetCountryByCodeAsync("DK"))
-            .ReturnsAsync(new ExternalCountryDTO
-            {
-                Alpha2Code = "DK",
-                Name = "Denmark",
-                Region = "Europe"
-            });
+        DateTimeOffset fixedTime = new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero);
+        _clock = new FakeTimeProvider(fixedTime);
 
-        // Uses the real handler without connecting to the external API
-        GetExternalCityAndCountryHandler cities =
-            new GetExternalCityAndCountryHandler(_locationsStub.Object);
+        GetExternalCityAndCountryHandler citiesHandler = new GetExternalCityAndCountryHandler(_locationsStub.Object);
 
-        // System Under Test (SUT)
-        _handler = new RegisterHandler(
-            cities,
-            _userAccountsStub.Object,
-            _passwordsStub.Object,
-            _clock);
+        _handler = new RegisterHandler(citiesHandler, _userAccountsMock.Object, _passwordsStub.Object, _clock);
     }
 
-    // WB04-S2 - Future birthday.
-    // Classical approach, verifies observable behaviour.
+    // Test case: ......... WB04-S2
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Fake (TimeProvider), uopsatte Moq-doubles
+    // Why: ............... Registrering må ikke acceptere en fødselsdato i fremtiden. Tilgangen er Classical.
     [Fact]
-    public async Task RegisterAsync_WhenBirthdayIsInFuture_ThrowsValidationException()
+    public async Task RegisterAsync_WhenBirthdayIsInFuture_ShouldThrowTravelAppValidationException()
     {
         // Arrange
-        RegisterRequest request = new()
+        DateOnly currentDate = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+        DateOnly futureBirthday = currentDate.AddDays(1);
+
+        RegisterRequest request = new RegisterRequest
         {
-            Birthday = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime)
-                .AddDays(1)
+            Birthday = futureBirthday
         };
 
         // Act
@@ -79,46 +64,68 @@ public class RegisterHandlerTests
         await act.Should().ThrowExactlyAsync<TravelAppValidationException>();
     }
 
-    // WB04-S3 - Username normalization
-    // Closer to London approach, verifies interaction with a mocked dependency.
+    // Test case: ......... WB04-S3
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. London-inspireret
+    // Verification: ...... Interaction-based
+    // Test Doubles: ...... Mock (UserAccountRepository), Stubs (PasswordHasher, ExternalLocationsClient), Fake (TimeProvider)
+    // Why: ............... Verificerer, at brugernavnet trimmes og normaliseres, inden det sendes til repository for lagring. Tilgangen er London-inspireret.
     [Fact]
-    public async Task RegisterAsync_WhenUserNameContainsWhitespaceAndMixedCase_NormalizesUserName()
+    public async Task RegisterAsync_WhenUserNameContainsWhitespaceAndMixedCase_ShouldTrimAndNormalizeUserName()
     {
         // Arrange
-        RegisterRequest request = new()
+        int externalCityId = 101;
+
+        string expectedUserName = "TravelUser";
+        string expectedNormalizedUserName = "TRAVELUSER";
+
+        DateOnly currentDate = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+        DateOnly birthday = currentDate.AddYears(-25);
+
+        ExternalCityDTO city = new ExternalCityDTO
+        {
+            ExternalCityId = externalCityId,
+            Name = "Copenhagen",
+            CountryCode = "DK"
+        };
+
+        ExternalCountryDTO country = new ExternalCountryDTO
+        {
+            Alpha2Code = "DK",
+            Name = "Denmark",
+            Region = "Europe",
+            Subregion = "Northern Europe"
+        };
+
+        RegisterRequest request = new RegisterRequest
         {
             FirstName = "John",
             LastName = "Doe",
-            Birthday = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime)
-                .AddYears(-25),
+            Birthday = birthday,
             UserName = "  TravelUser  ",
             Password = "Password123!",
-            ExternalCityId = ExternalCityId
+            ExternalCityId = externalCityId
         };
 
-        var expected = new
+        User createdUser = new User
         {
-            UserName = "TravelUser",
-            NormalizedUserName = "TRAVELUSER"
+            Id = 15
         };
 
-        NewAccount? actual = null;
-
-        // Simulates password hashing
-        _passwordsStub
-            .Setup(passwords => passwords.Hash(request.Password))
-            .Returns("HashedPassword");
-
-        // Captures the account passed to the mocked repository
-        _userAccountsStub
-            .Setup(accounts => accounts.CreateAsync(It.IsAny<NewAccount>()))
-            .Callback<NewAccount>(account => actual = account)
-            .ReturnsAsync(new User { Id = 15 });
+        _locationsStub.Setup(locations => locations.GetCityByIdAsync(externalCityId)).ReturnsAsync(city);
+        _locationsStub.Setup(locations => locations.GetCountryByCodeAsync(city.CountryCode)).ReturnsAsync(country);
+        _passwordsStub.Setup(passwords => passwords.Hash(request.Password)).Returns("HashedPassword");
+        _userAccountsMock.Setup(accounts => accounts.CreateAsync(It.IsAny<NewAccount>())).ReturnsAsync(createdUser);
 
         // Act
         await _handler.RegisterAsync(request);
 
         // Assert
-        actual.Should().BeEquivalentTo(expected);
+        _userAccountsMock.Verify(accounts => accounts.CreateAsync(
+            It.Is<NewAccount>(account =>
+                account.UserName == expectedUserName &&
+                account.NormalizedUserName == expectedNormalizedUserName)),
+            Times.Once());
     }
 }
