@@ -16,6 +16,16 @@ using TravelApp.DataAccess.SQLRepositories;
 
 namespace TravelApp.IntegrationTests.Blackbox.TripsTests.P19;
 
+// P19-T01 - Update and persist trip planning notes.
+// P19-T02 - Remove the last destination from a trip.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real handlers, repositories and SQL Server database.
+// Current user is stubbed.
+// FakeTimeProvider replaces the system clock in P19-T01.
+// External Locations API is replaced by a test double in P19-T02.
+// State-based verification of persisted trip changes.
+
 /// <summary>
 /// P19-T01 
 /// P19-T02
@@ -87,14 +97,17 @@ public class UpdateTripIntegrationTests : IAsyncLifetime
             currentUser.Setup(user => user.IsAdmin).Returns(false);
 
             var trips = new SqlTripRepository(setupContext);
-            tripId = await trips.CreateTripForUserAsync(new CreateTripDTO
+
+            CreateTripDTO trip = new CreateTripDTO
             {
                 Status = TripStatus.Planned,
                 IsCompleted = false,
                 StartDate = new DateTime(2027, 7, 1, 0, 0, 0, DateTimeKind.Unspecified),
                 EndDate = new DateTime(2027, 7, 6, 0, 0, 0, DateTimeKind.Unspecified),
                 PlanNotes = "Besøg Tivoli"
-            }, owner.Id);
+            };
+
+            tripId = await trips.CreateTripForUserAsync(trip, owner.Id);
         }
 
         var request = new UpdateTripRequest

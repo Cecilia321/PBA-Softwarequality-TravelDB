@@ -12,7 +12,13 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-// P7 - NFR-03: Secure password storage.
+// P7-T01 - NFR-03: Secure password storage.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repository, SQL Server database and PasswordHasher.
+// External Locations API is stubbed.
+// FakeTimeProvider replaces the system clock.
+// Verifies that passwords are stored as valid hashes, not plain text.
 
 /// <summary>
 /// P7-T01

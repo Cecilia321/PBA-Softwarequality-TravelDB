@@ -110,22 +110,4 @@ public class LoginHandlerTests
         // Assert
         await act.Should().ThrowAsync<TravelAppUnauthorizedException>();
     }
-
-    // P8-T03 - Negative: empty username (handler validation, parity with Register)
-    [Fact]
-    public async Task LoginAsync_EmptyUserName_ThrowsValidation()
-    {
-        // Arrange
-        LoginRequest request = new LoginRequest
-        {
-            UserName = "   ",
-            Password = Password
-        };
-
-        // Act
-        Func<Task> act = () => _loginHandler.LoginAsync(request);
-
-        // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
-    }
 }

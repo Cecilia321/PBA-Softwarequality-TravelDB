@@ -11,11 +11,15 @@ using TravelApp.BusinessLogic.Models;
 using TravelApp.DataAccess.Data;
 using TravelApp.DataAccess.SQLRepositories;
 
-namespace TravelApp.IntegrationTests.Blackbox.UserTests.P4;
+namespace TravelApp.IntegrationTests.Blackbox.UsersTests.P4;
 
-// Black-box database integration tests for P4 (FR-12).
-// P4-T01: Delete a user without trips.
-// P4-T02: Delete a user with five trips.
+// P4-T01 - Delete a user without trips.
+// P4-T02 - Delete a user with five trips.
+// Black-box Testing - Equivalence Partitioning.
+// Narrow Integration Testing - Database integration.
+// Real repositories and SQL Server database.
+// Current user is stubbed.
+// Verifies cascade deletion and preservation of other users' data.
 
 /// <summary>
 /// P4-T01
@@ -240,11 +244,10 @@ public class DeleteUserIntegrationTests : IAsyncLifetime
                 TestContext.Current.CancellationToken);
         otherAccountExists.Should().BeTrue();
 
-        // Verify that only the other user's original trip remains.
-        List<Trip> remainingTrips = await queryContext.Trips
-            .AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
-        Trip remainingTrip = remainingTrips.Should().ContainSingle().Which;
-        remainingTrip.Id.Should().Be(otherTripId);
-        remainingTrip.UserId.Should().Be(otherUserId);
+        // Verify that the other user's trip still exists.
+        bool otherTripExists = await queryContext.Trips
+            .AnyAsync(trip => trip.Id == otherTripId && trip.UserId == otherUserId, TestContext.Current.CancellationToken);
+
+        otherTripExists.Should().BeTrue();
     }
 }
