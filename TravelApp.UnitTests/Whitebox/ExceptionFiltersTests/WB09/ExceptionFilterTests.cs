@@ -90,7 +90,7 @@ public class ExceptionFilterTests
         }
     }
 
-    // Test case: ......... WB09-S1, WB09-S3
+    // Test case: ......... WB09-S1
     // Test level: ........ Unit Test
     // Layer: ............. Presentation
     // Testing Approach: .. Classical
@@ -133,7 +133,7 @@ public class ExceptionFilterTests
         exceptionContext.Result.Should().BeEquivalentTo(expectedResult);
     }
 
-    // Test case: ......... WB09-S2, WB09-S3
+    // Test case: ......... WB09-S2
     // Test level: ........ Unit Test
     // Layer: ............. Presentation
     // Testing Approach: .. Classical
