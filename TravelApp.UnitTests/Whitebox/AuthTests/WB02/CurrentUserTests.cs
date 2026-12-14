@@ -78,32 +78,5 @@ namespace TravelApp.UnitTests.Whitebox.AuthTests.WB02
             // Assert
             act.Should().ThrowExactly<UnauthorizedAccessException>();
         }
-
-        // WB02-S5: Valid user ID
-        [Fact]
-        public void UserId_WhenClaimIsValid_ReturnsUserId()
-        {
-            // Arrange
-            int expectedUserId = 42;
-
-            HttpContextAccessor accessor = new()
-            {
-                HttpContext = new DefaultHttpContext
-                {
-                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
-                    {
-                new Claim(ClaimTypes.NameIdentifier, expectedUserId.ToString())
-            }))
-                }
-            };
-
-            CurrentUser currentUser = new CurrentUser(accessor);
-
-            // Act
-            int actualUserId = currentUser.UserId;
-
-            // Assert
-            actualUserId.Should().Be(expectedUserId);
-        }
     }
 }

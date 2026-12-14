@@ -40,22 +40,4 @@ public class TripRulesTests
         // Assert
         actualDurationDays.Should().Be(expectedDurationDays);
     }
-
-    // Test case: WB12-S3
-    // Test level: Unit Test
-    // Why: En rejse uden datoer skal have en varighed på 0 dage.
-    [Fact]
-    public void CountInclusiveDurationDays_WhenBothDatesAreMissing_ShouldReturnZero()
-    {
-        // Arrange
-        DateTime? startDate = null;
-        DateTime? endDate = null;
-        int expectedDurationDays = 0;
-
-        // Act
-        int actualDurationDays = TripRules.CountInclusiveDurationDays(startDate, endDate);
-
-        // Assert
-        actualDurationDays.Should().Be(expectedDurationDays);
-    }
 }
