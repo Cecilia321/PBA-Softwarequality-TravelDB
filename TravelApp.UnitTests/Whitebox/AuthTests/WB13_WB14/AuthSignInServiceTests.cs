@@ -4,54 +4,63 @@ using System.Security.Claims;
 using TravelApp.API.Auth;
 
 namespace TravelApp.UnitTests.Whitebox.AuthTests.WB13_WB14;
+
 /// <summary>
-/// Tests WB13-S1: Sign-in without an active HTTP context.
-/// Tests WB14-S1: Sign-out without an active HTTP context.
-/// Uses the Classical approach with real dependencies.
+/// WB13-S1: Sign-in without an active HTTP context.
+/// WB14-S1: Sign-out without an active HTTP context.
 /// </summary>
 public class AuthSignInServiceTests
 {
-    // Test case: WB13-S1
-    // Test level: Unit Test
-    // Why: Dækker exception-grenen ved login uden en aktiv HttpContext.
+    private readonly HttpContextAccessor _httpContextAccessor;
+    private readonly AuthSignInService _authSignInService;
+
+    public AuthSignInServiceTests()
+    {
+        _httpContextAccessor = new HttpContextAccessor();
+
+        _authSignInService = new AuthSignInService(_httpContextAccessor);
+    }
+
+    // Test case: ......... WB13-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Login skal afvises, hvis der ikke findes en aktiv HttpContext. Tilgangen er Classical.
     [Fact]
     public async Task SignInAsync_WhenHttpContextIsMissing_ShouldThrowInvalidOperationException()
     {
         // Arrange
-        HttpContextAccessor httpContextAccessor = new HttpContextAccessor
-        {
-            HttpContext = null
-        };
+        _httpContextAccessor.HttpContext = null;
 
-        AuthSignInService authSignInService = new AuthSignInService(httpContextAccessor);
         ClaimsIdentity claimsIdentity = new ClaimsIdentity();
         ClaimsPrincipal sessionUser = new ClaimsPrincipal(claimsIdentity);
 
         // Act
-        Func<Task> signInAction = () => authSignInService.SignInAsync(sessionUser);
+        Func<Task> act = () => _authSignInService.SignInAsync(sessionUser);
 
         // Assert
-        await signInAction.Should().ThrowExactlyAsync<InvalidOperationException>();
+        await act.Should().ThrowExactlyAsync<InvalidOperationException>();
     }
 
-    // Test case: WB14-S1
-    // Test level: Unit Test
-    // Why: Dækker exception-grenen ved logout uden en aktiv HttpContext.
+    // Test case: ......... WB14-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. Presentation
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Ingen
+    // Why: ............... Logout skal afvises, hvis der ikke findes en aktiv HttpContext. Tilgangen er Classical.
     [Fact]
     public async Task SignOutAsync_WhenHttpContextIsMissing_ShouldThrowInvalidOperationException()
     {
         // Arrange
-        HttpContextAccessor httpContextAccessor = new HttpContextAccessor
-        {
-            HttpContext = null
-        };
-
-        AuthSignInService authSignInService = new AuthSignInService(httpContextAccessor);
+        _httpContextAccessor.HttpContext = null;
 
         // Act
-        Func<Task> signOutAction = () => authSignInService.SignOutAsync();
+        Func<Task> act = () => _authSignInService.SignOutAsync();
 
         // Assert
-        await signOutAction.Should().ThrowExactlyAsync<InvalidOperationException>();
+        await act.Should().ThrowExactlyAsync<InvalidOperationException>();
     }
 }
