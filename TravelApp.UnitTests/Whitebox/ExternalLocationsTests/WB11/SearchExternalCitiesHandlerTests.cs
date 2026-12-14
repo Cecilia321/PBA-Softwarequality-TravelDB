@@ -7,113 +7,122 @@ using TravelApp.BusinessLogic.Interfaces;
 
 namespace TravelApp.UnitTests.Whitebox.ExternalLocationsTests.WB11;
 
+/// <summary>
+/// WB11-S1: Missing search criteria.
+/// WB11-S2: Country code with an invalid length.
+/// WB11-S3: Country code containing a digit.
+/// WB11-S4: City name containing a digit.
+/// WB11-S5: External client returns null instead of a list.
+/// </summary>
 public class SearchExternalCitiesHandlerTests
 {
-    // Test case: WB11-S1
-    // Test level: Unit Test
-    // Why: Søgningen skal afvises, når begge søgekriterier mangler.
+    private readonly Mock<IExternalLocationsClient> _locationsStub;
+    private readonly SearchExternalCitiesHandler _handler;
+
+    public SearchExternalCitiesHandlerTests()
+    {
+        _locationsStub = new Mock<IExternalLocationsClient>(MockBehavior.Strict);
+
+        _handler = new SearchExternalCitiesHandler(_locationsStub.Object);
+    }
+
+    // Test case: ......... WB11-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Dummy (Strict)
+    // Why: ............... Søgningen skal afvises, hvis brugeren hverken har angivet et bynavn eller en landekode.
     [Fact]
-    public async Task SearchCitiesAsync_WhenSearchCriteriaAreMissing_ShouldRejectSearch()
+    public async Task SearchCitiesAsync_WhenSearchCriteriaAreMissing_ShouldThrowValidationException()
     {
         // Arrange
-        Mock<IExternalLocationsClient> client = new(MockBehavior.Strict);
-        SearchExternalCitiesHandler handler = new(client.Object);
-        SearchExternalCitiesRequest request = new()
+        SearchExternalCitiesRequest request = new SearchExternalCitiesRequest
         {
             CityName = null,
             CountryCode = null
         };
 
         // Act
-        Func<Task> act = () => handler.SearchCitiesAsync(request);
+        Func<Task> act = () => _handler.SearchCitiesAsync(request);
 
         // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
+        await act.Should().ThrowExactlyAsync<TravelAppValidationException>();
     }
 
-    // Test case: WB11-S2
-    // Test level: Unit Test
-    // Why: En landekode med tre bogstaver skal afvises af længdetjekket.
-    [Fact]
-    public async Task SearchCitiesAsync_WhenCountryCodeHasThreeLetters_ShouldRejectSearch()
+    // Test case: ......... WB11-S2, WB11-S3
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Dummy (Strict)
+    // Why: ............... Landekoden skal bestå af præcis to bogstaver, så både længde og tegn valideres.
+    [Theory]
+    [InlineData("DNK")] // WB11-S2
+    [InlineData("D1")]  // WB11-S3
+    public async Task SearchCitiesAsync_WhenCountryCodeIsInvalid_ShouldThrowValidationException(string countryCode)
     {
         // Arrange
-        Mock<IExternalLocationsClient> client = new(MockBehavior.Strict);
-        SearchExternalCitiesHandler handler = new(client.Object);
-        SearchExternalCitiesRequest request = new()
+        SearchExternalCitiesRequest request = new SearchExternalCitiesRequest
         {
-            CountryCode = "DNK"
+            CountryCode = countryCode
         };
 
         // Act
-        Func<Task> act = () => handler.SearchCitiesAsync(request);
+        Func<Task> act = () => _handler.SearchCitiesAsync(request);
 
         // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
+        await act.Should().ThrowExactlyAsync<TravelAppValidationException>();
     }
 
-    // Test case: WB11-S3
-    // Test level: Unit Test
-    // Why: En landekode med to tegn skal afvises, hvis et af tegnene er et tal.
+    // Test case: ......... WB11-S4
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Dummy (Strict)
+    // Why: ............... Bynavne med tal skal afvises, inden søgningen sendes til det eksterne API.
     [Fact]
-    public async Task SearchCitiesAsync_WhenTwoCharacterCountryCodeContainsDigit_ShouldRejectSearch()
+    public async Task SearchCitiesAsync_WhenCityNameContainsDigit_ShouldThrowValidationException()
     {
         // Arrange
-        Mock<IExternalLocationsClient> client = new(MockBehavior.Strict);
-        SearchExternalCitiesHandler handler = new(client.Object);
-        SearchExternalCitiesRequest request = new()
-        {
-            CountryCode = "D1"
-        };
-
-        // Act
-        Func<Task> act = () => handler.SearchCitiesAsync(request);
-
-        // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
-    }
-
-    // Test case: WB11-S4
-    // Test level: Unit Test
-    // Why: Et bynavn med et tal skal afvises.
-    [Fact]
-    public async Task SearchCitiesAsync_WhenCityNameContainsDigit_ShouldRejectSearch()
-    {
-        // Arrange
-        Mock<IExternalLocationsClient> client = new(MockBehavior.Strict);
-        SearchExternalCitiesHandler handler = new(client.Object);
-        SearchExternalCitiesRequest request = new()
+        SearchExternalCitiesRequest request = new SearchExternalCitiesRequest
         {
             CityName = "Berlin1",
             CountryCode = "DE"
         };
 
         // Act
-        Func<Task> act = () => handler.SearchCitiesAsync(request);
+        Func<Task> act = () => _handler.SearchCitiesAsync(request);
 
         // Assert
-        await act.Should().ThrowAsync<TravelAppValidationException>();
+        await act.Should().ThrowExactlyAsync<TravelAppValidationException>();
     }
 
-    // Test case: WB11-S5
-    // Test level: Unit Test
-    // Why: Handleren skal returnere en tom liste, når klienten returnerer null.
+    // Test case: ......... WB11-S5
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Stub
+    // Why: ............... Handleren skal returnere en tom liste frem for null, så manglende søgeresultater håndteres korrekt.
     [Fact]
     public async Task SearchCitiesAsync_WhenExternalClientReturnsNull_ShouldReturnEmptyList()
     {
         // Arrange
-        Mock<IExternalLocationsClient> client = new(MockBehavior.Strict);
-        client.Setup(externalClient => externalClient.SearchCitiesAsync("Berlin", "DE")).ReturnsAsync((List<ExternalCityDTO>?)null);
+        string cityName = "Berlin";
+        string countryCode = "DE";
 
-        SearchExternalCitiesHandler handler = new(client.Object);
-        SearchExternalCitiesRequest request = new()
+        SearchExternalCitiesRequest request = new SearchExternalCitiesRequest
         {
-            CityName = "Berlin",
-            CountryCode = "DE"
+            CityName = cityName,
+            CountryCode = countryCode
         };
 
+        _locationsStub.Setup(locations => locations.SearchCitiesAsync(cityName, countryCode)).ReturnsAsync((List<ExternalCityDTO>?)null);
+
         // Act
-        List<ExternalCityDTO> actualCities = await handler.SearchCitiesAsync(request);
+        List<ExternalCityDTO> actualCities = await _handler.SearchCitiesAsync(request);
 
         // Assert
         actualCities.Should().BeEmpty();
