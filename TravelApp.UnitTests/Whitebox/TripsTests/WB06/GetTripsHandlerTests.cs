@@ -27,9 +27,13 @@ public class GetTripsHandlerTests
         _handler = new GetTripsHandler(_tripsStub.Object, _currentUserStub.Object);
     }
 
-    // Test case: WB06-S1
-    // Test level: Unit Test
-    // Why: Dækker exception-grenen ved ugyldigt sidetal. Tilgangen er Classical.
+    // Test case: ......... WB06-S1
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Dummies
+    // Why: ............... Et ugyldigt sidetal skal afvises, inden handleren henter rejser fra repository.
     [Fact]
     public async Task GetTripsAsync_WhenPageNumberIsBelowOne_ShouldThrowArgumentOutOfRangeException()
     {
@@ -43,10 +47,13 @@ public class GetTripsHandlerTests
         await act.Should().ThrowExactlyAsync<ArgumentOutOfRangeException>();
     }
 
-    // Test case: WB06-S2
-    // Test level: Unit Test
-    // Why: Tester ejerskabskontrollen ved et blandet repository-resultat.
-    // Repository og ICurrentUser er Stubs. Tilgangen er Classical.
+    // Test case: ......... WB06-S2
+    // Test level: ........ Unit Test
+    // Layer: ............. BusinessLogic
+    // Testing Approach: .. Classical
+    // Verification: ...... Output-based
+    // Test Doubles: ...... Stubs
+    // Why: ............... Handleren må ikke returnere andre brugeres rejser, selvom repository returnerer et blandet resultat.
     [Fact]
     public async Task GetTripsAsync_WhenRepositoryReturnsTripsWithDifferentOwners_ShouldReturnOnlyOwnedTrips()
     {
@@ -81,14 +88,15 @@ public class GetTripsHandlerTests
             Status = TripStatus.Planned
         };
 
-        List<TripSummaryDTO> trimSummaries = new List<TripSummaryDTO>
+        List<TripSummaryDTO> tripSummaries = new List<TripSummaryDTO>
         {
             otherTrip,
             ownedTrip
         };
+
         PagedResultDTO<TripSummaryDTO> repositoryResult = new PagedResultDTO<TripSummaryDTO>
         {
-            Items = trimSummaries,
+            Items = tripSummaries,
             TotalCount = 2,
             PageNumber = pageNumber,
             PageSize = pageSize
