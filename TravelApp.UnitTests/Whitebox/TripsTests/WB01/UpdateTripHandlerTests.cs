@@ -21,8 +21,7 @@ namespace TravelApp.UnitTests.Whitebox.TripsTests.WB01
         private readonly Mock<ICurrentUser> _currentUserStub = new();
 
         // Fixed date makes the tests independent of the system clock
-        private readonly FakeTimeProvider _clock = new(
-            new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
+        private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero));
 
         private readonly UpdateTripHandler _handler;
 
