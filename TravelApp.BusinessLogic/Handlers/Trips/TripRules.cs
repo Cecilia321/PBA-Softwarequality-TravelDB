@@ -9,7 +9,7 @@ public static class TripRules
     /// <summary>
     /// The maximum number of destinations on a trip.
     /// </summary>
-    public const int MaximumDestinations = 100;
+    public const int MaximumDestinations = 200;
 
     /// <summary>Throws when the destination count is above <see cref="MaximumDestinations"/>.</summary>
     /// <param name="destinationCount">The number of destinations the trip would have.</param>
