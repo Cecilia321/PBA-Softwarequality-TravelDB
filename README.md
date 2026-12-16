@@ -51,7 +51,7 @@ dotnet run --project TravelDB.Setup
 SQL Server is published on `localhost`, port `14330`. The API already points at that server through `ConnectionStrings:TravelDb` in `TravelApp.API/appsettings.json`. The local password is the one in `compose.yaml`.
 
 Run the setup project again after you add or change a script in `TravelDB.Setup/Scripts`. DbUp only runs scripts that have not been applied yet.
-
+ 
 ### 2. API
 
 ```bash
