@@ -5,7 +5,7 @@ TravelApp lets a user keep their trips in one place. They can register, sign in,
 
 The solution is a .NET 10 Web API. The code is split in the spirit of clean architecture, with use cases grouped by feature in the style of vertical slices. SQL Server runs in Docker. The database schema is created by the setup project.
 
-## Prerequisites
+## Prerequisites   
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), running before starting the database or running integration and end-to-end tests.
