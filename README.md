@@ -20,7 +20,7 @@ If the local HTTPS development certificate has not been configured, run:
 ```bash
 dotnet dev-certs https --trust
 ```
-
+ 
 ## Documentation
 
 System documentation lives in `TravelApp.Docs`. The documents are written in Danish.
