@@ -43,7 +43,7 @@ jobs:
       - name: "Install .NET 10 - Environment"
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "12.0.x"
 
       ## 1.3 SonarScanner kører på Java. Dette trin analyserer ikke koden endnu.
       - name: "Install JDK 21 - Environment"
@@ -206,6 +206,10 @@ jobs:
       - name: "Prepare HTTPS certificate - Integration Postman API Tests"
         run: |
           dotnet dev-certs https
+          dotnet dev-certs https --export-path "$RUNNER_TEMP/aspnet-dev.pem" --format PEM --no-password
+          openssl x509 -in "$RUNNER_TEMP/aspnet-dev.pem" -out "$RUNNER_TEMP/aspnet-dev.crt"
+          sudo cp "$RUNNER_TEMP/aspnet-dev.crt" /usr/local/share/ca-certificates/aspnet-dev.crt
+          sudo update-ca-certificates
 
       ## 6.3 Postman sender kun HTTP-kald og måler ikke C#-koden. Koden kører i API-processen.
       ### dotnet-coverage collect starter derfor dotnet run, så kaldene bliver målt i den proces.
