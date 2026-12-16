@@ -1,6 +1,6 @@
 # TravelApp
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Cecilia321_PBA-Softwarequality-TravelDB&metric=alert_status&token=4e17435028a4649380b7b688e9bb662e81314b81)](https://sonarcloud.io/summary/new_code?id=Cecilia321_PBA-Softwarequality-TravelDB)  [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Cecilia321_PBA-Softwarequality-TravelDB&metric=coverage&token=4e17435028a4649380b7b688e9bb662e81314b81)](https://sonarcloud.io/summary/new_code?id=Cecilia321_PBA-Softwarequality-TravelDB) [![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=Cecilia321_PBA-Softwarequality-TravelDB&metric=ncloc&token=4e17435028a4649380b7b688e9bb662e81314b81)](https://sonarcloud.io/summary/new_code?id=Cecilia321_PBA-Softwarequality-TravelDB)
-
+ 
 TravelApp lets a user keep their trips in one place. They can register, sign in, record trips and destinations, and look back at the countries and cities they have visited.
 
 The solution is a .NET 10 Web API. The code is split in the spirit of clean architecture, with use cases grouped by feature in the style of vertical slices. SQL Server runs in Docker. The database schema is created by the setup project.
