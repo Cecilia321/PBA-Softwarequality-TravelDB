@@ -12,6 +12,9 @@ namespace TravelApp.UnitTests.Blackbox.TripsTests.P10_P11_P12_P14_P16;
 // No dependencies or test doubles.
 
 /// <summary>
+/// P10
+/// P11
+/// P12
 /// P14-T01
 /// P14-T02
 /// P14-T03
